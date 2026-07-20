@@ -10,7 +10,7 @@ export const TITULAR = {
   domicilio: 'C/ Príncipe de Vergara 80, 28006 Madrid',
   email: 'info@dkv-ergo.es',             // revisa que esta cuenta exista o cámbiala
   telefono: '+34 699 66 96 03',
-  dominio: 'dkv-ergo.es',
+  dominio: 'ergopymes.com',
   actividad: 'mediación y asesoramiento en la contratación de seguros de salud',
 
   /* Datos de PROTECCIÓN DE DATOS ------------------------------ */

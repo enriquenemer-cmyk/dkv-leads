@@ -39,7 +39,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" 
 
   <!-- CTA -->
   <text x="90" y="960" font-family="Arial, Helvetica, sans-serif" font-size="40" font-weight="800" fill="#ffffff">Calcula tu precio GRATIS en:</text>
-  <text x="90" y="1015" font-family="Arial, Helvetica, sans-serif" font-size="42" font-weight="900" fill="#98A92A" letter-spacing="0.5">dkv-ergo.es</text>
+  <text x="90" y="1015" font-family="Arial, Helvetica, sans-serif" font-size="42" font-weight="900" fill="#98A92A" letter-spacing="0.5">ergopymes.com</text>
 </svg>`
 
 const out = 'public/promo-whatsapp.png'

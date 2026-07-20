@@ -12,7 +12,7 @@ Para activarlo hacen falta **3 cosas** (unos 10 minutos):
 ## 1. Cuenta de Resend (envío de emails)
 
 1. Crea una cuenta gratis en [resend.com](https://resend.com) (100 emails/día gratis).
-2. **Verifica tu dominio** (Domains → Add Domain → `dkv-ergo.es`) y crea una **API Key**.
+2. **Verifica tu dominio** (Domains → Add Domain → `ergopymes.com`) y crea una **API Key**.
    - Verificar el dominio es imprescindible para enviar al **lead** (B7). Mientras no lo verifiques, Resend solo deja enviar a tu propio correo (sirve para probar B6).
 3. Copia la API Key.
 
@@ -21,8 +21,8 @@ Para activarlo hacen falta **3 cosas** (unos 10 minutos):
 ```env
 RESEND_API_KEY=re_xxxxxxxxxxxx          # la API key de Resend
 NOTIFY_SECRET=inventa_un_texto_secreto   # cualquier cadena aleatoria larga
-NOTIFY_EMAIL=asesor@dkv-ergo.es          # a dónde llega el aviso al asesor (B6)
-NOTIFY_FROM=DKV Seguros <no-reply@dkv-ergo.es>   # remitente (debe ser de tu dominio verificado)
+NOTIFY_EMAIL=asesor@ergopymes.com          # a dónde llega el aviso al asesor (B6)
+NOTIFY_FROM=DKV Seguros <no-reply@ergopymes.com>   # remitente (debe ser de tu dominio verificado)
 NEXT_PUBLIC_WHATSAPP=34699669603         # (opcional) WhatsApp de empresa para los botones
 ```
 

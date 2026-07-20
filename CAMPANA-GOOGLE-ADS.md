@@ -1,4 +1,4 @@
-# Campaña Google Ads — DKV Seguros de Salud (dkv-ergo.es)
+# Campaña Google Ads — DKV Seguros de Salud (ergopymes.com)
 
 Guía lista para copiar-pegar. Entra en https://ads.google.com, crea la cuenta,
 añade la tarjeta y sigue estos pasos.
@@ -24,7 +24,7 @@ añade la tarjeta y sigue estos pasos.
 
 Usa concordancia de **frase** (entre comillas) y **exacta** (entre corchetes).
 
-### Grupo 1 — Seguro de salud (general) → dkv-ergo.es/seguro-salud
+### Grupo 1 — Seguro de salud (general) → ergopymes.com/seguro-salud
 ```
 "seguro de salud"
 "seguro medico"
@@ -35,7 +35,7 @@ Usa concordancia de **frase** (entre comillas) y **exacta** (entre corchetes).
 [seguro medico dkv]
 ```
 
-### Grupo 2 — Dental → dkv-ergo.es/seguro-dental
+### Grupo 2 — Dental → ergopymes.com/seguro-dental
 ```
 "seguro dental"
 "seguro dental familiar"
@@ -43,21 +43,21 @@ Usa concordancia de **frase** (entre comillas) y **exacta** (entre corchetes).
 [seguro dental dkv]
 ```
 
-### Grupo 3 — Sin copago / sin listas → dkv-ergo.es/seguro-sin-copago
+### Grupo 3 — Sin copago / sin listas → ergopymes.com/seguro-sin-copago
 ```
 "seguro salud sin copago"
 "seguro sin listas de espera"
 "seguro medico sin copago"
 ```
 
-### Grupo 4 — Familiar → dkv-ergo.es/seguro-familiar
+### Grupo 4 — Familiar → ergopymes.com/seguro-familiar
 ```
 "seguro salud familiar"
 "seguro medico para familia"
 "seguro salud hijos"
 ```
 
-### Grupo 5 — Autónomos → dkv-ergo.es/seguro-autonomos
+### Grupo 5 — Autónomos → ergopymes.com/seguro-autonomos
 ```
 "seguro salud autonomos"
 "seguro medico autonomos"
@@ -95,7 +95,7 @@ Asesoramiento gratuito y personal. Pide tu precio ahora, sin ningún compromiso.
 ```
 
 - **URL final:** la de cada grupo (ver arriba).
-- **Rutas visibles:** `dkv-ergo.es/Seguro-Salud` y `/Sin-Espera`
+- **Rutas visibles:** `ergopymes.com/Seguro-Salud` y `/Sin-Espera`
 
 ---
 
@@ -104,10 +104,10 @@ Asesoramiento gratuito y personal. Pide tu precio ahora, sin ningún compromiso.
 **Enlaces de sitio (sitelinks):**
 | Texto | URL |
 |---|---|
-| Seguro dental | https://dkv-ergo.es/seguro-dental |
-| Sin copago | https://dkv-ergo.es/seguro-sin-copago |
-| Para tu familia | https://dkv-ergo.es/seguro-familiar |
-| Para autónomos | https://dkv-ergo.es/seguro-autonomos |
+| Seguro dental | https://ergopymes.com/seguro-dental |
+| Sin copago | https://ergopymes.com/seguro-sin-copago |
+| Para tu familia | https://ergopymes.com/seguro-familiar |
+| Para autónomos | https://ergopymes.com/seguro-autonomos |
 
 **Textos destacados (callouts):**
 ```
