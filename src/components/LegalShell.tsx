@@ -19,12 +19,29 @@ export default function LegalShell({ title, intro, children }: { title: string; 
         </div>
       </header>
 
-      <main style={{ maxWidth: 820, margin: '0 auto', padding: '48px 24px 80px' }}>
-        <span style={{ display: 'inline-block', background: C.cream, color: C.teal, fontSize: 12, fontWeight: 800, padding: '5px 13px', borderRadius: 999, letterSpacing: '0.05em', textTransform: 'uppercase' }}>Legal</span>
-        <h1 style={{ fontSize: 'clamp(28px,4vw,40px)', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.12, margin: '16px 0 6px' }}>{title}</h1>
-        <p style={{ fontSize: 13.5, color: C.taupe, margin: '0 0 8px' }}>Última actualización: {ACTUALIZADO}</p>
-        {intro && <p style={{ fontSize: 17, color: C.text, lineHeight: 1.65, margin: '18px 0 0', fontWeight: 500 }}>{intro}</p>}
-        <div className="legal-body" style={{ marginTop: 30 }}>{children}</div>
+      <style>{`
+        /* Oculta el triángulo nativo del <details> en todos los navegadores */
+        .legal-sec > summary::-webkit-details-marker { display: none; }
+        .legal-sec > summary::marker { content: ''; }
+        .legal-sec > summary:hover { background: #fafbf9; }
+        .legal-sec[open] { border-color: #cfe0d9; box-shadow: 0 8px 26px -18px rgba(9,87,81,.5); }
+        .legal-sec[open] > summary .legal-chev { transform: rotate(45deg); }
+        .legal-sec > summary:focus-visible { outline: 3px solid #095751; outline-offset: -3px; }
+        @media (max-width: 600px) {
+          .legal-sec > summary { font-size: 17.5px !important; padding: 17px 16px !important; }
+          .legal-sec > div { padding: 2px 16px 18px !important; }
+        }
+      `}</style>
+
+      <main style={{ maxWidth: 900, margin: '0 auto', padding: '52px 24px 90px' }}>
+        <span style={{ display: 'inline-block', background: C.cream, color: C.teal, fontSize: 13, fontWeight: 800, padding: '6px 15px', borderRadius: 999, letterSpacing: '0.05em', textTransform: 'uppercase' }}>Legal</span>
+        <h1 style={{ fontSize: 'clamp(34px,5vw,50px)', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.1, margin: '18px 0 8px' }}>{title}</h1>
+        <p style={{ fontSize: 15, color: C.taupe, margin: '0 0 10px' }}>Última actualización: {ACTUALIZADO}</p>
+        {intro && <p style={{ fontSize: 19.5, color: C.text, lineHeight: 1.62, margin: '20px 0 0', fontWeight: 500 }}>{intro}</p>}
+        <p style={{ fontSize: 14.5, color: C.taupe, margin: '26px 0 0', fontWeight: 600 }}>
+          Pulsa en cualquier apartado para desplegarlo 👇
+        </p>
+        <div className="legal-body" style={{ marginTop: 16 }}>{children}</div>
       </main>
 
       <footer style={{ borderTop: `1px solid ${C.border}`, background: '#fafbf9' }}>
@@ -40,37 +57,58 @@ export default function LegalShell({ title, intro, children }: { title: string; 
   )
 }
 
+/* Apartado DESPLEGABLE. Usa <details>/<summary> nativos: accesibles con teclado,
+   el contenido permanece en el DOM (bueno para SEO y para que sea legalmente servido)
+   y no necesita JavaScript. */
+export function Seccion({ titulo, children, abierto = false }: { titulo: string; children: React.ReactNode; abierto?: boolean }) {
+  return (
+    <details open={abierto} className="legal-sec" style={{ border: `1px solid ${C.border}`, borderRadius: 14, margin: '0 0 12px', background: '#fff', overflow: 'hidden' }}>
+      <summary
+        style={{
+          cursor: 'pointer', listStyle: 'none', padding: '20px 22px',
+          fontSize: 20, fontWeight: 800, color: '#0f1512', letterSpacing: '-0.02em',
+          lineHeight: 1.35, display: 'flex', alignItems: 'center', gap: 14,
+        }}
+      >
+        <span style={{ flex: 1 }}>{titulo}</span>
+        <span className="legal-chev" aria-hidden="true" style={{ flexShrink: 0, width: 30, height: 30, borderRadius: '50%', background: C.cream, color: C.teal, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 17, fontWeight: 900, transition: 'transform .25s' }}>+</span>
+      </summary>
+      <div style={{ padding: '2px 22px 22px' }}>{children}</div>
+    </details>
+  )
+}
+
 /* Small helpers to keep the legal pages readable */
 export function H2({ children }: { children: React.ReactNode }) {
-  return <h2 style={{ fontSize: 21, fontWeight: 800, color: '#0f1512', letterSpacing: '-0.02em', margin: '34px 0 12px' }}>{children}</h2>
+  return <h2 style={{ fontSize: 24, fontWeight: 800, color: '#0f1512', letterSpacing: '-0.02em', margin: '36px 0 14px' }}>{children}</h2>
 }
 export function H3({ children }: { children: React.ReactNode }) {
-  return <h3 style={{ fontSize: 16.5, fontWeight: 800, color: C.tealDeep, letterSpacing: '-0.01em', margin: '24px 0 10px' }}>{children}</h3>
+  return <h3 style={{ fontSize: 19, fontWeight: 800, color: C.tealDeep, letterSpacing: '-0.01em', margin: '26px 0 12px' }}>{children}</h3>
 }
 export function P({ children }: { children: React.ReactNode }) {
-  return <p style={{ fontSize: 15.5, color: '#3a423e', lineHeight: 1.7, margin: '0 0 14px' }}>{children}</p>
+  return <p style={{ fontSize: 17.5, color: '#3a423e', lineHeight: 1.72, margin: '0 0 16px' }}>{children}</p>
 }
 /* Aviso destacado (para avisos importantes dentro del texto legal). */
 export function Nota({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ background: C.cream, borderLeft: `4px solid ${C.teal}`, borderRadius: '0 10px 10px 0', padding: '13px 16px', margin: '0 0 16px', fontSize: 14.5, color: '#3a423e', lineHeight: 1.6 }}>
+    <div style={{ background: C.cream, borderLeft: `5px solid ${C.teal}`, borderRadius: '0 12px 12px 0', padding: '16px 19px', margin: '0 0 18px', fontSize: 16.5, color: '#3a423e', lineHeight: 1.62 }}>
       {children}
     </div>
   )
 }
 export function UL({ children }: { children: React.ReactNode }) {
-  return <ul style={{ margin: '0 0 14px', paddingLeft: 22, display: 'flex', flexDirection: 'column', gap: 8, fontSize: 15.5, color: '#3a423e', lineHeight: 1.6 }}>{children}</ul>
+  return <ul style={{ margin: '0 0 16px', paddingLeft: 24, display: 'flex', flexDirection: 'column', gap: 10, fontSize: 17.5, color: '#3a423e', lineHeight: 1.62 }}>{children}</ul>
 }
 
 /* Tabla responsive para el detalle de cookies y de destinatarios (exigido por la AEPD). */
 export function Table({ head, rows }: { head: string[]; rows: React.ReactNode[][] }) {
   return (
-    <div style={{ overflowX: 'auto', margin: '0 0 18px', border: `1px solid ${C.border}`, borderRadius: 12 }}>
-      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13.5, minWidth: 560 }}>
+    <div style={{ overflowX: 'auto', margin: '0 0 20px', border: `1px solid ${C.border}`, borderRadius: 12 }}>
+      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 15.5, minWidth: 560 }}>
         <thead>
           <tr style={{ background: C.cream }}>
             {head.map(h => (
-              <th key={h} style={{ textAlign: 'left', padding: '11px 13px', fontWeight: 800, color: C.tealDeep, whiteSpace: 'nowrap' }}>{h}</th>
+              <th key={h} style={{ textAlign: 'left', padding: '13px 15px', fontWeight: 800, color: C.tealDeep, whiteSpace: 'nowrap' }}>{h}</th>
             ))}
           </tr>
         </thead>
@@ -78,7 +116,7 @@ export function Table({ head, rows }: { head: string[]; rows: React.ReactNode[][
           {rows.map((r, i) => (
             <tr key={i} style={{ borderTop: `1px solid ${C.border}` }}>
               {r.map((c, j) => (
-                <td key={j} style={{ padding: '11px 13px', color: '#3a423e', lineHeight: 1.5, verticalAlign: 'top' }}>{c}</td>
+                <td key={j} style={{ padding: '13px 15px', color: '#3a423e', lineHeight: 1.55, verticalAlign: 'top' }}>{c}</td>
               ))}
             </tr>
           ))}
