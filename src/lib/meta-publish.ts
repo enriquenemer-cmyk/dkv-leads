@@ -38,6 +38,51 @@ async function graphPost(path: string, params: Record<string, string>): Promise<
   return json
 }
 
+async function graphDelete(path: string, token: string): Promise<void> {
+  await fetch(graph(`${path}?access_token=${encodeURIComponent(token)}`), { method: 'DELETE' }).catch(() => {})
+}
+
+export interface MetaTestResult {
+  instagram?: { ok: boolean; error?: string }
+  facebook?: { ok: boolean; error?: string }
+  aviso?: string
+}
+
+/**
+ * Prueba de conexión de punta a punta SIN publicar en el perfil:
+ *  - Instagram: crea un contenedor de media (no se llama a media_publish) → valida token + IG id + permisos + imagen.
+ *  - Facebook: sube una foto NO publicada (published=false) y la borra al instante.
+ */
+export async function testMetaConnection(imageUrl: string): Promise<MetaTestResult> {
+  const token = process.env.META_PAGE_ACCESS_TOKEN
+  if (!token) throw new Error('Falta META_PAGE_ACCESS_TOKEN en el entorno.')
+  const out: MetaTestResult = {}
+
+  const ig = process.env.META_IG_USER_ID
+  if (ig) {
+    try {
+      await graphPost(`${ig}/media`, { image_url: imageUrl, caption: 'Prueba de conexión (no se publica).', access_token: token })
+      out.instagram = { ok: true }
+    } catch (e) {
+      out.instagram = { ok: false, error: e instanceof Error ? e.message : 'error' }
+    }
+  }
+
+  const page = process.env.META_PAGE_ID
+  if (page) {
+    try {
+      const created = await graphPost(`${page}/photos`, { url: imageUrl, published: 'false', access_token: token })
+      if (created?.id) await graphDelete(created.id, token)
+      out.facebook = { ok: true }
+    } catch (e) {
+      out.facebook = { ok: false, error: e instanceof Error ? e.message : 'error' }
+    }
+  }
+
+  if (!ig && !page) out.aviso = 'Configura META_IG_USER_ID y/o META_PAGE_ID para probar.'
+  return out
+}
+
 /** Instagram: 1) crear contenedor de media, 2) publicarlo. */
 async function publishInstagram(input: PublishInput, token: string, igUserId: string): Promise<PublishResult> {
   const container: Record<string, string> = { image_url: input.imageUrl, access_token: token }

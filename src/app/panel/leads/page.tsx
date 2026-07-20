@@ -8,11 +8,17 @@ import { Avatar } from '@/components/Avatar'
 import { LeadModal } from '@/components/LeadModal'
 import { EmptyState } from '@/components/EmptyState'
 import { exportCSV } from '@/lib/export'
+import { logActividad } from '@/lib/actividad'
 import { limpiarInteres } from '@/lib/interes'
 import { geoDeLead } from '@/lib/provincia'
 import { FuenteBadge } from '@/components/FuenteBadge'
+import { ScoreBadge, SeguimientoBadge } from '@/components/ScoreBadge'
+import { scoreLead } from '@/lib/scoring'
 import { PageHero } from '@/components/PageHero'
-import { Search, Plus, Download, ChevronRight, Phone, Mail, Filter, X } from 'lucide-react'
+import { Search, Plus, Download, ChevronRight, ChevronLeft, Phone, Mail, Filter, X, Trash2, RotateCcw } from 'lucide-react'
+
+const TOPE_DESCARGA = 1000  // máximo de leads que se traen al navegador
+const POR_PAGINA = 25       // leads visibles por página
 
 const TAGS_FILTRO = [
   { key: 'todos', label: 'Todos', color: '#6b7a76', bg: '#f0f4f1' },
@@ -61,11 +67,31 @@ function LeadsContent() {
   const [filtroFuente, setFiltroFuente] = useState('todos')
   const [filtroRecordatorio, setFiltroRecordatorio] = useState(false)
   const [filtroSinAtender, setFiltroSinAtender] = useState(false)
+  const [filtroSeguimiento, setFiltroSeguimiento] = useState(false)
   const [fechaDesde, setFechaDesde] = useState('')
   const [fechaHasta, setFechaHasta] = useState('')
   const [showFiltros, setShowFiltros] = useState(false)
   const [showModal, setShowModal] = useState(searchParams.get('modal') === 'nuevo')
   const [hovered, setHovered] = useState<string | null>(null)
+  const [pagina, setPagina] = useState(1)
+  const [verPapelera, setVerPapelera] = useState(false)
+  const [papelera, setPapelera] = useState<Lead[]>([])
+  const [deshacer, setDeshacer] = useState<{ id: string; nombre: string } | null>(null)
+
+  // Al volver de borrar un lead llega ?deshacer=<id>: ofrecemos restaurarlo
+  useEffect(() => {
+    const id = searchParams.get('deshacer')
+    if (!id) return
+    supabase.from('leads').select('id,nombre').eq('id', id).single().then(({ data }) => {
+      if (data) setDeshacer({ id: data.id, nombre: data.nombre })
+    })
+    router.replace('/panel/leads')
+  }, [searchParams, router])
+
+  useEffect(() => { if (verPapelera) fetchPapelera() }, [verPapelera])
+
+  // Al cambiar cualquier filtro/búsqueda/orden, volver a la primera página
+  useEffect(() => { setPagina(1) }, [busqueda, orden, periodo, filtroTag, filtroSucursal, filtroProvincia, filtroFuente, filtroRecordatorio, filtroSinAtender, filtroSeguimiento, fechaDesde, fechaHasta])
 
   useEffect(() => {
     fetchLeads()
@@ -84,18 +110,44 @@ function LeadsContent() {
   useEffect(() => { localStorage.setItem('dkv-leads-orden', orden) }, [orden])
 
   async function fetchLeads() {
-    const { data } = await supabase.from('leads').select('*').order('created_at', { ascending: false })
+    // Tope de seguridad: evita descargar una tabla enorme al navegador.
+    // Los filtros y la búsqueda siguen funcionando sobre lo descargado.
+    // `borrado_at is null` = solo leads activos (los de la papelera se excluyen).
+    const { data } = await supabase.from('leads').select('*')
+      .is('borrado_at', null)
+      .order('created_at', { ascending: false })
+      .limit(TOPE_DESCARGA)
     if (data) setLeads(data as Lead[])
   }
 
-  function clearFiltros() {
-    setFiltroFuente('todos'); setFiltroRecordatorio(false); setFiltroSinAtender(false); setFechaDesde(''); setFechaHasta('')
+  // Leads en la papelera (se cargan solo al abrir esa vista)
+  async function fetchPapelera() {
+    const { data } = await supabase.from('leads').select('*')
+      .not('borrado_at', 'is', null)
+      .order('borrado_at', { ascending: false })
+      .limit(200)
+    setPapelera((data ?? []) as Lead[])
   }
 
-  const hasExtraFiltros = filtroFuente !== 'todos' || filtroRecordatorio || filtroSinAtender || fechaDesde || fechaHasta
+  async function restaurar(leadId: string, nombre: string) {
+    await supabase.from('leads').update({ borrado_at: null }).eq('id', leadId)
+    await logActividad('lead_restaurado', `Lead restaurado de la papelera: ${nombre}`, { lead_id: leadId, lead_nombre: nombre })
+    setDeshacer(null)
+    fetchLeads(); if (verPapelera) fetchPapelera()
+  }
+
+  function clearFiltros() {
+    setFiltroFuente('todos'); setFiltroRecordatorio(false); setFiltroSinAtender(false); setFiltroSeguimiento(false); setFechaDesde(''); setFechaHasta('')
+  }
+
+  const hasExtraFiltros = filtroFuente !== 'todos' || filtroRecordatorio || filtroSinAtender || filtroSeguimiento || fechaDesde || fechaHasta
+
+  // Puntuación calculada una sola vez por lead (se reutiliza en filtro, orden y fila)
+  const scores = new Map(leads.map(l => [l.id, scoreLead(l)]))
 
   const filtered = leads
     .filter(l => filtroTag === 'todos' || l.tag === filtroTag)
+    .filter(l => !filtroSeguimiento || !!scores.get(l.id)?.seguimiento)
     .filter(l => {
       if (periodo === 'todos') return true
       const { desde, hasta } = rangoPeriodo(periodo)
@@ -126,10 +178,18 @@ function LeadsContent() {
     .sort((a, b) => {
       if (orden === 'az') return a.nombre.localeCompare(b.nombre)
       if (orden === 'estado') return a.tag.localeCompare(b.tag)
+      if (orden === 'prioridad') return (scores.get(b.id)?.score ?? 0) - (scores.get(a.id)?.score ?? 0)
       if (orden === 'antiguos') return new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
       // 'recientes' (por defecto): por hora de entrada, más nuevos primero
       return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
     })
+
+  // Paginación sobre el resultado ya filtrado
+  const totalPaginas = Math.max(1, Math.ceil(filtered.length / POR_PAGINA))
+  const paginaActual = Math.min(pagina, totalPaginas)
+  const desdeIdx = (paginaActual - 1) * POR_PAGINA
+  const visibles = filtered.slice(desdeIdx, desdeIdx + POR_PAGINA)
+  const topeAlcanzado = leads.length >= TOPE_DESCARGA
 
   const counts: Record<string, number> = { todos: leads.length }
   leads.forEach(l => { counts[l.tag] = (counts[l.tag] ?? 0) + 1 })
@@ -141,12 +201,35 @@ function LeadsContent() {
     <div style={{ padding: '32px 36px', maxWidth: 1120, margin: '0 auto' }}>
       {showModal && <LeadModal onClose={() => { setShowModal(false); router.replace('/panel/leads') }} onSaved={() => { setShowModal(false); router.replace('/panel/leads'); fetchLeads() }} />}
 
+      {/* Aviso de deshacer tras mover un lead a la papelera */}
+      {deshacer && (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap', padding: '13px 18px', borderRadius: 13, background: '#f8efd9', border: '1px solid #f0d9a0', marginBottom: 16 }}>
+          <span style={{ fontSize: 13.5, color: '#7a5c10', fontWeight: 600 }}>
+            🗑️ <b>{deshacer.nombre}</b> está en la papelera.
+          </span>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button onClick={() => restaurar(deshacer.id, deshacer.nombre)}
+              style={{ padding: '7px 15px', borderRadius: 10, border: 'none', background: '#a8741a', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
+              Deshacer
+            </button>
+            <button onClick={() => setDeshacer(null)} aria-label="Cerrar aviso"
+              style={{ padding: '7px 10px', borderRadius: 10, border: '1px solid #ecdcae', background: '#fff', color: '#a8741a', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
+              <X size={14} />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Header premium */}
       <PageHero
         title="Leads"
         subtitle={`${leads.length} lead${leads.length !== 1 ? 's' : ''} en total · ${hoyCount} hoy · ${filtered.length} mostrados`}
         right={
           <div style={{ display: 'flex', gap: 10 }}>
+            <button onClick={() => setVerPapelera(v => !v)}
+              style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '10px 18px', borderRadius: 12, border: '1.5px solid rgba(255,255,255,0.35)', background: verPapelera ? 'rgba(255,255,255,0.3)' : 'rgba(255,255,255,0.14)', color: '#fff', fontSize: 13.5, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+              <Trash2 size={14} /> {verPapelera ? 'Ver leads' : 'Papelera'}
+            </button>
             <button onClick={() => exportCSV(filtered)}
               style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '10px 18px', borderRadius: 12, border: '1.5px solid rgba(255,255,255,0.35)', background: 'rgba(255,255,255,0.14)', color: '#fff', fontSize: 13.5, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
               <Download size={14} /> Exportar
@@ -159,6 +242,38 @@ function LeadsContent() {
         }
       />
 
+      {verPapelera ? (
+        /* ---------- PAPELERA ---------- */
+        <div style={{ background: '#fff', borderRadius: 18, border: '1px solid #edf1ef', overflow: 'hidden', boxShadow: '0 1px 2px rgba(16,32,29,0.04), 0 10px 30px -20px rgba(16,32,29,0.18)' }}>
+          <div style={{ padding: '18px 22px', borderBottom: '1px solid #eaeeed', background: '#f8fbf9' }}>
+            <h2 style={{ fontSize: 15, fontWeight: 700, color: '#16201d', margin: '0 0 3px' }}>Papelera</h2>
+            <p style={{ fontSize: 12.5, color: '#9aaba5', margin: 0 }}>
+              Leads borrados. Puedes restaurarlos en cualquier momento — no se han perdido.
+            </p>
+          </div>
+          {papelera.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '40px 20px', color: '#c8d4ce', fontSize: 14 }}>
+              La papelera está vacía.
+            </div>
+          ) : papelera.map(l => (
+            <div key={l.id} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '14px 22px', borderBottom: '1px solid #f5f7f5' }}>
+              <Avatar nombre={l.nombre} size={36} />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: 14, fontWeight: 600, color: '#16201d' }}>{l.nombre}</div>
+                <div style={{ fontSize: 12, color: '#9aaba5' }}>
+                  {l.telefono || l.email || 'Sin contacto'}
+                  {l.borrado_at && ` · borrado el ${new Date(l.borrado_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}`}
+                </div>
+              </div>
+              <button onClick={() => restaurar(l.id, l.nombre)}
+                style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 15px', borderRadius: 10, border: '1.5px solid #0F7A63', background: '#e3f1ec', color: '#0F7A63', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
+                <RotateCcw size={13} /> Restaurar
+              </button>
+            </div>
+          ))}
+        </div>
+      ) : (
+      <>
       {/* Filters bar */}
       <div style={{ display: 'flex', gap: 10, marginBottom: 12, alignItems: 'center', flexWrap: 'wrap' }}>
         <div style={{ flex: 1, minWidth: 280, position: 'relative' }}>
@@ -188,6 +303,7 @@ function LeadsContent() {
         </select>
         <select value={orden} onChange={e => setOrden(e.target.value)}
           style={{ padding: '11px 14px', borderRadius: 12, border: '1.5px solid #e2e8e4', background: '#fff', color: '#16201d', fontSize: 13.5, outline: 'none', fontFamily: 'inherit', cursor: 'pointer' }}>
+          <option value="prioridad">🔥 Prioridad (puntuación)</option>
           <option value="recientes">Más recientes</option>
           <option value="antiguos">Más antiguos</option>
           <option value="az">Nombre A–Z</option>
@@ -234,6 +350,13 @@ function LeadsContent() {
             </button>
           </div>
           <div>
+            <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#9aaba5', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Seguimiento</label>
+            <button onClick={() => setFiltroSeguimiento(v => !v)}
+              style={{ padding: '9px 14px', borderRadius: 10, border: `1.5px solid ${filtroSeguimiento ? '#c23a22' : '#e2e8e4'}`, background: filtroSeguimiento ? '#fef0ed' : '#f8fbf9', color: filtroSeguimiento ? '#c23a22' : '#6b7a76', fontSize: 13.5, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+              {filtroSeguimiento ? '✓ Requieren seguimiento' : '⏰ Requieren seguimiento'}
+            </button>
+          </div>
+          <div>
             <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#9aaba5', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Sin atender</label>
             <button onClick={() => setFiltroSinAtender(v => !v)}
               style={{ padding: '9px 14px', borderRadius: 10, border: `1.5px solid ${filtroSinAtender ? '#c23a22' : '#e2e8e4'}`, background: filtroSinAtender ? '#fef0ed' : '#f8fbf9', color: filtroSinAtender ? '#c23a22' : '#6b7a76', fontSize: 13.5, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
@@ -268,11 +391,20 @@ function LeadsContent() {
         })}
       </div>
 
-      {/* Table */}
-      <style>{`@media(max-width:720px){.leads-table{min-width:640px}}`}</style>
-      <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', borderRadius: 18 }}>
+      {/* Tabla en escritorio · tarjetas apiladas en móvil */}
+      <style>{`
+        .lead-etiqueta{display:none}
+        @media(max-width:720px){
+          .leads-cabecera{display:none!important}
+          .lead-fila{grid-template-columns:1fr!important;gap:8px;padding:16px 18px!important;align-items:flex-start!important}
+          .lead-chevron{display:none!important}
+          .lead-etiqueta{display:inline;font-size:11px;font-weight:700;color:#9aaba5;text-transform:uppercase;letter-spacing:0.05em;margin-right:6px}
+          .lead-celda:empty{display:none}
+        }
+      `}</style>
+      <div style={{ borderRadius: 18 }}>
       <div className="leads-table" style={{ background: '#fff', borderRadius: 18, border: '1px solid #edf1ef', overflow: 'hidden', boxShadow: '0 1px 2px rgba(16,32,29,0.04), 0 10px 30px -20px rgba(16,32,29,0.18)' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '2.2fr 1.3fr 1.3fr 1fr 40px', padding: '12px 20px', background: '#f8fbf9', borderBottom: '1px solid #eaeeed' }}>
+        <div className="leads-cabecera" style={{ display: 'grid', gridTemplateColumns: '2.2fr 1.3fr 1.3fr 1fr 40px', padding: '12px 20px', background: '#f8fbf9', borderBottom: '1px solid #eaeeed' }}>
           {['Contacto', 'Teléfono', 'Interés', 'Estado', ''].map(h => (
             <span key={h} style={{ fontSize: 11.5, fontWeight: 700, color: '#9aaba5', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{h}</span>
           ))}
@@ -281,8 +413,8 @@ function LeadsContent() {
         {filtered.length === 0
           ? <EmptyState icon={Search} title="Sin resultados"
               description={leads.length === 0 ? 'Aún no tienes ningún lead. Cuando alguien rellene el formulario o crees uno manualmente, aparecerá aquí.' : 'No hay leads que coincidan con los filtros aplicados. Prueba a cambiar la búsqueda o el estado.'} />
-          : filtered.map(l => (
-            <Link key={l.id} href={`/panel/leads/${l.id}`}
+          : visibles.map(l => (
+            <Link key={l.id} href={`/panel/leads/${l.id}`} className="lead-fila"
               style={{
                 display: 'grid', gridTemplateColumns: '2.2fr 1.3fr 1.3fr 1fr 40px',
                 padding: '14px 20px', textDecoration: 'none', borderBottom: '1px solid #f5f7f5',
@@ -311,20 +443,29 @@ function LeadsContent() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 3, flexWrap: 'wrap' }}>
                     <FuenteBadge fuente={l.fuente} />
                     <span style={{ fontSize: 11.5, color: '#9aaba5', display: 'flex', alignItems: 'center', gap: 3 }}>🕒 {formatoEntrada(l.created_at)}</span>
+                    <SeguimientoBadge score={scores.get(l.id)} />
                   </div>
                 </div>
               </div>
 
-              <div style={{ fontSize: 13.5, color: '#48574f', display: 'flex', alignItems: 'center', gap: 4 }}>
-                {l.telefono ? <><Phone size={11} style={{ color: '#9aaba5' }} /> {l.telefono}</> : <span style={{ color: '#c8d4ce' }}>—</span>}
+              <div className="lead-celda" style={{ fontSize: 13.5, color: '#48574f', display: 'flex', alignItems: 'center', gap: 4 }}>
+                {l.telefono
+                  ? <><span className="lead-etiqueta">Teléfono</span><Phone size={11} style={{ color: '#9aaba5' }} /> {l.telefono}</>
+                  : <span style={{ color: '#c8d4ce' }}>—</span>}
               </div>
 
-              <div style={{ fontSize: 13, color: '#6b7a76', fontWeight: 500 }}>{limpiarInteres(l.interes) || <span style={{ color: '#c8d4ce' }}>—</span>}</div>
+              <div className="lead-celda" style={{ fontSize: 13, color: '#6b7a76', fontWeight: 500 }}>
+                {limpiarInteres(l.interes)
+                  ? <><span className="lead-etiqueta">Interés</span>{limpiarInteres(l.interes)}</>
+                  : <span style={{ color: '#c8d4ce' }}>—</span>}
+              </div>
 
-              <TagPill tag={l.tag} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
+                <TagPill tag={l.tag} />
+                <ScoreBadge score={scores.get(l.id)} />
+              </div>
 
-
-              <ChevronRight size={15} style={{ color: '#c8d4ce' }} />
+              <ChevronRight className="lead-chevron" size={15} style={{ color: '#c8d4ce' }} />
             </Link>
           ))
         }
@@ -332,9 +473,35 @@ function LeadsContent() {
       </div>
 
       {filtered.length > 0 && (
-        <p style={{ textAlign: 'center', fontSize: 12.5, color: '#c8d4ce', marginTop: 16 }}>
-          Mostrando {filtered.length} de {leads.length} leads
-        </p>
+        <div style={{ marginTop: 18, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+          {totalPaginas > 1 && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+              <button onClick={() => setPagina(p => Math.max(1, p - 1))} disabled={paginaActual === 1}
+                aria-label="Página anterior"
+                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '8px 14px', borderRadius: 10, border: '1.5px solid #e2e8e4', background: '#fff', color: paginaActual === 1 ? '#c8d4ce' : '#16201d', fontSize: 13.5, fontWeight: 600, cursor: paginaActual === 1 ? 'not-allowed' : 'pointer', fontFamily: 'inherit' }}>
+                <ChevronLeft size={14} /> Anterior
+              </button>
+              <span style={{ fontSize: 13.5, color: '#6b7a76', fontWeight: 600, padding: '0 6px' }}>
+                Página {paginaActual} de {totalPaginas}
+              </span>
+              <button onClick={() => setPagina(p => Math.min(totalPaginas, p + 1))} disabled={paginaActual === totalPaginas}
+                aria-label="Página siguiente"
+                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '8px 14px', borderRadius: 10, border: '1.5px solid #e2e8e4', background: '#fff', color: paginaActual === totalPaginas ? '#c8d4ce' : '#16201d', fontSize: 13.5, fontWeight: 600, cursor: paginaActual === totalPaginas ? 'not-allowed' : 'pointer', fontFamily: 'inherit' }}>
+                Siguiente <ChevronRight size={14} />
+              </button>
+            </div>
+          )}
+          <p style={{ textAlign: 'center', fontSize: 12.5, color: '#c8d4ce', margin: 0 }}>
+            Mostrando {desdeIdx + 1}–{Math.min(desdeIdx + POR_PAGINA, filtered.length)} de {filtered.length} lead{filtered.length !== 1 ? 's' : ''}
+          </p>
+          {topeAlcanzado && (
+            <p style={{ textAlign: 'center', fontSize: 12, color: '#a8741a', background: '#f8efd9', padding: '8px 14px', borderRadius: 10, margin: 0 }}>
+              ⚠️ Mostrando los {TOPE_DESCARGA} leads más recientes. Usa los filtros de fecha para ver los anteriores.
+            </p>
+          )}
+        </div>
+      )}
+      </>
       )}
     </div>
   )

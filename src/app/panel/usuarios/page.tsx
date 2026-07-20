@@ -7,10 +7,10 @@ import { Loader } from '@/components/Loader'
 import { EmptyState } from '@/components/EmptyState'
 import { PageHero } from '@/components/PageHero'
 import { SECCIONES } from '@/lib/secciones'
+import { card } from '@/lib/theme'
 
 type User = { id: string; email: string; nombre: string; created_at: string; last_sign_in_at: string | null; rol?: string }
 
-const card = { background: '#fff', borderRadius: 18, border: '1px solid #edf1ef', padding: '24px', boxShadow: '0 1px 2px rgba(16,32,29,0.04), 0 10px 30px -20px rgba(16,32,29,0.18)' }
 
 export default function UsuariosPage() {
   const [users, setUsers] = useState<User[]>([])

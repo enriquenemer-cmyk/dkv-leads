@@ -4,6 +4,8 @@ export type TipoActividad =
   | 'lead_nuevo'
   | 'lead_editado'
   | 'lead_borrado'
+  | 'lead_papelera'
+  | 'lead_restaurado'
   | 'lead_tag'
   | 'nota_agregada'
   | 'recordatorio_set'

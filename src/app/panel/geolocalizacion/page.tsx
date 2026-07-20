@@ -5,8 +5,8 @@ import { geoDeLead } from '@/lib/provincia'
 import { Loader } from '@/components/Loader'
 import { PageHero } from '@/components/PageHero'
 import { MapPin, Globe2, Trophy } from 'lucide-react'
+import { card } from '@/lib/theme'
 
-const card = { background: '#fff', borderRadius: 18, border: '1px solid #edf1ef', padding: '24px', boxShadow: '0 1px 2px rgba(16,32,29,0.04), 0 10px 30px -20px rgba(16,32,29,0.18)' }
 
 export default function GeoPage() {
   const [leads, setLeads] = useState<Lead[]>([])

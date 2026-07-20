@@ -8,13 +8,15 @@ import { geoDeLead } from '@/lib/provincia'
 import { FuenteBadge } from '@/components/FuenteBadge'
 import { logActividad } from '@/lib/actividad'
 import { TagPill, TAG_STYLES } from '@/components/TagPill'
+import { ScoreBadge } from '@/components/ScoreBadge'
+import { scoreLead, NIVEL_STYLE } from '@/lib/scoring'
 import { Avatar } from '@/components/Avatar'
 import { LeadModal } from '@/components/LeadModal'
 import { WalletButton } from '@/components/WalletButton'
 import { ArrowLeft, MessageCircle, Mail, Phone, Bell, X, Plus, Calendar, Edit3, ExternalLink, Printer, ChevronDown, Trash2 } from 'lucide-react'
+import { card } from '@/lib/theme'
 
 const TAGS = ['caliente', 'tibio', 'frio', 'cliente'] as const
-const card = { background: '#fff', borderRadius: 18, border: '1px solid #edf1ef', padding: '24px', boxShadow: '0 1px 2px rgba(16,32,29,0.04), 0 10px 30px -20px rgba(16,32,29,0.18)' }
 
 function buildWaTemplates(nombre: string, interes: string | null) {
   const nombre1 = nombre.split(' ')[0]
@@ -90,13 +92,23 @@ export default function LeadDetallePage() {
     fetchLead(); fetchHistorial()
   }
 
+  // Borrado reversible: el lead va a la papelera, no se pierde.
   async function eliminarLead() {
     if (!lead) return
-    if (!confirm(`¿Eliminar a ${lead.nombre}? Esta acción no se puede deshacer.`)) return
-    const { error } = await supabase.from('leads').delete().eq('id', id)
-    if (error) { alert('No se pudo eliminar el lead. Inténtalo de nuevo.'); return }
-    await logActividad('lead_borrado', `Lead eliminado: ${lead.nombre}`, { lead_nombre: lead.nombre })
-    router.push('/panel/leads')
+    if (!confirm(`¿Mover a ${lead.nombre} a la papelera?\n\nPodrás restaurarlo desde Leads → Papelera.`)) return
+    const { error } = await supabase.from('leads')
+      .update({ borrado_at: new Date().toISOString() })
+      .eq('id', id)
+    if (error) {
+      // El fallo típico es que aún no se haya ejecutado supabase-papelera.sql
+      const faltaColumna = /borrado_at/i.test(error.message ?? '')
+      alert(faltaColumna
+        ? 'La papelera aún no está instalada en la base de datos.\n\nEjecuta el script supabase-papelera.sql en Supabase → SQL Editor y vuelve a intentarlo.'
+        : 'No se pudo mover a la papelera. Inténtalo de nuevo.')
+      return
+    }
+    await logActividad('lead_papelera', `Lead movido a la papelera: ${lead.nombre}`, { lead_id: id, lead_nombre: lead.nombre })
+    router.push('/panel/leads?deshacer=' + id)
   }
 
   function copyTemplate(text: string, idx: number) {
@@ -141,7 +153,7 @@ export default function LeadDetallePage() {
             </button>
             <button onClick={eliminarLead}
               style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '9px 16px', borderRadius: 11, border: '1.5px solid #f1c9bf', background: '#fff', color: '#c23a22', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
-              <Trash2 size={14} /> Eliminar
+              <Trash2 size={14} /> Mover a papelera
             </button>
           </div>
         </div>
@@ -154,6 +166,7 @@ export default function LeadDetallePage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 6 }}>
                 <h1 style={{ fontSize: 24, fontWeight: 800, color: '#16201d', margin: 0, letterSpacing: '-0.02em' }}>{lead.nombre}</h1>
                 <TagPill tag={lead.tag} />
+                <ScoreBadge lead={lead} size="lg" />
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
                 <FuenteBadge fuente={lead.fuente} size="md" />
@@ -283,6 +296,38 @@ export default function LeadDetallePage() {
                   )}
                 </div>
               </div>
+
+              {/* Prioridad y seguimiento */}
+              {(() => {
+                const s = scoreLead(lead)
+                const st = NIVEL_STYLE[s.nivel]
+                return (
+                  <div style={card}>
+                    <h2 style={{ fontSize: 11.5, fontWeight: 700, color: '#9aaba5', margin: '0 0 14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Prioridad y seguimiento</h2>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: s.motivos.length ? 14 : 0 }}>
+                      <div style={{ width: 58, height: 58, borderRadius: '50%', background: st.bg, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                        <span style={{ fontSize: 20, fontWeight: 800, color: st.color, lineHeight: 1 }}>{s.nivel === 'cliente' ? '✓' : s.score}</span>
+                        {s.nivel !== 'cliente' && <span style={{ fontSize: 9, fontWeight: 600, color: st.color, opacity: 0.7 }}>/100</span>}
+                      </div>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: 14.5, fontWeight: 800, color: st.color }}>{st.emoji} {st.label}</div>
+                        {s.seguimiento
+                          ? <div style={{ fontSize: 12.5, fontWeight: 700, color: s.seguimiento.tipo === 'nuevo' ? '#0F7A63' : '#c23a22', marginTop: 3 }}>
+                              {s.seguimiento.tipo === 'nuevo' ? '🟢' : '⏰'} {s.seguimiento.texto}
+                            </div>
+                          : <div style={{ fontSize: 12.5, color: '#9aaba5', marginTop: 3 }}>Seguimiento al día</div>}
+                      </div>
+                    </div>
+                    {s.motivos.length > 0 && (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                        {s.motivos.map((m, i) => (
+                          <span key={i} style={{ fontSize: 11.5, fontWeight: 600, color: '#48574f', background: '#f0f4f1', padding: '3px 9px', borderRadius: 999 }}>{m}</span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )
+              })()}
 
               {/* Calificar */}
               <div style={card}>

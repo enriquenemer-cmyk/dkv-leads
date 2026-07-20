@@ -50,3 +50,29 @@ export function P({ children }: { children: React.ReactNode }) {
 export function UL({ children }: { children: React.ReactNode }) {
   return <ul style={{ margin: '0 0 14px', paddingLeft: 22, display: 'flex', flexDirection: 'column', gap: 8, fontSize: 15.5, color: '#3a423e', lineHeight: 1.6 }}>{children}</ul>
 }
+
+/* Tabla responsive para el detalle de cookies y de destinatarios (exigido por la AEPD). */
+export function Table({ head, rows }: { head: string[]; rows: React.ReactNode[][] }) {
+  return (
+    <div style={{ overflowX: 'auto', margin: '0 0 18px', border: `1px solid ${C.border}`, borderRadius: 12 }}>
+      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13.5, minWidth: 560 }}>
+        <thead>
+          <tr style={{ background: C.cream }}>
+            {head.map(h => (
+              <th key={h} style={{ textAlign: 'left', padding: '11px 13px', fontWeight: 800, color: C.tealDeep, whiteSpace: 'nowrap' }}>{h}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={i} style={{ borderTop: `1px solid ${C.border}` }}>
+              {r.map((c, j) => (
+                <td key={j} style={{ padding: '11px 13px', color: '#3a423e', lineHeight: 1.5, verticalAlign: 'top' }}>{c}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}

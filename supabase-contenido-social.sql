@@ -97,4 +97,8 @@ create policy "contenido delete asesores"
   using (true);
 
 -- Actualizaciones en tiempo real (para que la colección aparezca al instante en todos los paneles).
-alter publication supabase_realtime add table public.contenido_simulaciones;
+do $$
+begin
+  alter publication supabase_realtime add table public.contenido_simulaciones;
+exception when others then null;
+end $$;

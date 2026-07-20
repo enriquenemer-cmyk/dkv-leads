@@ -47,4 +47,7 @@ export type Lead = {
   wallet_sellos?: number | null
   wallet_guardada?: boolean | null
   wallet_seguros?: string[] | null
+  /** Fecha de borrado. NULL = lead activo. Ver supabase-papelera.sql */
+  borrado_at?: string | null
+  borrado_por?: string | null
 }

@@ -6,11 +6,12 @@ import { supabase } from '@/lib/supabase'
 import { logActividad } from '@/lib/actividad'
 import { puedeVer } from '@/lib/secciones'
 import {
-  LayoutDashboard, Users, PlusCircle, ExternalLink, LogOut, Activity, UserCog, Layers, Search, CalendarCheck, Trophy, Flame, Zap, TrendingUp, MapPin, Mail, MailOpen, Gift, CheckCircle2, QrCode, MessagesSquare, Images
+  LayoutDashboard, Users, PlusCircle, ExternalLink, LogOut, Activity, UserCog, Layers, Search, CalendarCheck, Trophy, Flame, Zap, TrendingUp, MapPin, Mail, MailOpen, Gift, CheckCircle2, QrCode, MessagesSquare, Images, Sunrise
 } from 'lucide-react'
 import { IgIcon } from '@/components/IgIcon'
 
 const navItems = [
+  { href: '/panel/mi-dia', label: 'Mi día', icon: Sunrise },
   { href: '/panel/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/panel/prioridad', label: 'Prioridad', icon: Zap },
   { href: '/panel/leads', label: 'Leads', icon: Users },

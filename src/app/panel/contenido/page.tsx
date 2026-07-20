@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { PageHero } from '@/components/PageHero'
 import { supabase } from '@/lib/supabase'
-import { Download, Image as ImageIcon, Bookmark, Trash2, Plus, Upload, Loader2, AlertTriangle, CalendarClock, CheckCircle2, Send } from 'lucide-react'
+import { Download, Image as ImageIcon, Bookmark, Trash2, Plus, Upload, Loader2, AlertTriangle, CalendarClock, CheckCircle2, Send, Check, X, RefreshCw, Copy, ExternalLink, Sparkles, Camera } from 'lucide-react'
+import { SETUP_SQL } from './setup-sql'
 
 // ============================ Config ============================
 type PlatKey = 'ig-feed' | 'ig-story' | 'facebook' | 'tiktok' | 'linkedin'
@@ -25,8 +26,11 @@ const PLATFORMS: Record<PlatKey, Plat> = {
 
 interface Cfg {
   img: HTMLImageElement; username: string; ubicacion: string; likes: string; caption: string
-  verified: boolean; fit: Fit; bg: string; platform: PlatKey; ratio: string
+  verified: boolean; fit: Fit; bg: string; platform: PlatKey; ratio: string; avatar: HTMLImageElement | null
 }
+
+// Límite de caracteres orientativo por red.
+const LIMITES: Record<PlatKey, number> = { 'ig-feed': 2200, 'ig-story': 2200, facebook: 5000, tiktok: 2200, linkedin: 3000 }
 
 type Estado = 'borrador' | 'programado' | 'publicado'
 
@@ -74,6 +78,32 @@ function download(canvas: HTMLCanvasElement, name: string) {
   }, 'image/jpeg', 0.95)
 }
 
+// ---- Autoguardado del borrador que se está simulando (IndexedDB del navegador) ----
+interface Draft {
+  images: string[]; active: number; username: string; ubicacion: string; likes: string
+  caption: string; verified: boolean; fit: Fit; bg: string; platform: PlatKey; ratio: string
+  avatar?: string | null
+}
+function draftDb(): Promise<IDBDatabase> {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('fsim-editor', 1)
+    r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains('draft')) r.result.createObjectStore('draft') }
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error)
+  })
+}
+async function draftGet(): Promise<Draft | null> {
+  const db = await draftDb()
+  return new Promise((res) => { const rq = db.transaction('draft').objectStore('draft').get('current'); rq.onsuccess = () => res(rq.result || null); rq.onerror = () => res(null) })
+}
+async function draftSet(v: Draft): Promise<void> {
+  const db = await draftDb()
+  return new Promise((res) => { const tx = db.transaction('draft', 'readwrite'); tx.objectStore('draft').put(v, 'current'); tx.oncomplete = () => res(); tx.onerror = () => res() })
+}
+async function draftClear(): Promise<void> {
+  const db = await draftDb()
+  return new Promise((res) => { const tx = db.transaction('draft', 'readwrite'); tx.objectStore('draft').delete('current'); tx.oncomplete = () => res(); tx.onerror = () => res() })
+}
+
 // ---- Canvas helpers ----
 function coverCanvas(img: HTMLImageElement, W: number, H: number, fit: Fit, bg: string): HTMLCanvasElement {
   const c = document.createElement('canvas'); c.width = W; c.height = H
@@ -101,10 +131,19 @@ function drawCover(ctx: CanvasRenderingContext2D, cfg: Cfg, x: number, y: number
   ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h)
 }
 function ini(name: string) { return (name.trim()[0] || 'D').toUpperCase() }
-function avatar(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, name: string) {
-  ctx.save(); ctx.beginPath(); ctx.arc(x + r, y + r, r, 0, 7); ctx.closePath(); ctx.fillStyle = color; ctx.fill()
-  ctx.fillStyle = '#fff'; ctx.font = `700 ${Math.round(r)}px ${FS}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
-  ctx.fillText(ini(name), x + r, y + r + 1); ctx.restore(); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'
+function avatar(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, name: string, img?: HTMLImageElement | null) {
+  ctx.save(); ctx.beginPath(); ctx.arc(x + r, y + r, r, 0, 7); ctx.closePath()
+  if (img) {
+    ctx.clip()
+    const ir = img.width / img.height; let dw = r * 2, dh = r * 2, dx = x, dy = y
+    if (ir > 1) { dw = r * 2 * ir; dx = x - (dw - r * 2) / 2 } else { dh = (r * 2) / ir; dy = y - (dh - r * 2) / 2 }
+    ctx.drawImage(img, dx, dy, dw, dh)
+  } else {
+    ctx.fillStyle = color; ctx.fill()
+    ctx.fillStyle = '#fff'; ctx.font = `700 ${Math.round(r)}px ${FS}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+    ctx.fillText(ini(name), x + r, y + r + 1)
+  }
+  ctx.restore(); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'
 }
 function wrapText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxW: number, lh: number, max: number) {
   const words = (text || '').split(/\s+/); let line = '', ln = 0
@@ -168,7 +207,7 @@ function exportCard(cfg: Cfg): HTMLCanvasElement {
   const ctx = c.getContext('2d')!; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H)
   const accent = brand === 'facebook' ? '#1877f2' : brand === 'linkedin' ? '#0a66c2' : '#c13584'
 
-  avatar(ctx, pad, 34, 34, accent, cfg.username)
+  avatar(ctx, pad, 34, 34, accent, cfg.username, cfg.avatar)
   ctx.fillStyle = '#111'; ctx.font = '700 30px ' + FS
   ctx.fillText(cfg.username, pad + 92, brand === 'instagram' ? 74 : 60)
   ctx.fillStyle = '#8a8f96'; ctx.font = '400 24px ' + FS
@@ -221,7 +260,7 @@ function exportBleed(cfg: Cfg): HTMLCanvasElement {
     ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.beginPath(); ctx.roundRect(40, 46, W - 80, 8, 4); ctx.fill()
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(40, 46, (W - 80) * 0.44, 8, 4); ctx.fill()
   }
-  avatar(ctx, 44, 84, 30, '#c13584', cfg.username)
+  avatar(ctx, 44, 84, 30, '#c13584', cfg.username, cfg.avatar)
   ctx.fillStyle = '#fff'; ctx.font = '700 30px ' + FS
   ctx.fillText(cfg.username + (cfg.verified ? '  ✔' : ''), 120, 126)
   if (!tt) { ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = '400 24px ' + FS; ctx.fillText('2 h', 120 + ctx.measureText(cfg.username).width + 40, 126) }
@@ -260,11 +299,19 @@ export default function ContenidoPage() {
   const [verified, setVerified] = useState(false)
   const [fit, setFit] = useState<Fit>('cover')
   const [bg, setBg] = useState('#ffffff')
+  const [avatarSrc, setAvatarSrc] = useState<string | null>(null)
+  const [avatarImg, setAvatarImg] = useState<HTMLImageElement | null>(null)
+  const [tema, setTema] = useState('')
+  const [generando, setGenerando] = useState(false)
 
   const [pubMode, setPubMode] = useState<'borrador' | 'programado'>('borrador')
   const [fecha, setFecha] = useState('')
   const [filtro, setFiltro] = useState<'todos' | Estado>('todos')
   const [publicando, setPublicando] = useState<string | null>(null)
+  const [sqlCopied, setSqlCopied] = useState(false)
+  const supaRef = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').replace('https://', '').split('.')[0]
+  const sqlUrl = supaRef ? `https://supabase.com/dashboard/project/${supaRef}/sql/new` : 'https://supabase.com/dashboard'
+  const copiarSql = () => { navigator.clipboard?.writeText(SETUP_SQL); setSqlCopied(true); setTimeout(() => setSqlCopied(false), 2200) }
 
   const [saved, setSaved] = useState<SavedRow[]>([])
   const [saving, setSaving] = useState(false)
@@ -272,6 +319,7 @@ export default function ContenidoPage() {
   const [toast, setToast] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const toastT = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const draftLoaded = useRef(false)
 
   const showToast = useCallback((m: string) => {
     setToast(m); if (toastT.current) clearTimeout(toastT.current)
@@ -283,7 +331,7 @@ export default function ContenidoPage() {
   const has = active >= 0
   const src = has ? images[active].src : ''
 
-  const cfg = useCallback((): Cfg => ({ img: images[active].img, username, ubicacion, likes, caption, verified, fit, bg, platform, ratio }), [images, active, username, ubicacion, likes, caption, verified, fit, bg, platform, ratio])
+  const cfg = useCallback((): Cfg => ({ img: images[active].img, username, ubicacion, likes, caption, verified, fit, bg, platform, ratio, avatar: avatarImg }), [images, active, username, ubicacion, likes, caption, verified, fit, bg, platform, ratio, avatarImg])
 
   // ---- Collection (Supabase) ----
   const fetchSaved = useCallback(async () => {
@@ -300,6 +348,43 @@ export default function ContenidoPage() {
       .subscribe()
     return () => { supabase.removeChannel(ch) }
   }, [fetchSaved])
+
+  // Restaura automáticamente lo que estabas simulando (guardado local en el navegador).
+  useEffect(() => {
+    (async () => {
+      try {
+        const d = await draftGet()
+        if (d && d.images?.length) {
+          const loaded = await Promise.all(d.images.map((s) => loadImg(s).then((img) => ({ src: s, img })).catch(() => null)))
+          const valid = loaded.filter(Boolean) as { src: string; img: HTMLImageElement }[]
+          if (valid.length) {
+            setImages(valid)
+            setActive(Math.min(d.active ?? valid.length - 1, valid.length - 1))
+            setUsername(d.username); setUbicacion(d.ubicacion); setLikes(d.likes); setCaption(d.caption)
+            setVerified(d.verified); setFit(d.fit); setBg(d.bg); setPlatform(d.platform); setRatio(d.ratio)
+            if (d.avatar) { setAvatarSrc(d.avatar); loadImg(d.avatar).then(setAvatarImg).catch(() => {}) }
+            showToast('Recuperamos lo que estabas simulando ✓')
+          }
+        }
+      } catch { /* sin borrador previo */ }
+      draftLoaded.current = true
+    })()
+  }, [showToast])
+
+  // Guarda solo (auto) lo que se está simulando, con un pequeño retardo.
+  useEffect(() => {
+    if (!draftLoaded.current) return
+    const t = setTimeout(() => {
+      draftSet({ images: images.map((i) => i.src), active, username, ubicacion, likes, caption, verified, fit, bg, platform, ratio, avatar: avatarSrc }).catch(() => {})
+    }, 700)
+    return () => clearTimeout(t)
+  }, [images, active, username, ubicacion, likes, caption, verified, fit, bg, platform, ratio, avatarSrc])
+
+  async function empezarDeNuevo() {
+    await draftClear().catch(() => {})
+    setImages([]); setActive(-1)
+    showToast('Empezamos de cero')
+  }
 
   // ---- Uploads ----
   const addFiles = useCallback((list: FileList | null) => {
@@ -325,6 +410,32 @@ export default function ContenidoPage() {
   }
 
   function selectPlatform(k: PlatKey) { setPlatform(k); setRatio(PLATFORMS[k].def) }
+
+  function onAvatar(files: FileList | null) {
+    const f = files?.[0]; if (!f || !f.type.startsWith('image/')) return
+    const reader = new FileReader()
+    reader.onload = () => { const s = reader.result as string; setAvatarSrc(s); loadImg(s).then(setAvatarImg).catch(() => {}) }
+    reader.readAsDataURL(f)
+  }
+  function quitarAvatar() { setAvatarSrc(null); setAvatarImg(null) }
+
+  async function generarCaption() {
+    if (generando) return
+    setGenerando(true)
+    try {
+      const { data: { session } } = await supabase.auth.getSession()
+      const res = await fetch('/api/generar-caption', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token ?? ''}` },
+        body: JSON.stringify({ tema, red: platform, tono: 'cercano y profesional' }),
+      })
+      const j = await res.json().catch(() => ({}))
+      if (!res.ok || !j.caption) { showToast(j.error || 'No se pudo generar el texto'); return }
+      setCaption(j.caption); showToast('Texto generado con IA ✓')
+    } catch { showToast('Error de conexión con la IA') } finally { setGenerando(false) }
+  }
+
+  const limite = LIMITES[platform]
+  const numHashtags = (caption.match(/#[\wáéíóúñ]+/gi) || []).length
 
   // ---- Downloads (current) ----
   const dlClean = () => { if (!has) return; download(cleanCanvas(cfg()), `foto-lista-${stampOf(platform, ratio)}.jpg`); showToast(`Foto lista descargada · ${w}×${h}px`) }
@@ -367,7 +478,7 @@ export default function ContenidoPage() {
   }
 
   // ---- Collection actions ----
-  const rowCfg = (rec: SavedRow, img: HTMLImageElement): Cfg => ({ img, username: rec.username, ubicacion: rec.ubicacion, likes: rec.likes, caption: rec.caption, verified: rec.verified, fit: rec.fit, bg: rec.bg, platform: rec.platform, ratio: rec.ratio })
+  const rowCfg = (rec: SavedRow, img: HTMLImageElement): Cfg => ({ img, username: rec.username, ubicacion: rec.ubicacion, likes: rec.likes, caption: rec.caption, verified: rec.verified, fit: rec.fit, bg: rec.bg, platform: rec.platform, ratio: rec.ratio, avatar: null })
 
   async function downloadRec(rec: SavedRow, kind: 'foto' | 'sim') {
     try {
@@ -473,8 +584,17 @@ export default function ContenidoPage() {
       {needsSetup && (
         <div className="fsim-setup">
           <AlertTriangle size={18} />
-          <div>
-            <b>Falta activar el guardado compartido.</b> Ejecuta una vez el archivo <code>supabase-contenido-social.sql</code> en Supabase → SQL Editor. Mientras tanto puedes simular y descargar, pero la colección del equipo no se guardará.
+          <div style={{ flex: 1 }}>
+            <b>Activa el guardado compartido — 1 sola vez, 30 segundos.</b> Para que los borradores se guarden y cualquier persona con acceso pueda descargarlos y publicarlos:
+            <ol className="fsim-setup-steps">
+              <li>Pulsa <b>Copiar SQL</b> aquí abajo.</li>
+              <li>Abre <b>tu SQL Editor de Supabase</b> y pega (Cmd/Ctrl + V).</li>
+              <li>Pulsa <b>Run</b> ▶ y recarga esta página.</li>
+            </ol>
+            <div className="fsim-setup-btns">
+              <button className="fsim-btn solid dark sm" onClick={copiarSql}>{sqlCopied ? <Check size={14} /> : <Copy size={14} />} {sqlCopied ? 'SQL copiado ✓' : 'Copiar SQL'}</button>
+              <a className="fsim-btn ghost sm" href={sqlUrl} target="_blank" rel="noreferrer"><ExternalLink size={14} /> Abrir SQL Editor de Supabase</a>
+            </div>
           </div>
         </div>
       )}
@@ -485,7 +605,9 @@ export default function ContenidoPage() {
         {/* ---------------- Controls ---------------- */}
         <aside className="fsim-panel">
           <section className="fsim-grp">
-            <div className="fsim-grph"><span className="fsim-n">1</span><h2>Tus fotos</h2></div>
+            <div className="fsim-grph"><span className="fsim-n">1</span><h2>Tus fotos</h2>
+              {has && <button className="fsim-reset" onClick={empezarDeNuevo}>Empezar de nuevo</button>}
+            </div>
             <label className="fsim-drop">
               <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => { addFiles(e.target.files); e.target.value = '' }} />
               <div className="fsim-drop-ic"><Upload size={20} /></div>
@@ -503,6 +625,7 @@ export default function ContenidoPage() {
                 <div className="fsim-thumb add" onClick={() => fileRef.current?.click()}><Plus size={18} /></div>
               </div>
             )}
+            {has && <div className="fsim-autosave"><Check size={12} /> Se guarda solo mientras editas — no perderás lo que simulas</div>}
           </section>
 
           <section className="fsim-grp">
@@ -525,15 +648,39 @@ export default function ContenidoPage() {
 
           <section className="fsim-grp">
             <div className="fsim-grph"><span className="fsim-n">3</span><h2>Contenido</h2></div>
+
+            <div className="fsim-avatar-row">
+              <label className="fsim-avatar" title="Subir logo o foto de perfil">
+                <input type="file" accept="image/*" hidden onChange={(e) => { onAvatar(e.target.files); e.target.value = '' }} />
+                {avatarSrc ? <img src={avatarSrc} alt="" /> : <span>{ini(username)}</span>}
+                <span className="fsim-avatar-cam"><Camera size={12} /></span>
+              </label>
+              <div className="fsim-avatar-txt">
+                <b>Foto de perfil / logo</b>
+                {avatarSrc
+                  ? <button className="fsim-reset" style={{ marginLeft: 0 }} onClick={quitarAvatar}>Quitar logo</button>
+                  : <span>Sube tu logo y saldrá en las publicaciones</span>}
+              </div>
+            </div>
+
             <div className="fsim-field"><label>Nombre de usuario</label><input className="fsim-input" value={username} maxLength={30} onChange={(e) => setUsername(e.target.value)} /></div>
             <div className="fsim-row2">
               <div className="fsim-field"><label>Ubicación</label><input className="fsim-input" value={ubicacion} maxLength={40} onChange={(e) => setUbicacion(e.target.value)} /></div>
               <div className="fsim-field"><label>Me gusta</label><input className="fsim-input" value={likes} maxLength={9} onChange={(e) => setLikes(e.target.value)} /></div>
             </div>
+
             <div className="fsim-field">
-              <label>Pie de foto <span className="fsim-cnt">{caption.length}/400</span></label>
-              <textarea className="fsim-input" value={caption} maxLength={400} onChange={(e) => setCaption(e.target.value)} />
+              <label>Pie de foto <span className={'fsim-cnt' + (caption.length > limite ? ' over' : '')}>{caption.length}/{limite} · {numHashtags} hashtags</span></label>
+              <div className="fsim-ai-row">
+                <input className="fsim-input" placeholder="¿Sobre qué va el post? (ej. blanqueamiento)" value={tema} maxLength={80}
+                  onChange={(e) => setTema(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); generarCaption() } }} />
+                <button className="fsim-ai-btn" onClick={generarCaption} disabled={generando} title="Generar el texto con IA">
+                  {generando ? <Loader2 size={14} className="fsim-spin" /> : <Sparkles size={14} />} IA
+                </button>
+              </div>
+              <textarea className="fsim-input" value={caption} maxLength={limite} onChange={(e) => setCaption(e.target.value)} />
             </div>
+
             <label className="fsim-switch">
               <input type="checkbox" checked={verified} onChange={(e) => setVerified(e.target.checked)} /><span className="fsim-track" /> Cuenta verificada
             </label>
@@ -560,9 +707,9 @@ export default function ContenidoPage() {
               <p>Verás al instante cómo queda publicada en cada red. Pulsa <b>Guardar</b> y se añade a la colección del equipo, lista para descargar y publicar.</p>
             </div>
           ) : plat.type === 'bleed' ? (
-            <Phone brand={plat.brand} src={src} username={username} likes={likes} caption={caption} verified={verified} fit={fit} bg={bg} />
+            <Phone brand={plat.brand} src={src} username={username} likes={likes} caption={caption} verified={verified} fit={fit} bg={bg} avatarSrc={avatarSrc} />
           ) : (
-            <Card brand={plat.brand} src={src} w={w} h={h} username={username} ubicacion={ubicacion} likes={likes} caption={caption} verified={verified} objfit={objfit} />
+            <Card brand={plat.brand} src={src} w={w} h={h} username={username} ubicacion={ubicacion} likes={likes} caption={caption} verified={verified} objfit={objfit} avatarSrc={avatarSrc} />
           )}
         </div>
       </div>
@@ -650,8 +797,8 @@ function NetIcon({ brand }: { brand: Brand }) {
   return <svg className="fsim-ic" viewBox="0 0 24 24" fill="none" stroke="#E1306C" strokeWidth="2"><rect x="2" y="2" width="20" height="20" rx="5.5" /><circle cx="12" cy="12" r="4" /><circle cx="17.6" cy="6.4" r="1.2" fill="#E1306C" stroke="none" /></svg>
 }
 
-function Card({ brand, src, w, h, username, ubicacion, likes, caption, verified, objfit }: {
-  brand: Brand; src: string; w: number; h: number; username: string; ubicacion: string; likes: string; caption: string; verified: boolean; objfit: React.CSSProperties
+function Card({ brand, src, w, h, username, ubicacion, likes, caption, verified, objfit, avatarSrc }: {
+  brand: Brand; src: string; w: number; h: number; username: string; ubicacion: string; likes: string; caption: string; verified: boolean; objfit: React.CSSProperties; avatarSrc: string | null
 }) {
   const photo = <img className="fsim-photo" src={src} alt="" style={{ aspectRatio: `${w} / ${h}`, ...objfit }} />
   const avatarBg = brand === 'facebook' ? { background: '#1877f2' } : brand === 'linkedin' ? { background: '#0a66c2', borderRadius: 9 } : undefined
@@ -659,7 +806,7 @@ function Card({ brand, src, w, h, username, ubicacion, likes, caption, verified,
     <div className="fsim-postcard">
       <div className={`fsim-cardin ${brand}`}>
         <div className="fsim-hd">
-          <div className="fsim-av" style={avatarBg}>{ini(username)}</div>
+          <div className="fsim-av" style={avatarBg}>{avatarSrc ? <img className="fsim-av-img" src={avatarSrc} alt="" /> : ini(username)}</div>
           <div className="fsim-who">
             <b>{username} {verified && <Ver />}</b>
             {brand === 'instagram' && ubicacion && <small>{ubicacion}</small>}
@@ -697,10 +844,11 @@ function Card({ brand, src, w, h, username, ubicacion, likes, caption, verified,
   )
 }
 
-function Phone({ brand, src, username, likes, caption, verified, fit, bg }: {
-  brand: Brand; src: string; username: string; likes: string; caption: string; verified: boolean; fit: Fit; bg: string
+function Phone({ brand, src, username, likes, caption, verified, fit, bg, avatarSrc }: {
+  brand: Brand; src: string; username: string; likes: string; caption: string; verified: boolean; fit: Fit; bg: string; avatarSrc: string | null
 }) {
   const tt = brand === 'tiktok'
+  const av = avatarSrc ? <img className="fsim-av-img" src={avatarSrc} alt="" /> : ini(username)
   const bgStyle: React.CSSProperties = fit === 'contain' ? { objectFit: 'contain', background: bg } : { objectFit: 'cover' }
   return (
     <div className="fsim-phone">
@@ -719,11 +867,11 @@ function Phone({ brand, src, username, likes, caption, verified, fit, bg }: {
             <div className="fsim-grad-t" /><div className="fsim-grad-b" />
             {brand === 'ig-story' && <div className="fsim-story-prog" />}
             <div className="fsim-top">
-              <div className="fsim-av">{ini(username)}</div>
+              <div className="fsim-av">{av}</div>
               <div><b>{username}{verified ? ' ✔' : ''}</b> <small>{tt ? '' : '· 2 h'}</small></div>
             </div>
             <div className="fsim-rail">
-              {tt && <div className="fsim-it"><div className="fsim-av" style={{ width: 34, height: 34 }}>{ini(username)}</div></div>}
+              {tt && <div className="fsim-it"><div className="fsim-av" style={{ width: 34, height: 34 }}>{av}</div></div>}
               <div className="fsim-it"><svg viewBox="0 0 24 24" fill="#fff"><path d="M20.8 8.6c0 4.4-8.8 9.4-8.8 9.4s-8.8-5-8.8-9.4a4.6 4.6 0 0 1 8.8-1.9 4.6 4.6 0 0 1 8.8 1.9z" /></svg><span>{likes}</span></div>
               <div className="fsim-it"><svg viewBox="0 0 24 24" fill="#fff"><path d="M21 11.5a8.4 8.4 0 0 1-11.9 7.6L3 21l1.9-5.7A8.4 8.4 0 1 1 21 11.5z" /></svg><span>18</span></div>
               <div className="fsim-it"><svg viewBox="0 0 24 24" fill="#fff"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z" /></svg><span>Enviar</span></div>
@@ -735,6 +883,140 @@ function Phone({ brand, src, username, likes, caption, verified, fit, bg }: {
           </div>
         </div>
       </div>
+    </div>
+  )
+}
+
+// ============================ Conexión con Meta ============================
+interface MetaInfo {
+  error?: string
+  errorGraph?: string | null
+  env?: { token: boolean; page: boolean; ig: boolean; cron: boolean }
+  paginas?: Array<{ id: string; name: string; ig_id: string | null; ig_username: string | null }>
+}
+type TestRes = { instagram?: { ok: boolean; error?: string }; facebook?: { ok: boolean; error?: string }; aviso?: string; error?: string }
+
+function MetaConexion() {
+  const [open, setOpen] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [data, setData] = useState<MetaInfo | null>(null)
+  const [copied, setCopied] = useState<string | null>(null)
+  const [testing, setTesting] = useState(false)
+  const [test, setTest] = useState<TestRes | null>(null)
+
+  async function detectar() {
+    setOpen(true); setLoading(true); setTest(null)
+    try {
+      const { data: { session } } = await supabase.auth.getSession()
+      const res = await fetch('/api/meta-info', { headers: { Authorization: `Bearer ${session?.access_token ?? ''}` } })
+      setData(await res.json())
+    } catch { setData({ error: 'No se pudo consultar la conexión.' }) } finally { setLoading(false) }
+  }
+
+  async function probar() {
+    setOpen(true); setTesting(true); setTest(null)
+    try {
+      const c = document.createElement('canvas'); c.width = 1080; c.height = 1080
+      const x = c.getContext('2d')!
+      const g = x.createLinearGradient(0, 0, 1080, 1080); g.addColorStop(0, '#0F7A63'); g.addColorStop(1, '#0a5b49')
+      x.fillStyle = g; x.fillRect(0, 0, 1080, 1080)
+      x.fillStyle = '#fff'; x.font = 'bold 92px sans-serif'; x.textAlign = 'center'; x.fillText('DKV · Test', 540, 560)
+      const blob: Blob = await new Promise((r) => c.toBlob((b) => r(b as Blob), 'image/jpeg', 0.9))
+      const path = `test-${Date.now()}-${Math.random().toString(36).slice(2, 6)}.jpg`
+      const up = await supabase.storage.from('contenido-social').upload(path, blob, { contentType: 'image/jpeg' })
+      if (up.error) { setTest({ error: 'No se pudo subir la imagen de prueba. ¿Ejecutaste el SQL que crea el bucket?' }); return }
+      const url = supabase.storage.from('contenido-social').getPublicUrl(path).data.publicUrl
+      const { data: { session } } = await supabase.auth.getSession()
+      const res = await fetch('/api/meta-test', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token ?? ''}` },
+        body: JSON.stringify({ imageUrl: url }),
+      })
+      setTest(await res.json())
+      supabase.storage.from('contenido-social').remove([path])
+    } catch { setTest({ error: 'Error al ejecutar la prueba.' }) } finally { setTesting(false) }
+  }
+
+  const copy = (t: string, k: string) => { navigator.clipboard?.writeText(t); setCopied(k); setTimeout(() => setCopied(null), 1500) }
+  const chip = (ok: boolean, label: string) => (
+    <span className={'fsim-mchip' + (ok ? ' on' : '')}>{ok ? <Check size={12} /> : <X size={12} />} {label}</span>
+  )
+  const testRow = (net: 'instagram' | 'facebook', r?: { ok: boolean; error?: string }) => r && (
+    <div className={'fsim-test-row' + (r.ok ? ' ok' : ' bad')}>
+      {r.ok ? <CheckCircle2 size={15} /> : <X size={15} />}
+      <span><b>{net === 'instagram' ? 'Instagram' : 'Facebook'}</b> {r.ok ? 'conectado y listo para publicar' : `— ${r.error}`}</span>
+    </div>
+  )
+
+  return (
+    <div className="fsim-meta">
+      <div className="fsim-meta-head">
+        <div>
+          <b>Publicación automática · conexión con Meta</b>
+          <p>Detecta tus IDs y prueba la conexión (sin publicar nada) para dejarlo listo. TikTok y LinkedIn son manuales.</p>
+        </div>
+        <div className="fsim-meta-btns">
+          <button className="fsim-btn ghost sm" onClick={detectar} disabled={loading}>
+            {loading ? <Loader2 size={14} className="fsim-spin" /> : <RefreshCw size={14} />} Comprobar conexión
+          </button>
+          <button className="fsim-btn solid dark sm" onClick={probar} disabled={testing}>
+            {testing ? <Loader2 size={14} className="fsim-spin" /> : <Send size={14} />} Probar (sin publicar)
+          </button>
+        </div>
+      </div>
+
+      {open && (data || test || testing) && (
+        <div className="fsim-meta-body">
+          {data && (data.error ? (
+            <div className="fsim-meta-err">{data.error}</div>
+          ) : (
+            <>
+              <div className="fsim-mchips">
+                {chip(!!data.env?.token, 'Token de Página')}
+                {chip(!!data.env?.page, 'ID de Facebook')}
+                {chip(!!data.env?.ig, 'ID de Instagram')}
+                {chip(!!data.env?.cron, 'Cron programado')}
+              </div>
+              {data.errorGraph && <div className="fsim-meta-err">Meta responde: {data.errorGraph}</div>}
+              {data.paginas && data.paginas.length > 0 ? (
+                <div className="fsim-meta-list">
+                  <div className="fsim-meta-hint">Copia estos valores en tus variables de entorno (Vercel → Settings → Environment Variables, y en <code>.env.local</code>):</div>
+                  {data.paginas.map((p) => (
+                    <div key={p.id} className="fsim-meta-page">
+                      <div className="fsim-meta-pname">{p.name || 'Página'}</div>
+                      <button className="fsim-copy" onClick={() => copy(p.id, p.id + 'pg')}><span>META_PAGE_ID = <b>{p.id}</b></span>{copied === p.id + 'pg' ? <Check size={12} /> : <Copy size={12} />}</button>
+                      {p.ig_id ? (
+                        <button className="fsim-copy" onClick={() => copy(p.ig_id as string, p.id + 'ig')}><span>META_IG_USER_ID = <b>{p.ig_id}</b>{p.ig_username ? ` (@${p.ig_username})` : ''}</span>{copied === p.id + 'ig' ? <Check size={12} /> : <Copy size={12} />}</button>
+                      ) : (
+                        <div className="fsim-meta-noig">Esta Página no tiene una cuenta de Instagram Business vinculada.</div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : !data.env?.token ? (
+                <div className="fsim-meta-hint">Falta configurar <code>META_PAGE_ACCESS_TOKEN</code> en el servidor (ya lo tienes para Lead Ads; debe incluir permisos de publicación).</div>
+              ) : (
+                <div className="fsim-meta-hint">No se detectaron Páginas con el token actual. Revisa que tenga permisos de Páginas e Instagram.</div>
+              )}
+            </>
+          ))}
+
+          {testing && <div className="fsim-meta-hint" style={{ marginTop: data ? 12 : 0 }}>Probando conexión sin publicar nada…</div>}
+          {test && (
+            <div className="fsim-test" style={{ marginTop: data ? 12 : 0 }}>
+              {test.error ? <div className="fsim-meta-err">{test.error}</div> : (
+                <>
+                  {test.aviso && <div className="fsim-meta-hint">{test.aviso}</div>}
+                  {testRow('instagram', test.instagram)}
+                  {testRow('facebook', test.facebook)}
+                  {(test.instagram?.ok || test.facebook?.ok) && (
+                    <div className="fsim-test-ok"><CheckCircle2 size={15} /> ¡Todo listo! Ya puedes publicar de verdad desde el planificador.</div>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   )
 }
@@ -758,6 +1040,12 @@ function FsimStyles() {
     .fsim-setup{ display:flex; gap:12px; align-items:flex-start; background:#fff7e6; border:1px solid #f5d98a; color:#7a5a12; border-radius:14px; padding:14px 16px; margin-bottom:20px; font-size:13.5px; line-height:1.5 }
     .fsim-setup code{ background:#fff0cc; padding:1px 6px; border-radius:5px; font-size:12.5px }
     .fsim-setup b{ color:#5a4210 }
+    .fsim-setup-steps{ margin:8px 0 12px; padding-left:20px; display:flex; flex-direction:column; gap:3px }
+    .fsim-setup-steps li{ font-size:13px }
+    .fsim-setup-btns{ display:flex; gap:9px; flex-wrap:wrap }
+    .fsim-setup .fsim-btn.ghost.sm{ color:#7a5a12; border-color:#e6c983; background:#fffdf6 }
+    .fsim-setup .fsim-btn.ghost.sm:hover{ background:#fff8e6 }
+    .fsim-setup a.fsim-btn{ text-decoration:none }
 
     .fsim-body{ display:grid; grid-template-columns:360px 1fr; gap:20px; align-items:start }
     @media (max-width:900px){ .fsim-body{ grid-template-columns:1fr } }
@@ -769,6 +1057,10 @@ function FsimStyles() {
     .fsim-n{ width:20px; height:20px; border-radius:6px; background:var(--accent-soft); color:var(--accent-deep); font-size:11px; font-weight:800; display:grid; place-items:center }
     .fsim-grph h2{ font-size:12.5px; font-weight:700; margin:0; letter-spacing:.02em; text-transform:uppercase; color:var(--muted) }
 
+    .fsim-reset{ margin-left:auto; border:none; background:transparent; color:var(--muted); font-size:11.5px; font-weight:600; cursor:pointer; text-decoration:underline; font-family:${FS} }
+    .fsim-reset:hover{ color:var(--accent-deep) }
+    .fsim-autosave{ display:flex; align-items:center; gap:6px; margin-top:11px; font-size:11.5px; color:var(--accent-deep); background:var(--accent-soft); padding:7px 10px; border-radius:9px }
+    .fsim-autosave svg{ flex:none }
     .fsim-drop{ display:block; border:1.5px dashed #cfdad4; border-radius:14px; padding:22px 16px; text-align:center; cursor:pointer; transition:.16s; background:var(--fill) }
     .fsim-drop:hover{ border-color:var(--accent); background:var(--accent-soft) }
     .fsim-drop-ic{ width:44px; height:44px; border-radius:12px; margin:0 auto 10px; background:#fff; display:grid; place-items:center; box-shadow:0 2px 8px rgba(22,32,29,.08); color:var(--accent) }
@@ -800,6 +1092,17 @@ function FsimStyles() {
     textarea.fsim-input{ min-height:74px; line-height:1.45 }
     .fsim-row2{ display:grid; grid-template-columns:1fr 1fr; gap:11px }
     .fsim-cnt{ float:right; font-size:11px; color:var(--faint); font-weight:400 }
+    .fsim-cnt.over{ color:#c23a22; font-weight:600 }
+    .fsim-avatar-row{ display:flex; align-items:center; gap:13px; margin-bottom:14px }
+    .fsim-avatar{ position:relative; width:52px; height:52px; border-radius:50%; flex:none; cursor:pointer; overflow:hidden; background:linear-gradient(135deg,var(--accent),var(--accent-deep)); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:20px; border:1px solid var(--line2) }
+    .fsim-avatar img{ width:100%; height:100%; object-fit:cover; display:block }
+    .fsim-avatar-cam{ position:absolute; right:0; bottom:0; width:19px; height:19px; border-radius:50%; background:#fff; color:var(--accent-deep); display:flex; align-items:center; justify-content:center; box-shadow:0 1px 3px rgba(0,0,0,.2) }
+    .fsim-avatar-txt{ display:flex; flex-direction:column; gap:2px; font-size:12.5px }
+    .fsim-avatar-txt b{ font-weight:600 } .fsim-avatar-txt span{ color:var(--faint); font-size:11.5px }
+    .fsim-ai-row{ display:flex; gap:7px; margin-bottom:8px }
+    .fsim-ai-row .fsim-input{ flex:1 }
+    .fsim-ai-btn{ flex:none; display:inline-flex; align-items:center; gap:5px; border:none; cursor:pointer; padding:0 14px; border-radius:11px; font-size:12.5px; font-weight:700; color:#fff; font-family:${FS}; background:linear-gradient(135deg,#9b5de5,#0F7A63); box-shadow:0 3px 10px -3px rgba(123,80,190,.5) }
+    .fsim-ai-btn:hover{ filter:brightness(1.07) } .fsim-ai-btn:disabled{ opacity:.6; cursor:not-allowed }
 
     .fsim-switch{ display:flex; align-items:center; gap:11px; cursor:pointer; font-size:13.5px; font-weight:600; user-select:none }
     .fsim-switch input{ position:absolute; opacity:0; pointer-events:none }
@@ -825,7 +1128,8 @@ function FsimStyles() {
     .fsim-postcard{ width:396px; max-width:100%; border-radius:16px; overflow:hidden; background:#fff; box-shadow:0 1px 2px rgba(22,32,29,.05),0 16px 40px -16px rgba(22,32,29,.28) }
     .fsim-cardin{ width:100%; font-size:14px }
     .fsim-hd{ display:flex; align-items:center; gap:11px; padding:12px 14px }
-    .fsim-av{ width:38px; height:38px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:16px; background:linear-gradient(135deg,#2a2f8f,#c13584) }
+    .fsim-av{ width:38px; height:38px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:16px; background:linear-gradient(135deg,#2a2f8f,#c13584); overflow:hidden }
+    .fsim-av-img{ width:100%; height:100%; object-fit:cover; display:block }
     .fsim-who{ flex:1; min-width:0 } .fsim-who b{ font-size:13.5px; display:flex; align-items:center; gap:4px } .fsim-who small{ color:var(--muted); font-size:12px; display:block }
     .fsim-verified{ width:13px; height:13px; color:#3897f0; flex:none }
     .fsim-photo{ width:100%; display:block; background:#0b0d10 }
@@ -922,6 +1226,34 @@ function FsimStyles() {
     .fsim-pubnow{ width:100%; display:inline-flex; align-items:center; justify-content:center; gap:7px; margin-bottom:8px; border:none; cursor:pointer; padding:9px; border-radius:9px; font-size:12.5px; font-weight:700; font-family:${FS}; color:#fff; background:linear-gradient(135deg,#0F7A63,#0a5b49); box-shadow:0 4px 12px -3px rgba(15,122,99,.5) }
     .fsim-pubnow:hover{ filter:brightness(1.06) }
     .fsim-pubnow:disabled{ opacity:.6; cursor:not-allowed }
+
+    /* Conexión con Meta */
+    .fsim-meta{ background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px 18px; margin-bottom:20px; box-shadow:0 1px 2px rgba(22,32,29,.03) }
+    .fsim-meta-head{ display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap }
+    .fsim-meta-head b{ font-size:14px; letter-spacing:-.01em }
+    .fsim-meta-head p{ margin:3px 0 0; font-size:12.5px; color:var(--muted); max-width:640px }
+    .fsim-meta-body{ margin-top:14px; border-top:1px solid var(--line); padding-top:14px }
+    .fsim-mchips{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px }
+    .fsim-mchip{ display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; padding:5px 11px; border-radius:20px; background:#f5f2f2; color:#b3261e }
+    .fsim-mchip.on{ background:var(--accent-soft); color:var(--accent-deep) }
+    .fsim-meta-err{ background:#fdf2f2; border:1px solid #f1c4c4; color:#a3352b; border-radius:10px; padding:9px 12px; font-size:12.5px; margin-bottom:10px }
+    .fsim-meta-hint{ font-size:12.5px; color:var(--muted); margin-bottom:10px; line-height:1.5 }
+    .fsim-meta-hint code, .fsim-meta code{ background:var(--fill2); padding:1px 6px; border-radius:5px; font-size:11.5px }
+    .fsim-meta-list{ display:flex; flex-direction:column; gap:12px }
+    .fsim-meta-page{ background:var(--fill); border-radius:12px; padding:12px 13px; display:flex; flex-direction:column; gap:7px }
+    .fsim-meta-pname{ font-size:12.5px; font-weight:700 }
+    .fsim-copy{ display:flex; align-items:center; justify-content:space-between; gap:10px; background:#fff; border:1px solid var(--line2); border-radius:9px; padding:9px 12px; font-size:12px; color:var(--ink); cursor:pointer; font-family:${FS}; text-align:left }
+    .fsim-copy:hover{ border-color:var(--accent); background:var(--accent-soft) }
+    .fsim-copy b{ font-weight:700; font-variant-numeric:tabular-nums }
+    .fsim-copy svg{ flex:none; color:var(--accent-deep) }
+    .fsim-meta-noig{ font-size:12px; color:var(--faint) }
+    .fsim-meta-btns{ display:flex; gap:8px; flex-wrap:wrap }
+    .fsim-test{ display:flex; flex-direction:column; gap:8px }
+    .fsim-test-row{ display:flex; align-items:center; gap:8px; font-size:12.5px; padding:9px 12px; border-radius:10px }
+    .fsim-test-row.ok{ background:var(--accent-soft); color:var(--accent-deep) }
+    .fsim-test-row.bad{ background:#fdf2f2; color:#a3352b }
+    .fsim-test-row svg{ flex:none }
+    .fsim-test-ok{ display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; color:#fff; background:linear-gradient(135deg,#0F7A63,#0a5b49); padding:10px 13px; border-radius:10px }
     `}</style>
   )
 }

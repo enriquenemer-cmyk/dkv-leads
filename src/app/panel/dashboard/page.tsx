@@ -9,8 +9,8 @@ import { LeadModal } from '@/components/LeadModal'
 import { exportCSV } from '@/lib/export'
 import { CountUp, Donut } from '@/components/charts'
 import { Users, Flame, Trophy, TrendingUp, Bell, Plus, Download, ArrowUpRight, Clock, PieChart, ChevronDown } from 'lucide-react'
+import { card } from '@/lib/theme'
 
-const card = { background: '#fff', borderRadius: 18, border: '1px solid #edf1ef', padding: '24px', boxShadow: '0 1px 2px rgba(16,32,29,0.04), 0 10px 30px -20px rgba(16,32,29,0.18)' }
 
 type Periodo = '7d' | '30d' | '90d' | 'todo'
 const PERIODOS: { key: Periodo; label: string }[] = [

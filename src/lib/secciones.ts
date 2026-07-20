@@ -2,6 +2,7 @@
 // La clave es el href de la sección. Un asesor con `permisos = null` tiene acceso a TODO
 // (admins y usuarios antiguos). Si `permisos` es un array, solo ve esas secciones.
 export const SECCIONES = [
+  { href: '/panel/mi-dia', label: 'Mi día' },
   { href: '/panel/dashboard', label: 'Dashboard' },
   { href: '/panel/prioridad', label: 'Prioridad' },
   { href: '/panel/leads', label: 'Leads' },

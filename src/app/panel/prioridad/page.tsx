@@ -7,8 +7,8 @@ import { Loader } from '@/components/Loader'
 import { EmptyState } from '@/components/EmptyState'
 import { PageHero } from '@/components/PageHero'
 import { Phone, MessageCircle, ChevronRight, Zap, Timer, TrendingUp } from 'lucide-react'
+import { card } from '@/lib/theme'
 
-const card = { background: '#fff', borderRadius: 18, border: '1px solid #edf1ef', padding: '24px', boxShadow: '0 1px 2px rgba(16,32,29,0.04), 0 10px 30px -20px rgba(16,32,29,0.18)' }
 
 // Minutos desde la creación hasta la primera nota (= primer contacto). null si no hay notas.
 function minutosHastaContacto(l: Lead): number | null {
