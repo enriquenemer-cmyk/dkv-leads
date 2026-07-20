@@ -5,7 +5,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/panel/', '/api/'],
+      // /app y /panel: CRM interno con datos personales · /gracias: lleva el nombre en la URL
+      disallow: ['/panel/', '/app/', '/api/', '/gracias'],
     },
     sitemap: 'https://ergopymes.com/sitemap.xml',
     host: 'https://ergopymes.com',
