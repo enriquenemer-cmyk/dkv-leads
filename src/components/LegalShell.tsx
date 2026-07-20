@@ -44,8 +44,19 @@ export default function LegalShell({ title, intro, children }: { title: string; 
 export function H2({ children }: { children: React.ReactNode }) {
   return <h2 style={{ fontSize: 21, fontWeight: 800, color: '#0f1512', letterSpacing: '-0.02em', margin: '34px 0 12px' }}>{children}</h2>
 }
+export function H3({ children }: { children: React.ReactNode }) {
+  return <h3 style={{ fontSize: 16.5, fontWeight: 800, color: C.tealDeep, letterSpacing: '-0.01em', margin: '24px 0 10px' }}>{children}</h3>
+}
 export function P({ children }: { children: React.ReactNode }) {
   return <p style={{ fontSize: 15.5, color: '#3a423e', lineHeight: 1.7, margin: '0 0 14px' }}>{children}</p>
+}
+/* Aviso destacado (para avisos importantes dentro del texto legal). */
+export function Nota({ children }: { children: React.ReactNode }) {
+  return (
+    <div style={{ background: C.cream, borderLeft: `4px solid ${C.teal}`, borderRadius: '0 10px 10px 0', padding: '13px 16px', margin: '0 0 16px', fontSize: 14.5, color: '#3a423e', lineHeight: 1.6 }}>
+      {children}
+    </div>
+  )
 }
 export function UL({ children }: { children: React.ReactNode }) {
   return <ul style={{ margin: '0 0 14px', paddingLeft: 22, display: 'flex', flexDirection: 'column', gap: 8, fontSize: 15.5, color: '#3a423e', lineHeight: 1.6 }}>{children}</ul>
