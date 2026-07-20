@@ -1037,6 +1037,17 @@ export default function DKVClone() {
                 {sending ? <><Loader2 size={18} className="spin" /> Enviando…</> : <>Calcula tu seguro <ArrowRight size={18} /></>}
               </button>
               <p style={{ display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'center', fontSize: 11.5, color: C.taupe, margin: '12px 0 0' }}><ShieldCheck size={13} style={{ color: C.teal }} /> Datos protegidos · Sin spam · Sin compromiso</p>
+
+              {/* Información básica de protección de datos — primera capa (art. 13 RGPD / guía AEPD) */}
+              <div style={{ marginTop: 14, paddingTop: 13, borderTop: `1px solid ${C.border}`, fontSize: 10.5, lineHeight: 1.5, color: '#8a938f' }}>
+                <b style={{ color: C.taupe }}>Información básica sobre protección de datos.</b>{' '}
+                <b>Responsable:</b> Kdental Excellent, S.L. · <b>Finalidad:</b> atender tu solicitud y que un asesor te
+                llame para informarte sobre tu seguro de salud. · <b>Legitimación:</b> tu consentimiento y la aplicación
+                de medidas precontractuales. · <b>Destinatarios:</b> la entidad aseguradora, para elaborar tu
+                presupuesto. No se ceden a terceros con otros fines. · <b>Derechos:</b> acceder, rectificar y suprimir
+                tus datos, además de otros derechos, como se explica en la{' '}
+                <a href="/dkv/privacidad" target="_blank" rel="noopener noreferrer" style={{ color: C.teal, fontWeight: 700 }}>información adicional</a>.
+              </div>
             </form>
           </Reveal>
         </div>

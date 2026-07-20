@@ -225,6 +225,12 @@ export default function ChatWidget() {
                 <button onClick={() => { setMode('chat'); setLeadErr('') }} style={{ ...btnBase, background: '#eef2ef', color: '#6b7a76' }}>Volver</button>
                 <button onClick={enviarLead} disabled={sending} style={{ ...btnBase, flex: 1, background: sending ? '#9aaba5' : RED, color: '#fff', cursor: sending ? 'wait' : 'pointer' }}>{sending ? 'Enviando…' : <><Check size={16} /> Que me llamen</>}</button>
               </div>
+              {/* Información básica de protección de datos (art. 13 RGPD) en el momento de la recogida */}
+              <p style={{ margin: 0, fontSize: 10.5, lineHeight: 1.45, color: '#8a938f' }}>
+                Al enviar aceptas que <b>Kdental Excellent, S.L.</b> trate tus datos para llamarte y asesorarte sobre tu
+                seguro. No los cedemos con fines comerciales ajenos. Puedes ejercer tus derechos según la{' '}
+                <a href="/dkv/privacidad" target="_blank" rel="noopener noreferrer" style={{ color: TEAL, fontWeight: 700 }}>política de privacidad</a>.
+              </p>
             </div>
           ) : mode === 'done' ? (
             <div style={{ padding: 14, borderTop: '1px solid #e2e8e4', background: '#fff', display: 'flex', gap: 8 }}>
