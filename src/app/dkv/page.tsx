@@ -817,7 +817,7 @@ export default function DKVClone() {
               <button key={o.title} onClick={() => { setMenuOpen(false); goSeguro(o.title) }} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', textAlign: 'left', padding: '12px 0', borderBottom: `1px solid ${C.border}`, background: 'none', border: 'none', borderBottomWidth: 1, borderBottomStyle: 'solid', borderBottomColor: C.border, cursor: 'pointer', fontFamily: 'inherit', color: C.text, fontWeight: 600, fontSize: 14.5 }}>{o.title}<ArrowRight size={15} style={{ color: C.teal }} /></button>
             ))}
             <a href="tel:699669603" onClick={() => trackContact('phone')} className="dkv-a" style={{ padding: '14px 0 13px', fontWeight: 700, color: C.teal, display: 'flex', alignItems: 'center', gap: 8 }}><Phone size={16} /> 699 66 96 03</a>
-            <a href="https://wa.me/34699669603?text=Hola,%20quiero%20informaci%C3%B3n%20sobre%20un%20seguro%20DKV" onClick={() => trackContact('whatsapp')} target="_blank" rel="noopener noreferrer" className="dkv-a" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, background: '#25D366', color: '#fff', borderRadius: 999, padding: '13px', fontWeight: 700, textDecoration: 'none', marginTop: 8 }}><MessageCircle size={17} /> Escríbenos por WhatsApp</a>
+            <a href="https://wa.me/34699669603?text=Hola,%20quiero%20informaci%C3%B3n%20sobre%20un%20seguro%20DKV" onClick={() => trackContact('whatsapp')} target="_blank" rel="noopener noreferrer" className="dkv-a" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, background: '#0B7A3E', color: '#fff', borderRadius: 999, padding: '13px', fontWeight: 700, textDecoration: 'none', marginTop: 8 }}><MessageCircle size={17} /> Escríbenos por WhatsApp</a>
             <button onClick={() => scrollTo('calcula')} className="btn-red" style={{ ...solid(C.red), justifyContent: 'center', marginTop: 10 }}>Calcula tu seguro</button>
           </div>
         </div>
@@ -860,7 +860,7 @@ export default function DKVClone() {
             </p>
             <div className="h-rise d3" style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginBottom: 42 }}>
               <button onClick={() => scrollTo('calcula')} className="btn-red" style={{ ...solid(C.red), padding: '17px 36px', fontSize: 16.5, boxShadow: '0 18px 40px -12px rgba(221,54,54,.6)' }}>Calcula tu seguro <ArrowRight size={19} /></button>
-              <a href="https://wa.me/34699669603?text=Hola,%20quiero%20informaci%C3%B3n%20sobre%20un%20seguro%20DKV" onClick={() => trackContact('whatsapp')} target="_blank" rel="noopener noreferrer" className="dkv-a" style={{ ...solid('#25D366'), padding: '17px 30px', fontSize: 16, textDecoration: 'none', boxShadow: '0 18px 40px -12px rgba(37,211,102,.55)' }}><MessageCircle size={19} /> Te informamos por WhatsApp</a>
+              <a href="https://wa.me/34699669603?text=Hola,%20quiero%20informaci%C3%B3n%20sobre%20un%20seguro%20DKV" onClick={() => trackContact('whatsapp')} target="_blank" rel="noopener noreferrer" className="dkv-a" style={{ ...solid('#0B7A3E'), padding: '17px 30px', fontSize: 16, textDecoration: 'none', boxShadow: '0 18px 40px -12px rgba(11,122,62,.55)' }}><MessageCircle size={19} /> Te informamos por WhatsApp</a>
               <button onClick={() => scrollTo('medico')} className="btn-glass" style={{ ...solid('rgba(255,255,255,.14)'), border: '1.5px solid rgba(255,255,255,.4)', backdropFilter: 'blur(10px)', padding: '16px 30px', fontSize: 16 }}>Ver cuadro médico</button>
             </div>
             <div className="h-rise d4" style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
@@ -983,7 +983,7 @@ export default function DKVClone() {
               <Field label="¿Qué seguro te interesa?">
                 <div style={{ position: 'relative' }}>
                   <ShieldCheck size={16} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: focus === 'interes' ? C.teal : '#9aaba5', pointerEvents: 'none', zIndex: 1 }} />
-                  <select className="in" value={interesSel} onChange={e => setInteresSel(e.target.value)} style={{ ...inputStyle(focus === 'interes'), paddingLeft: 42, appearance: 'none', WebkitAppearance: 'none', cursor: 'pointer' }} onFocus={() => setFocus('interes')} onBlur={() => setFocus(null)}>
+                  <select className="in" aria-label="¿Qué seguro te interesa?" value={interesSel} onChange={e => setInteresSel(e.target.value)} style={{ ...inputStyle(focus === 'interes'), paddingLeft: 42, appearance: 'none', WebkitAppearance: 'none', cursor: 'pointer' }} onFocus={() => setFocus('interes')} onBlur={() => setFocus(null)}>
                     <option value="">Elige tu seguro (orientativo)</option>
                     {Object.keys(PRICES).map(k => <option key={k} value={k}>{k}</option>)}
                   </select>
