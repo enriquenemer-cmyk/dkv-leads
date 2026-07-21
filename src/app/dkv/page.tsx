@@ -76,6 +76,16 @@ const BENEFITS = [
 
 const SPECIALTIES = ['Cardiología', 'Pediatría', 'Dermatología', 'Traumatología', 'Ginecología', 'Oftalmología', 'Neurología', 'Fisioterapia', 'Oncología', 'Endocrinología', 'Urología', 'Psicología', 'Alergología', 'Digestivo']
 
+/* Provincias de España, para el buscador de cuadro médico. */
+const PROVINCIAS = [
+  'A Coruña', 'Álava', 'Albacete', 'Alicante', 'Almería', 'Asturias', 'Ávila', 'Badajoz', 'Baleares',
+  'Barcelona', 'Burgos', 'Cáceres', 'Cádiz', 'Cantabria', 'Castellón', 'Ceuta', 'Ciudad Real', 'Córdoba',
+  'Cuenca', 'Girona', 'Granada', 'Guadalajara', 'Guipúzcoa', 'Huelva', 'Huesca', 'Jaén', 'La Rioja',
+  'Las Palmas', 'León', 'Lleida', 'Lugo', 'Madrid', 'Málaga', 'Melilla', 'Murcia', 'Navarra', 'Ourense',
+  'Palencia', 'Pontevedra', 'Salamanca', 'Santa Cruz de Tenerife', 'Segovia', 'Sevilla', 'Soria',
+  'Tarragona', 'Teruel', 'Toledo', 'Valencia', 'Valladolid', 'Vizcaya', 'Zamora', 'Zaragoza',
+]
+
 const PRODUCTS = [
   {
     title: 'Seguros sin copago', promo: '-35%', featured: true, icon: ShieldCheck,
@@ -580,6 +590,11 @@ export default function DKVClone() {
   const [cEdad, setCEdad] = useState(35)
   const [cPrio, setCPrio] = useState('')
 
+  /* Buscador de cuadro médico: especialidad + provincia. No inventamos cifras
+     por zona; ofrecemos enviar el cuadro médico real que facilita la aseguradora. */
+  const [cmEsp, setCmEsp] = useState('')
+  const [cmProv, setCmProv] = useState('')
+
   const set = (k: string, v: string) => { setForm(f => ({ ...f, [k]: v })); setError('') }
   const emailOk = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.trim())
   const telOk = (t: string) => /^(\+?34)?[6789]\d{8}$/.test(t.replace(/[\s-]/g, ''))
@@ -672,6 +687,7 @@ export default function DKVClone() {
         .sim-opt:hover .sim-ic{background:#095751!important;color:#fff!important}
         @media(max-width:560px){
           .sim-grid{grid-template-columns:1fr!important}
+          .cm-grid{grid-template-columns:1fr!important}
           /* Tarjetas más compactas: caben más opciones sin scroll */
           .sim-opt{padding:12px 13px!important;gap:12px!important}
           .sim-ic{width:38px!important;height:38px!important;border-radius:11px!important}
@@ -1145,6 +1161,10 @@ export default function DKVClone() {
                   <ShieldCheck size={16} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: focus === 'interes' ? C.teal : '#9aaba5', pointerEvents: 'none', zIndex: 1 }} />
                   <select className="in" aria-label="¿Qué seguro te interesa?" value={interesSel} onChange={e => setInteresSel(e.target.value)} style={{ ...inputStyle(focus === 'interes'), paddingLeft: 42, appearance: 'none', WebkitAppearance: 'none', cursor: 'pointer' }} onFocus={() => setFocus('interes')} onBlur={() => setFocus(null)}>
                     <option value="">Elige tu seguro (orientativo)</option>
+                    {/* Si llega una selección del buscador de cuadro médico (p. ej.
+                        «Cuadro médico · Cardiología en Madrid»), la añadimos como
+                        opción para que el selector no aparezca vacío. */}
+                    {interesSel && !PRICES[interesSel] && <option value={interesSel}>{interesSel}</option>}
                     {Object.keys(PRICES).map(k => <option key={k} value={k}>{k}</option>)}
                   </select>
                 </div>
@@ -1221,12 +1241,46 @@ export default function DKVClone() {
             <div style={{ padding: '44px 44px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 22 }}>
               <div>
                 <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 52, height: 52, borderRadius: 15, background: '#fff', boxShadow: '0 10px 26px -12px rgba(9,87,81,.4)', marginBottom: 16 }}><Search size={26} style={{ color: C.teal }} /></div>
-                <h2 style={{ fontSize: 27, fontWeight: 800, color: C.text, margin: '0 0 8px', letterSpacing: '-0.02em' }}>Encuentra a tu médico DKV</h2>
-                <p style={{ fontSize: 15.5, color: C.taupe, margin: 0, maxWidth: 460 }}>Busca entre más de 51.000 profesionales y 1.000 centros médicos concertados por toda España.</p>
+                <h2 style={{ fontSize: 27, fontWeight: 800, color: C.text, margin: '0 0 8px', letterSpacing: '-0.02em' }}>Consulta el cuadro médico de tu zona</h2>
+                <p style={{ fontSize: 15.5, color: C.taupe, margin: 0, maxWidth: 460 }}>Más de 51.000 profesionales y 1.000 centros concertados en toda España. Dinos qué buscas y te enviamos el listado de tu provincia, gratis.</p>
               </div>
+
+              {/* Buscador: especialidad + provincia */}
+              <div className="cm-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <label style={{ display: 'block' }}>
+                  <span style={{ display: 'block', fontSize: 11.5, fontWeight: 800, color: C.taupe, letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: 6 }}>Especialidad</span>
+                  <select value={cmEsp} onChange={e => setCmEsp(e.target.value)}
+                    style={{ width: '100%', padding: '13px 14px', borderRadius: 12, border: `1.6px solid ${cmEsp ? C.teal : C.border}`, background: '#fff', fontSize: 15, fontWeight: 600, color: C.text, fontFamily: 'inherit', cursor: 'pointer' }}>
+                    <option value="">Elige especialidad</option>
+                    {SPECIALTIES.map(s => <option key={s} value={s}>{s}</option>)}
+                  </select>
+                </label>
+                <label style={{ display: 'block' }}>
+                  <span style={{ display: 'block', fontSize: 11.5, fontWeight: 800, color: C.taupe, letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: 6 }}>Provincia</span>
+                  <select value={cmProv} onChange={e => setCmProv(e.target.value)}
+                    style={{ width: '100%', padding: '13px 14px', borderRadius: 12, border: `1.6px solid ${cmProv ? C.teal : C.border}`, background: '#fff', fontSize: 15, fontWeight: 600, color: C.text, fontFamily: 'inherit', cursor: 'pointer' }}>
+                    <option value="">Elige provincia</option>
+                    {PROVINCIAS.map(p => <option key={p} value={p}>{p}</option>)}
+                  </select>
+                </label>
+              </div>
+
+              {cmEsp && cmProv && (
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 11, background: '#fff', border: `1px solid ${C.border}`, borderRadius: 14, padding: '14px 16px', animation: 'fadeIn .3s ease both' }}>
+                  <Check size={18} style={{ color: C.teal, flexShrink: 0, marginTop: 2 }} />
+                  <p style={{ margin: 0, fontSize: 14.5, color: C.text, lineHeight: 1.55 }}>
+                    Te enviamos el cuadro médico de <b>{cmEsp}</b> en <b>{cmProv}</b> con los centros y profesionales concertados. Sin coste y sin compromiso.
+                  </p>
+                </div>
+              )}
+
               <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-                <button onClick={() => scrollTo('calcula')} className="btn-teal" style={solid(C.teal)}>Soy cliente DKV</button>
-                <button onClick={() => scrollTo('calcula')} className="btn-out" style={{ ...outline(C.teal), background: '#fff' }}>No tengo seguro DKV</button>
+                <button
+                  onClick={() => { setInteresSel(cmEsp && cmProv ? `Cuadro médico · ${cmEsp} en ${cmProv}` : 'Cuadro médico'); scrollTo('calcula') }}
+                  className="btn-teal" style={solid(C.teal)}>
+                  {cmEsp && cmProv ? 'Recibir este cuadro médico' : 'Pedir mi cuadro médico'} <ArrowRight size={17} />
+                </button>
+                <a href="tel:699669603" onClick={() => trackContact('phone')} className="btn-out dkv-a" style={{ ...outline(C.teal), background: '#fff', textDecoration: 'none' }}><Phone size={16} /> Preguntar por teléfono</a>
               </div>
             </div>
           </div>
