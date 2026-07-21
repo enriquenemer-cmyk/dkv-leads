@@ -168,6 +168,28 @@ const TESTIMONIALS = [
 ]
 
 /* Precio orientativo por seguro (valor sin prefijo) */
+/* ─── Datos del simulador de precio ─────────────────────────
+   Los "base" salen de los mismos precios "desde" publicados en PRICES,
+   para que el simulador nunca contradiga al resto de la web. */
+const SIM_QUIEN = [
+  { k: 'yo', t: 'Solo para mí', d: 'Una persona', mult: 1 },
+  { k: 'pareja', t: 'Mi pareja y yo', d: 'Dos adultos', mult: 1.9 },
+  { k: 'familia', t: 'Familia con hijos', d: 'Adultos + hijos', mult: 2.6 },
+  { k: 'autonomo', t: 'Soy autónomo', d: 'Además, desgrava', mult: 1.05 },
+]
+const SIM_PRIO = [
+  { k: 'sincopago', t: 'Sin copago', d: 'Cuota fija y no pagas nada por cada visita', base: 39, prod: 'Seguros sin copago' },
+  { k: 'copago', t: 'La cuota más baja', d: 'Pagas una pequeña cantidad solo cuando vas', base: 24, prod: 'Seguros con copago' },
+  { k: 'reembolso', t: 'Elegir médico libremente', d: 'Cualquier clínica, con reembolso de gastos', base: 55, prod: 'Seguros con reembolso' },
+]
+/* Factor por edad: la prima sube con la edad, como en cualquier seguro de salud. */
+function factorEdad(e: number) {
+  if (e < 30) return 0.85
+  if (e < 45) return 1
+  if (e < 60) return 1.32
+  return 1.75
+}
+
 const PRICES: Record<string, string> = {
   'Seguros sin copago': '39€/mes',
   'Seguros con copago': '24€/mes',
@@ -549,6 +571,15 @@ export default function DKVClone() {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [])
 
+  /* ─── Simulador de precio (3 pasos) ─────────────────────────
+     Da una estimación ORIENTATIVA a partir de los mismos precios
+     "desde" que ya publica la web. El precio real lo calcula un
+     asesor: así se lo indicamos claramente al usuario. */
+  const [cPaso, setCPaso] = useState(0)
+  const [cQuien, setCQuien] = useState('')
+  const [cEdad, setCEdad] = useState(35)
+  const [cPrio, setCPrio] = useState('')
+
   const set = (k: string, v: string) => { setForm(f => ({ ...f, [k]: v })); setError('') }
   const emailOk = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.trim())
   const telOk = (t: string) => /^(\+?34)?[6789]\d{8}$/.test(t.replace(/[\s-]/g, ''))
@@ -636,6 +667,9 @@ export default function DKVClone() {
         .h-rise{animation:heroUp .85s cubic-bezier(.22,1,.36,1) both}
         .h-rise.d1{animation-delay:.1s}.h-rise.d2{animation-delay:.22s}.h-rise.d3{animation-delay:.34s}.h-rise.d4{animation-delay:.46s}
         .btn-glass:hover{background:rgba(255,255,255,.26)!important;transform:translateY(-2px)}
+        .sim-opt{transition:border-color .18s,background .18s,transform .18s}
+        .sim-opt:hover{border-color:#095751!important;background:#f7faf8!important;transform:translateY(-2px)}
+        @media(max-width:560px){ .sim-grid{grid-template-columns:1fr!important} }
         @keyframes fadeIn{from{opacity:0}to{opacity:1}}
         @keyframes modalUp{from{opacity:0;transform:translateY(34px) scale(.97)}to{opacity:1;transform:none}}
         .modal-close:hover{background:rgba(255,255,255,.28)!important}
@@ -956,6 +990,114 @@ export default function DKVClone() {
           ))}
         </div>
       </div>
+
+      {/* ═══ SIMULADOR DE PRECIO (3 pasos, interactivo) ═══ */}
+      <section id="simulador" style={{ background: C.grayBg, borderTop: `1px solid ${C.border}` }}>
+        <div className="pad" style={{ maxWidth: 880, margin: '0 auto', padding: 'clamp(48px,10vw,72px) 24px' }}>
+          <Reveal>
+            <div style={{ textAlign: 'center', marginBottom: 30 }}>
+              <span style={{ display: 'inline-block', background: C.cream, color: C.teal, fontSize: 12, fontWeight: 800, letterSpacing: '0.06em', padding: '6px 14px', borderRadius: 999, marginBottom: 14 }}>SIMULADOR EN 30 SEGUNDOS</span>
+              <h2 style={{ fontSize: 'clamp(25px,4.4vw,38px)', fontWeight: 800, color: C.text, letterSpacing: '-0.025em', lineHeight: 1.12, margin: '0 0 10px' }}>¿Cuánto te costaría a ti?</h2>
+              <p style={{ fontSize: 17, color: C.taupe, lineHeight: 1.6, margin: 0 }}>Responde 3 preguntas y te damos una estimación al instante. Sin dar tus datos.</p>
+            </div>
+
+            <div style={{ background: '#fff', borderRadius: 22, border: `1px solid ${C.border}`, boxShadow: '0 18px 50px -24px rgba(10,47,39,.28)', padding: 'clamp(22px,4vw,34px)' }}>
+
+              {/* Indicador de progreso */}
+              <div style={{ display: 'flex', gap: 7, marginBottom: 24 }}>
+                {[0, 1, 2, 3].map(i => (
+                  <span key={i} style={{ flex: 1, height: 5, borderRadius: 999, background: i <= cPaso ? C.teal : '#e6eae8', transition: 'background .3s' }} />
+                ))}
+              </div>
+
+              {/* Paso 1 — ¿Para quién? */}
+              {cPaso === 0 && (
+                <div>
+                  <h3 style={{ fontSize: 21, fontWeight: 800, color: C.text, margin: '0 0 6px', letterSpacing: '-0.02em' }}>¿Para quién es el seguro?</h3>
+                  <p style={{ fontSize: 14.5, color: C.taupe, margin: '0 0 20px' }}>Paso 1 de 3</p>
+                  <div className="sim-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                    {SIM_QUIEN.map(o => (
+                      <button key={o.k} onClick={() => { setCQuien(o.k); setCPaso(1) }} className="sim-opt"
+                        style={{ textAlign: 'left', padding: '17px 18px', borderRadius: 15, border: `1.8px solid ${cQuien === o.k ? C.teal : C.border}`, background: cQuien === o.k ? '#f2f8f5' : '#fff', cursor: 'pointer', fontFamily: 'inherit' }}>
+                        <span style={{ display: 'block', fontSize: 16.5, fontWeight: 800, color: C.text, marginBottom: 3 }}>{o.t}</span>
+                        <span style={{ display: 'block', fontSize: 13.5, color: C.taupe }}>{o.d}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Paso 2 — Edad */}
+              {cPaso === 1 && (
+                <div>
+                  <h3 style={{ fontSize: 21, fontWeight: 800, color: C.text, margin: '0 0 6px', letterSpacing: '-0.02em' }}>¿Qué edad tienes?</h3>
+                  <p style={{ fontSize: 14.5, color: C.taupe, margin: '0 0 26px' }}>Paso 2 de 3 · La edad influye en el precio de cualquier seguro de salud</p>
+                  <div style={{ textAlign: 'center', marginBottom: 8 }}>
+                    <span style={{ fontSize: 52, fontWeight: 900, color: C.teal, letterSpacing: '-0.04em', lineHeight: 1 }}>{cEdad}</span>
+                    <span style={{ fontSize: 18, fontWeight: 700, color: C.taupe, marginLeft: 6 }}>años</span>
+                  </div>
+                  <input type="range" min={18} max={80} value={cEdad} aria-label="Tu edad"
+                    onChange={e => setCEdad(Number(e.target.value))}
+                    style={{ width: '100%', accentColor: C.teal, height: 6, cursor: 'pointer' }} />
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, color: C.taupe, fontWeight: 600, margin: '2px 0 26px' }}><span>18</span><span>80</span></div>
+                  <div style={{ display: 'flex', gap: 10 }}>
+                    <button onClick={() => setCPaso(0)} style={{ padding: '13px 20px', borderRadius: 12, border: `1.6px solid ${C.border}`, background: '#fff', color: C.taupe, fontWeight: 700, fontSize: 15, cursor: 'pointer', fontFamily: 'inherit' }}>Atrás</button>
+                    <button onClick={() => setCPaso(2)} className="btn-teal" style={{ ...solid(C.teal), flex: 1, justifyContent: 'center' }}>Continuar <ArrowRight size={17} /></button>
+                  </div>
+                </div>
+              )}
+
+              {/* Paso 3 — Prioridad */}
+              {cPaso === 2 && (
+                <div>
+                  <h3 style={{ fontSize: 21, fontWeight: 800, color: C.text, margin: '0 0 6px', letterSpacing: '-0.02em' }}>¿Qué es lo que más te importa?</h3>
+                  <p style={{ fontSize: 14.5, color: C.taupe, margin: '0 0 20px' }}>Paso 3 de 3</p>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>
+                    {SIM_PRIO.map(o => (
+                      <button key={o.k} onClick={() => { setCPrio(o.k); setCPaso(3) }} className="sim-opt"
+                        style={{ textAlign: 'left', padding: '17px 18px', borderRadius: 15, border: `1.8px solid ${cPrio === o.k ? C.teal : C.border}`, background: cPrio === o.k ? '#f2f8f5' : '#fff', cursor: 'pointer', fontFamily: 'inherit' }}>
+                        <span style={{ display: 'block', fontSize: 16.5, fontWeight: 800, color: C.text, marginBottom: 3 }}>{o.t}</span>
+                        <span style={{ display: 'block', fontSize: 13.5, color: C.taupe }}>{o.d}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <button onClick={() => setCPaso(1)} style={{ marginTop: 14, padding: '13px 20px', borderRadius: 12, border: `1.6px solid ${C.border}`, background: '#fff', color: C.taupe, fontWeight: 700, fontSize: 15, cursor: 'pointer', fontFamily: 'inherit' }}>Atrás</button>
+                </div>
+              )}
+
+              {/* Resultado */}
+              {cPaso === 3 && (() => {
+                const prio = SIM_PRIO.find(p => p.k === cPrio) || SIM_PRIO[0]
+                const quien = SIM_QUIEN.find(q => q.k === cQuien) || SIM_QUIEN[0]
+                const precio = Math.round(prio.base * quien.mult * factorEdad(cEdad))
+                return (
+                  <div style={{ textAlign: 'center' }}>
+                    <span style={{ display: 'inline-block', background: C.cream, color: C.teal, fontSize: 12, fontWeight: 800, letterSpacing: '0.05em', padding: '6px 14px', borderRadius: 999, marginBottom: 16 }}>TU ESTIMACIÓN</span>
+                    <div style={{ fontSize: 15.5, color: C.taupe, marginBottom: 4 }}>{quien.t} · {cEdad} años · {prio.t}</div>
+                    <div style={{ margin: '10px 0 4px' }}>
+                      <span style={{ fontSize: 17, fontWeight: 700, color: C.taupe, verticalAlign: 'super' }}>desde </span>
+                      <span style={{ fontSize: 'clamp(52px,11vw,72px)', fontWeight: 900, color: C.teal, letterSpacing: '-0.045em', lineHeight: 1 }}>{precio}€</span>
+                      <span style={{ fontSize: 20, fontWeight: 800, color: C.taupe }}>/mes</span>
+                    </div>
+                    <p style={{ fontSize: 14, color: C.taupe, lineHeight: 1.55, maxWidth: 460, margin: '14px auto 0' }}>
+                      Estimación <b>orientativa</b> basada en nuestras tarifas de referencia. El precio exacto depende de tu provincia
+                      y de la modalidad, y lo calcula un asesor <b>gratis y sin compromiso</b>. Puede bajar hasta un <b>35%</b> según tu perfil.
+                    </p>
+                    <div style={{ display: 'flex', gap: 11, flexWrap: 'wrap', justifyContent: 'center', marginTop: 24 }}>
+                      <button onClick={() => { setInteresSel(prio.prod); scrollTo('calcula') }} className="btn-red" style={{ ...solid(C.red), padding: '16px 28px', fontSize: 16, boxShadow: '0 14px 30px -10px rgba(221,54,54,.5)' }}>
+                        Quiero mi precio exacto <ArrowRight size={18} />
+                      </button>
+                      <button onClick={() => { setCPaso(0); setCQuien(''); setCPrio('') }} style={{ padding: '16px 24px', borderRadius: 12, border: `1.6px solid ${C.border}`, background: '#fff', color: C.taupe, fontWeight: 700, fontSize: 15, cursor: 'pointer', fontFamily: 'inherit' }}>
+                        Probar otra opción
+                      </button>
+                    </div>
+                  </div>
+                )
+              })()}
+            </div>
+          </Reveal>
+        </div>
+      </section>
 
       {/* ═══ CALCULADORA (form → Supabase) ═══ */}
       <section id="calcula" style={{ background: `linear-gradient(140deg, ${C.tealDeep} 0%, ${C.teal} 55%, ${C.tealSoft} 100%)`, color: '#fff', position: 'relative', overflow: 'hidden' }}>
