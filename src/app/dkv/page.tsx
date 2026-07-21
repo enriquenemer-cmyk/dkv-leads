@@ -68,7 +68,7 @@ const NAV = [
 ]
 
 const BENEFITS = [
-  { icon: Award, title: 'Amplia experiencia', desc: 'Más de 2 millones de clientes confían en nosotros. 50 años cuidando tu salud.' },
+  { icon: Award, title: 'Amplia experiencia', desc: '1,75 millones de clientes confían en DKV. Más de 90 años cuidando tu salud.' },
   { icon: Stethoscope, title: 'Médicos y centros', desc: '+51.000 médicos y profesionales y más de 1.000 centros médicos en toda España.' },
   { icon: Clock, title: 'Atención 24h', desc: 'Urgencias y orientación médica telefónica disponibles las 24 horas del día.' },
   { icon: Monitor, title: 'Gestiones online', desc: 'Autorizaciones, cita previa y tarjeta digital desde la app Activa DKV.' },
@@ -250,7 +250,7 @@ const ARTICLES = [
     excerpt: 'Casi un siglo de experiencia, el respaldo de Munich Re y una de las mayores redes médicas del país. Estas son las claves.',
     body: [
       { text: 'Elegir aseguradora de salud es una decisión importante, y no todas ofrecen lo mismo. DKV combina experiencia, solidez financiera, una enorme red médica y una apuesta pionera por la salud digital. Estas son las razones por las que es una de las aseguradoras más completas de España.' },
-      { h: 'Casi 90 años cuidando de la salud', text: 'Los orígenes de DKV se remontan a 1932, cuando nació en Zaragoza el Igualatorio Médico-Quirúrgico. En 1998 se integró en el grupo alemán Deutsche Krankenversicherung (DKV). Casi un siglo de recorrido que se traduce en experiencia real cuidando de las familias españolas.' },
+      { h: 'Más de 90 años cuidando de la salud', text: 'Los orígenes de DKV se remontan a 1932, cuando nació en Zaragoza el Igualatorio Médico-Quirúrgico. En 1998 se integró en el grupo alemán Deutsche Krankenversicherung (DKV). Casi un siglo de recorrido que se traduce en experiencia real cuidando de las familias españolas.' },
       { h: 'El respaldo de Munich Re', text: 'DKV forma parte de Munich Re, uno de los mayores grupos reaseguradores del mundo, a través de su división de salud. Esa solidez financiera es una garantía: la tranquilidad de saber que detrás de tu póliza hay un gigante internacional.' },
       { h: 'Una de las mayores redes médicas', text: 'Con más de 51.000 profesionales y 1.000 centros médicos concertados en toda España, DKV te da acceso a especialistas, pruebas y hospitales estés donde estés, sin las esperas de la sanidad pública.' },
       { h: 'Líder en salud digital', text: 'A través de su app Quiero cuidarme Más, DKV ofrece videoconsultas, chat médico 24 horas, receta electrónica, carpeta de salud digital e incluso coach de salud y comadrona digital. Tu médico, en el bolsillo.' },
@@ -265,7 +265,7 @@ const ARTICLES = [
       { text: 'Cuando contratas un seguro de salud no solo importan las coberturas: importa quién está detrás para responder cuando lo necesites. Y DKV cuenta con un respaldo de primer nivel.' },
       { h: '¿Quién es Munich Re?', text: 'Munich Re es uno de los mayores grupos reaseguradores del mundo, con más de un siglo de historia. DKV forma parte de su división de salud, lo que la conecta con la experiencia y la fortaleza financiera de un líder global.' },
       { h: '¿Qué significa para ti?', text: 'Que tu aseguradora tiene una enorme solvencia y estabilidad. En un seguro de salud, esa solidez es la garantía de que las coberturas estarán ahí a largo plazo, año tras año.' },
-      { h: 'Solidez que da tranquilidad', text: 'Casi 2 millones de clientes en España confían en DKV. Detrás de cada póliza hay músculo financiero internacional y casi un siglo de experiencia local: la combinación perfecta.' },
+      { h: 'Solidez que da tranquilidad', text: '1,75 millones de clientes en España confían en DKV, parte del grupo alemán ERGO y del reasegurador Munich Re. Su cuadro médico incluye 93 de los 100 mejores hospitales de España.' },
     ],
   },
   {
@@ -914,7 +914,7 @@ export default function DKVClone() {
             )}
             <div className="h-rise" style={{ display: 'inline-flex', alignItems: 'center', gap: 9, padding: '8px 16px', borderRadius: 999, background: 'rgba(255,255,255,.14)', border: '1px solid rgba(255,255,255,.24)', backdropFilter: 'blur(10px)', marginBottom: 26 }}>
               <span style={{ display: 'flex', gap: 1 }}>{[...Array(5)].map((_, i) => <Star key={i} size={14} fill="#f5a623" stroke="none" />)}</span>
-              <span style={{ fontSize: 13.5, fontWeight: 700 }}>4,8 · +2 millones de asegurados en España</span>
+              <span style={{ fontSize: 13.5, fontWeight: 700 }}>1,75 millones de asegurados en España</span>
             </div>
             <h1 className="h-rise d1" style={{ fontSize: 'clamp(33px,6.6vw,76px)', fontWeight: 800, lineHeight: 1.01, letterSpacing: '-0.042em', margin: '0 0 22px', textShadow: '0 4px 40px rgba(0,0,0,.3)' }}>
               {heroCopy?.h1 ?? <>Tu salud no espera<br />en <span style={{ color: C.lime }}>listas de espera</span></>}
@@ -928,9 +928,9 @@ export default function DKVClone() {
               <button onClick={() => scrollTo('medico')} className="btn-glass" style={{ ...solid('rgba(255,255,255,.14)'), border: '1.5px solid rgba(255,255,255,.4)', backdropFilter: 'blur(10px)', padding: '16px 30px', fontSize: 16 }}>Ver cuadro médico</button>
             </div>
             <div className="h-rise d4" style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-              {[{ end: 2, suf: 'M', pre: '+', l: 'Asegurados' }, { end: 51000, suf: '+', pre: '', l: 'Médicos y centros' }, { end: 50, suf: '', pre: '', l: 'Años de experiencia' }].map(s => (
+              {[{ end: 1.75, dec: 1, suf: 'M', pre: '', l: 'Asegurados' }, { end: 51000, suf: '+', pre: '', l: 'Médicos y centros' }, { end: 93, suf: '', pre: '', l: 'De los 100 mejores hospitales' }].map(s => (
                 <div key={s.l} style={{ padding: '15px 24px', borderRadius: 16, background: 'rgba(255,255,255,.1)', border: '1px solid rgba(255,255,255,.18)', backdropFilter: 'blur(10px)', minWidth: 118 }}>
-                  <div style={{ fontSize: 27, fontWeight: 900, letterSpacing: '-0.02em', lineHeight: 1 }}><CountUp end={s.end} suffix={s.suf} prefix={s.pre} /></div>
+                  <div style={{ fontSize: 27, fontWeight: 900, letterSpacing: '-0.02em', lineHeight: 1 }}><CountUp end={s.end} decimals={s.dec || 0} suffix={s.suf} prefix={s.pre} /></div>
                   <div style={{ fontSize: 12.5, color: 'rgba(255,255,255,.7)', fontWeight: 600, marginTop: 6 }}>{s.l}</div>
                 </div>
               ))}
@@ -977,7 +977,7 @@ export default function DKVClone() {
             { icon: ShieldCheck, t: 'Datos protegidos (RGPD)' },
             { icon: Check, t: 'Sin permanencia' },
             { icon: Clock, t: 'Respuesta en menos de 24 h' },
-            { icon: Award, t: '50 años de experiencia' },
+            { icon: Award, t: 'Más de 90 años de experiencia' },
             { icon: Star, t: '4,8 ★ en Google' },
           ].map(({ icon: Ic, t }) => (
             <span key={t} style={{ display: 'inline-flex', alignItems: 'center', gap: 9, fontSize: 14, fontWeight: 700, color: C.taupe, whiteSpace: 'nowrap' }}>
@@ -991,7 +991,7 @@ export default function DKVClone() {
       <section className="pad" style={{ maxWidth: 1240, margin: '0 auto', padding: 'clamp(50px,11vw,84px) 24px' }}>
         <Reveal>
           <h2 style={{ textAlign: 'center', fontSize: 'clamp(23px,4vw,38px)', fontWeight: 800, color: C.text, letterSpacing: '-0.025em', margin: '0 0 12px' }}>¿Por qué elegir un seguro médico con DKV?</h2>
-          <p style={{ textAlign: 'center', fontSize: 17, color: C.taupe, maxWidth: 620, margin: '0 auto 56px' }}>Más de 50 años cuidando la salud de las familias españolas con la mejor cobertura médica.</p>
+          <p style={{ textAlign: 'center', fontSize: 17, color: C.taupe, maxWidth: 620, margin: '0 auto 56px' }}>Más de 90 años cuidando la salud de las familias españolas con la mejor cobertura médica.</p>
         </Reveal>
         <div className="g4" style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 24 }}>
           {BENEFITS.map(({ icon: Icon, title, desc }, i) => (
@@ -1582,7 +1582,7 @@ export default function DKVClone() {
           {/* Count-up pills */}
           <div className="g4 stat-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 20 }}>
             {[
-              { icon: Heart, end: 2, dec: 0, suf: 'M+', l: 'Asegurados en España' },
+              { icon: Heart, end: 1.75, dec: 2, suf: 'M', l: 'Asegurados en España' },
               { icon: Stethoscope, end: 51000, suf: '+', l: 'Médicos y profesionales' },
               { icon: HeartPulse, end: 24, suf: 'h', l: 'Urgencias y orientación' },
               { icon: TrendingUp, end: 98, suf: '%', l: 'Renovación de pólizas' },

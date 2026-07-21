@@ -169,7 +169,7 @@ export const ARTICULOS: Articulo[] = [
     excerpt: 'Casi un siglo de experiencia, el respaldo de Munich Re y una de las mayores redes médicas del país.',
     body: [
       { text: 'Elegir aseguradora de salud es una decisión importante, y no todas ofrecen lo mismo. DKV combina experiencia, solidez financiera, una enorme red médica y una apuesta pionera por la salud digital. Estas son las razones por las que es una de las aseguradoras más completas de España.' },
-      { h: 'Casi 90 años cuidando de la salud', text: 'Los orígenes de DKV se remontan a 1932, cuando nació en Zaragoza el Igualatorio Médico-Quirúrgico. En 1998 se integró en el grupo alemán Deutsche Krankenversicherung (DKV). Casi un siglo de recorrido cuidando de las familias españolas.' },
+      { h: 'Más de 90 años cuidando de la salud', text: 'Los orígenes de DKV se remontan a 1932, cuando nació en Zaragoza el Igualatorio Médico-Quirúrgico. En 1998 se integró en el grupo alemán Deutsche Krankenversicherung (DKV). Casi un siglo de recorrido cuidando de las familias españolas.' },
       { h: 'El respaldo de Munich Re', text: 'DKV forma parte de Munich Re, uno de los mayores grupos reaseguradores del mundo, a través de su división de salud. Esa solidez financiera es una garantía.' },
       { h: 'Una de las mayores redes médicas', text: 'Con más de 51.000 profesionales y 1.000 centros médicos concertados en toda España, tienes acceso a especialistas, pruebas y hospitales estés donde estés.' },
       { h: 'Líder en salud digital', text: 'A través de su app Quiero cuidarme Más, DKV ofrece videoconsultas, chat médico 24 horas, receta electrónica, carpeta de salud, coach de salud y comadrona digital.' },
@@ -182,7 +182,7 @@ export const ARTICULOS: Articulo[] = [
       { text: 'Cuando contratas un seguro de salud no solo importan las coberturas: importa quién está detrás para responder cuando lo necesites. Y DKV cuenta con un respaldo de primer nivel.' },
       { h: '¿Quién es Munich Re?', text: 'Munich Re es uno de los mayores grupos reaseguradores del mundo, con más de un siglo de historia. DKV forma parte de su división de salud, lo que la conecta con la fortaleza financiera de un líder global.' },
       { h: '¿Qué significa para ti?', text: 'Que tu aseguradora tiene una enorme solvencia y estabilidad. En un seguro de salud, esa solidez es la garantía de que las coberturas estarán ahí a largo plazo.' },
-      { h: 'Solidez que da tranquilidad', text: 'Casi 2 millones de clientes en España confían en DKV. Detrás de cada póliza hay músculo financiero internacional y casi un siglo de experiencia local.' },
+      { h: 'Solidez que da tranquilidad', text: '1,75 millones de clientes en España confían en DKV, parte del grupo alemán ERGO y del reasegurador Munich Re. Su cuadro médico incluye 93 de los 100 mejores hospitales de España.' },
     ] },
   { category: 'Coberturas', img: '/images/reembolso.jpg', date: '18 jun 2026', read: '5 min',
     title: 'Todo lo que incluye un seguro DKV (es más de lo que crees)',
