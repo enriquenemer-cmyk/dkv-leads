@@ -171,11 +171,29 @@ const OTHER = [
   },
 ]
 
-const TESTIMONIALS = [
-  { name: 'Laura Pérez', city: 'Madrid', since: 'Cliente desde 2021', photo: '/images/avatar-mujer-1.jpg', text: 'Me llamaron a la mañana siguiente de pedir presupuesto. Sin letra pequeña y con un asesor que se explicó de maravilla. Ahora toda mi familia está con DKV.' },
-  { name: 'Javier Molina', city: 'Valencia', since: 'Cliente desde 2019', photo: '/images/avatar-hombre-1.jpg', text: 'Necesitaba una resonancia y en la pública me daban cita para dentro de dos meses. Con DKV la tuve en tres días. No vuelvo atrás.' },
-  { name: 'Carmen Ruiz', city: 'Sevilla', since: 'Cliente desde 2022', photo: '/images/avatar-mujer-2.jpg', text: 'El seguro sin copago es justo lo que buscaba: sé lo que pago cada mes y me quito preocupaciones. La app para pedir cita es comodísima.' },
-]
+/* ═══════════════════════════════════════════════════════════════
+   👤 TU FOTO Y TU VÍDEO — lo único que tienes que cambiar aquí
+   ───────────────────────────────────────────────────────────────
+   1) FOTO:  copia tu foto en  public/images/asesor.jpg
+             y cambia   foto: null   por   foto: '/images/asesor.jpg'
+             (recomendado: vertical o cuadrada, mínimo 800x800 px)
+
+   2) VÍDEO: súbelo a YouTube (puede ser "oculto"/no listado), copia
+             el ID del enlace y ponlo aquí. Ejemplo:
+             de  https://youtu.be/AbC123xyz   el ID es  AbC123xyz
+             → video: 'AbC123xyz'
+
+   Mientras estén en null se muestra un marcador elegante, así que
+   la web nunca se ve rota aunque falte alguno de los dos.
+   ═══════════════════════════════════════════════════════════════ */
+const ASESOR = {
+  nombre: 'Miguel Gómez',
+  cargo: 'Agente exclusivo de DKV Seguros',
+  empresa: 'Kdental Excellent, S.L.',
+  foto: null as string | null,
+  video: null as string | null,
+}
+
 
 /* Precio orientativo por seguro (valor sin prefijo) */
 /* ─── Datos del simulador de precio ─────────────────────────
@@ -978,7 +996,7 @@ export default function DKVClone() {
             { icon: Check, t: 'Sin permanencia' },
             { icon: Clock, t: 'Respuesta en menos de 24 h' },
             { icon: Award, t: 'Más de 90 años de experiencia' },
-            { icon: Star, t: '4,8 ★ en Google' },
+            { icon: HeartPulse, t: '93 de los 100 mejores hospitales' },
           ].map(({ icon: Ic, t }) => (
             <span key={t} style={{ display: 'inline-flex', alignItems: 'center', gap: 9, fontSize: 14, fontWeight: 700, color: C.taupe, whiteSpace: 'nowrap' }}>
               <span style={{ width: 30, height: 30, borderRadius: 9, background: C.cream, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Ic size={16} style={{ color: C.teal }} /></span>{t}
@@ -1445,45 +1463,75 @@ export default function DKVClone() {
         </div>
       </section>
 
-      {/* ═══ TESTIMONIOS ═══ */}
-      <section style={{ background: C.grayBg }}>
-        <div className="pad" style={{ maxWidth: 1240, margin: '0 auto', padding: 'clamp(50px,11vw,88px) 24px' }}>
+      {/* ═══ TU ASESOR (foto + vídeo reales) ═══ */}
+      <section id="asesor" style={{ background: C.grayBg }}>
+        <div className="pad" style={{ maxWidth: 1080, margin: '0 auto', padding: 'clamp(50px,11vw,84px) 24px' }}>
           <Reveal>
-            <div style={{ textAlign: 'center', marginBottom: 52 }}>
-              <Kicker><Star size={13} fill={C.teal} stroke="none" /> Opiniones reales</Kicker>
-              <h2 style={{ fontSize: 'clamp(28px,3.4vw,40px)', fontWeight: 800, color: C.text, letterSpacing: '-0.025em', margin: '16px 0 12px' }}>Lo que dicen nuestros asegurados</h2>
-              <p style={{ fontSize: 17, color: C.taupe, maxWidth: 540, margin: '0 auto 22px' }}>Miles de familias ya viven su salud sin listas de espera. Estas son algunas de sus historias.</p>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 12, background: '#fff', border: `1px solid ${C.border}`, borderRadius: 999, padding: '10px 20px', boxShadow: '0 10px 30px -18px rgba(9,87,81,.4)' }}>
-                <svg width="22" height="22" viewBox="0 0 48 48" style={{ flexShrink: 0 }}><path fill="#4285F4" d="M45.12 24.5c0-1.56-.14-3.06-.4-4.5H24v8.51h11.84c-.51 2.75-2.06 5.08-4.39 6.64v5.52h7.11c4.16-3.83 6.56-9.47 6.56-16.17z"/><path fill="#34A853" d="M24 46c5.94 0 10.92-1.97 14.56-5.33l-7.11-5.52c-1.97 1.32-4.49 2.1-7.45 2.1-5.73 0-10.58-3.87-12.31-9.07H4.34v5.7C7.96 41.07 15.4 46 24 46z"/><path fill="#FBBC05" d="M11.69 28.18C11.25 26.86 11 25.45 11 24s.25-2.86.69-4.18v-5.7H4.34C2.85 17.09 2 20.45 2 24s.85 6.91 2.34 9.88l7.35-5.7z"/><path fill="#EA4335" d="M24 10.75c3.23 0 6.13 1.11 8.41 3.29l6.31-6.31C34.91 4.18 29.93 2 24 2 15.4 2 7.96 6.93 4.34 14.12l7.35 5.7c1.73-5.2 6.58-9.07 12.31-9.07z"/></svg>
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: 1.1 }}>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <b style={{ fontSize: 17, color: C.text }}>4,8</b>
-                    <span style={{ display: 'flex', gap: 1 }}>{[...Array(5)].map((_, i) => <Star key={i} size={13} fill="#f5a623" stroke="none" />)}</span>
+            <div style={{ textAlign: 'center', marginBottom: 44 }}>
+              <Kicker><User size={13} /> Tu asesor personal</Kicker>
+              <h2 style={{ fontSize: 'clamp(28px,3.4vw,40px)', fontWeight: 800, color: C.text, letterSpacing: '-0.025em', margin: '16px 0 12px' }}>Detrás de esta web hay una persona</h2>
+              <p style={{ fontSize: 17, color: C.taupe, maxWidth: 560, margin: '0 auto', lineHeight: 1.6 }}>No un centro de llamadas. Te atiende siempre el mismo asesor, que conoce tu caso y responde de lo que te cuenta.</p>
+            </div>
+
+            <div className="g2" style={{ display: 'grid', gridTemplateColumns: '0.9fr 1.1fr', gap: 34, alignItems: 'center', background: '#fff', borderRadius: 24, border: `1px solid ${C.border}`, padding: 'clamp(22px,3.5vw,34px)', boxShadow: '0 18px 50px -30px rgba(9,87,81,.4)' }}>
+
+              {/* Foto */}
+              {ASESOR.foto ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img src={ASESOR.foto} alt={`${ASESOR.nombre}, ${ASESOR.cargo}`} style={{ width: '100%', aspectRatio: '1/1', objectFit: 'cover', borderRadius: 20, display: 'block' }} />
+              ) : (
+                <div style={{ width: '100%', aspectRatio: '1/1', borderRadius: 20, background: `linear-gradient(140deg, ${C.cream}, #e6ece4)`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, border: `1.5px dashed ${C.border}`, padding: 20, textAlign: 'center' }}>
+                  <span style={{ width: 76, height: 76, borderRadius: '50%', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 10px 26px -14px rgba(9,87,81,.5)' }}>
+                    <User size={34} style={{ color: C.teal }} />
                   </span>
-                  <span style={{ fontSize: 12, color: C.taupe, fontWeight: 600 }}>+2.000 opiniones en Google</span>
+                  <span style={{ fontSize: 14.5, fontWeight: 800, color: C.teal }}>Aquí irá tu foto</span>
+                  <span style={{ fontSize: 12.5, color: C.taupe, lineHeight: 1.5, maxWidth: 210 }}>Guárdala como <b>asesor.jpg</b> en la carpeta <b>public/images</b></span>
+                </div>
+              )}
+
+              {/* Datos + vídeo */}
+              <div>
+                <div style={{ fontSize: 'clamp(22px,3vw,28px)', fontWeight: 800, color: C.text, letterSpacing: '-0.02em', lineHeight: 1.2 }}>{ASESOR.nombre}</div>
+                <div style={{ fontSize: 15.5, color: C.teal, fontWeight: 700, margin: '4px 0 2px' }}>{ASESOR.cargo}</div>
+                <div style={{ fontSize: 14, color: C.taupe }}>{ASESOR.empresa}</div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10, margin: '20px 0 22px' }}>
+                  {['Te asesoro yo personalmente, de principio a fin', 'Cálculo del precio gratis y sin compromiso', 'Te acompaño también cuando necesites usar el seguro'].map(t => (
+                    <span key={t} style={{ display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: 15, color: C.text, lineHeight: 1.5 }}>
+                      <Check size={17} style={{ color: C.teal, flexShrink: 0, marginTop: 2 }} />{t}
+                    </span>
+                  ))}
+                </div>
+
+                {/* Vídeo de presentación */}
+                {ASESOR.video ? (
+                  <div style={{ position: 'relative', width: '100%', aspectRatio: '16/9', borderRadius: 16, overflow: 'hidden', background: '#000', marginBottom: 20 }}>
+                    <iframe
+                      src={`https://www.youtube-nocookie.com/embed/${ASESOR.video}`}
+                      title={`Presentación de ${ASESOR.nombre}`}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      loading="lazy"
+                      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }}
+                    />
+                  </div>
+                ) : (
+                  <div style={{ width: '100%', aspectRatio: '16/9', borderRadius: 16, background: `linear-gradient(140deg, ${C.cream}, #e6ece4)`, border: `1.5px dashed ${C.border}`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 20, textAlign: 'center', padding: 16 }}>
+                    <span style={{ width: 54, height: 54, borderRadius: '50%', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 10px 26px -14px rgba(9,87,81,.5)' }}>
+                      <Monitor size={24} style={{ color: C.teal }} />
+                    </span>
+                    <span style={{ fontSize: 14, fontWeight: 800, color: C.teal }}>Aquí irá tu vídeo de presentación</span>
+                    <span style={{ fontSize: 12.5, color: C.taupe, lineHeight: 1.5, maxWidth: 300 }}>Grábate 20 segundos con el móvil, súbelo a YouTube y pega su ID en el archivo</span>
+                  </div>
+                )}
+
+                <div style={{ display: 'flex', gap: 11, flexWrap: 'wrap' }}>
+                  <button onClick={() => scrollTo('calcula')} className="btn-red" style={{ ...solid(C.red), padding: '14px 24px' }}>Que me llame <ArrowRight size={17} /></button>
+                  <a href="tel:699669603" onClick={() => trackContact('phone')} className="btn-out dkv-a" style={{ ...outline(C.teal), background: '#fff', textDecoration: 'none' }}><Phone size={16} /> 699 66 96 03</a>
                 </div>
               </div>
             </div>
           </Reveal>
-          <div className="g3 mcarousel" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 24 }}>
-            {TESTIMONIALS.map((t, i) => (
-              <Reveal key={t.name} delay={i * 0.09}>
-                <div style={{ background: '#fff', border: `1px solid ${C.border}`, borderRadius: 22, padding: '34px 30px', height: '100%', boxSizing: 'border-box', position: 'relative', boxShadow: '0 12px 40px -28px rgba(9,87,81,.35)' }}>
-                  <Quote size={40} style={{ color: C.lime, opacity: 0.35, marginBottom: 8 }} fill={C.lime} />
-                  <div style={{ display: 'flex', gap: 3, marginBottom: 16 }}>{[...Array(5)].map((_, k) => <Star key={k} size={17} fill="#f5a623" stroke="none" />)}</div>
-                  <p style={{ fontSize: 15.5, color: C.text, lineHeight: 1.65, fontWeight: 500, margin: '0 0 26px' }}>“{t.text}”</p>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 13, borderTop: `1px solid ${C.border}`, paddingTop: 20 }}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={t.photo} alt={t.name} loading="lazy" style={{ width: 46, height: 46, borderRadius: '50%', objectFit: 'cover', flexShrink: 0, border: `2px solid ${C.cream}` }} />
-                    <div>
-                      <div style={{ fontSize: 14.5, fontWeight: 800, color: C.text }}>{t.name}</div>
-                      <div style={{ fontSize: 12.5, color: C.taupe }}>{t.city} · {t.since}</div>
-                    </div>
-                  </div>
-                </div>
-              </Reveal>
-            ))}
-          </div>
         </div>
       </section>
 
