@@ -172,15 +172,15 @@ const TESTIMONIALS = [
    Los "base" salen de los mismos precios "desde" publicados en PRICES,
    para que el simulador nunca contradiga al resto de la web. */
 const SIM_QUIEN = [
-  { k: 'yo', t: 'Solo para mí', d: 'Una persona', mult: 1 },
-  { k: 'pareja', t: 'Mi pareja y yo', d: 'Dos adultos', mult: 1.9 },
-  { k: 'familia', t: 'Familia con hijos', d: 'Adultos + hijos', mult: 2.6 },
-  { k: 'autonomo', t: 'Soy autónomo', d: 'Además, desgrava', mult: 1.05 },
+  { k: 'yo', t: 'Solo para mí', d: 'Una persona', mult: 1, ic: User },
+  { k: 'pareja', t: 'Mi pareja y yo', d: 'Dos adultos', mult: 1.9, ic: Users },
+  { k: 'familia', t: 'Familia con hijos', d: 'Adultos + hijos', mult: 2.6, ic: Home },
+  { k: 'autonomo', t: 'Soy autónomo', d: 'Además, desgrava', mult: 1.05, ic: HardHat },
 ]
 const SIM_PRIO = [
-  { k: 'sincopago', t: 'Sin copago', d: 'Cuota fija y no pagas nada por cada visita', base: 39, prod: 'Seguros sin copago' },
-  { k: 'copago', t: 'La cuota más baja', d: 'Pagas una pequeña cantidad solo cuando vas', base: 24, prod: 'Seguros con copago' },
-  { k: 'reembolso', t: 'Elegir médico libremente', d: 'Cualquier clínica, con reembolso de gastos', base: 55, prod: 'Seguros con reembolso' },
+  { k: 'sincopago', t: 'Sin copago', d: 'Cuota fija y no pagas nada por cada visita', base: 39, prod: 'Seguros sin copago', ic: ShieldCheck },
+  { k: 'copago', t: 'La cuota más baja', d: 'Pagas una pequeña cantidad solo cuando vas', base: 24, prod: 'Seguros con copago', ic: Scale },
+  { k: 'reembolso', t: 'Elegir médico libremente', d: 'Cualquier clínica, con reembolso de gastos', base: 55, prod: 'Seguros con reembolso', ic: Stethoscope },
 ]
 /* Factor por edad: la prima sube con la edad, como en cualquier seguro de salud. */
 function factorEdad(e: number) {
@@ -667,9 +667,17 @@ export default function DKVClone() {
         .h-rise{animation:heroUp .85s cubic-bezier(.22,1,.36,1) both}
         .h-rise.d1{animation-delay:.1s}.h-rise.d2{animation-delay:.22s}.h-rise.d3{animation-delay:.34s}.h-rise.d4{animation-delay:.46s}
         .btn-glass:hover{background:rgba(255,255,255,.26)!important;transform:translateY(-2px)}
-        .sim-opt{transition:border-color .18s,background .18s,transform .18s}
-        .sim-opt:hover{border-color:#095751!important;background:#f7faf8!important;transform:translateY(-2px)}
-        @media(max-width:560px){ .sim-grid{grid-template-columns:1fr!important} }
+        .sim-opt{transition:border-color .18s,background .18s,transform .18s,box-shadow .18s}
+        .sim-opt:hover{border-color:#095751!important;background:#f7faf8!important;transform:translateY(-2px);box-shadow:0 10px 24px -14px rgba(9,87,81,.55)}
+        .sim-opt:hover .sim-ic{background:#095751!important;color:#fff!important}
+        @media(max-width:560px){
+          .sim-grid{grid-template-columns:1fr!important}
+          /* Tarjetas más compactas: caben más opciones sin scroll */
+          .sim-opt{padding:12px 13px!important;gap:12px!important}
+          .sim-ic{width:38px!important;height:38px!important;border-radius:11px!important}
+          /* Espacio extra para que la barra fija inferior no tape la última opción */
+          #simulador{padding-bottom:22px}
+        }
         @keyframes fadeIn{from{opacity:0}to{opacity:1}}
         @keyframes modalUp{from{opacity:0;transform:translateY(34px) scale(.97)}to{opacity:1;transform:none}}
         .modal-close:hover{background:rgba(255,255,255,.28)!important}
@@ -1016,11 +1024,16 @@ export default function DKVClone() {
                   <h3 style={{ fontSize: 21, fontWeight: 800, color: C.text, margin: '0 0 6px', letterSpacing: '-0.02em' }}>¿Para quién es el seguro?</h3>
                   <p style={{ fontSize: 14.5, color: C.taupe, margin: '0 0 20px' }}>Paso 1 de 3</p>
                   <div className="sim-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                    {SIM_QUIEN.map(o => (
+                    {SIM_QUIEN.map(({ ic: Ic, ...o }) => (
                       <button key={o.k} onClick={() => { setCQuien(o.k); setCPaso(1) }} className="sim-opt"
-                        style={{ textAlign: 'left', padding: '17px 18px', borderRadius: 15, border: `1.8px solid ${cQuien === o.k ? C.teal : C.border}`, background: cQuien === o.k ? '#f2f8f5' : '#fff', cursor: 'pointer', fontFamily: 'inherit' }}>
-                        <span style={{ display: 'block', fontSize: 16.5, fontWeight: 800, color: C.text, marginBottom: 3 }}>{o.t}</span>
-                        <span style={{ display: 'block', fontSize: 13.5, color: C.taupe }}>{o.d}</span>
+                        style={{ textAlign: 'left', padding: '16px 17px', borderRadius: 15, border: `1.8px solid ${cQuien === o.k ? C.teal : C.border}`, background: cQuien === o.k ? '#f2f8f5' : '#fff', cursor: 'pointer', fontFamily: 'inherit', display: 'flex', alignItems: 'center', gap: 14 }}>
+                        <span className="sim-ic" style={{ width: 42, height: 42, borderRadius: 13, background: cQuien === o.k ? C.teal : C.cream, color: cQuien === o.k ? '#fff' : C.teal, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'background .18s,color .18s' }}>
+                          <Ic size={20} />
+                        </span>
+                        <span style={{ minWidth: 0 }}>
+                          <span style={{ display: 'block', fontSize: 16.5, fontWeight: 800, color: C.text, marginBottom: 2, letterSpacing: '-0.01em' }}>{o.t}</span>
+                          <span style={{ display: 'block', fontSize: 13.5, color: C.taupe }}>{o.d}</span>
+                        </span>
                       </button>
                     ))}
                   </div>
@@ -1053,11 +1066,16 @@ export default function DKVClone() {
                   <h3 style={{ fontSize: 21, fontWeight: 800, color: C.text, margin: '0 0 6px', letterSpacing: '-0.02em' }}>¿Qué es lo que más te importa?</h3>
                   <p style={{ fontSize: 14.5, color: C.taupe, margin: '0 0 20px' }}>Paso 3 de 3</p>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>
-                    {SIM_PRIO.map(o => (
+                    {SIM_PRIO.map(({ ic: Ic, ...o }) => (
                       <button key={o.k} onClick={() => { setCPrio(o.k); setCPaso(3) }} className="sim-opt"
-                        style={{ textAlign: 'left', padding: '17px 18px', borderRadius: 15, border: `1.8px solid ${cPrio === o.k ? C.teal : C.border}`, background: cPrio === o.k ? '#f2f8f5' : '#fff', cursor: 'pointer', fontFamily: 'inherit' }}>
-                        <span style={{ display: 'block', fontSize: 16.5, fontWeight: 800, color: C.text, marginBottom: 3 }}>{o.t}</span>
-                        <span style={{ display: 'block', fontSize: 13.5, color: C.taupe }}>{o.d}</span>
+                        style={{ textAlign: 'left', padding: '16px 17px', borderRadius: 15, border: `1.8px solid ${cPrio === o.k ? C.teal : C.border}`, background: cPrio === o.k ? '#f2f8f5' : '#fff', cursor: 'pointer', fontFamily: 'inherit', display: 'flex', alignItems: 'center', gap: 14 }}>
+                        <span className="sim-ic" style={{ width: 42, height: 42, borderRadius: 13, background: cPrio === o.k ? C.teal : C.cream, color: cPrio === o.k ? '#fff' : C.teal, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'background .18s,color .18s' }}>
+                          <Ic size={20} />
+                        </span>
+                        <span style={{ minWidth: 0 }}>
+                          <span style={{ display: 'block', fontSize: 16.5, fontWeight: 800, color: C.text, marginBottom: 2, letterSpacing: '-0.01em' }}>{o.t}</span>
+                          <span style={{ display: 'block', fontSize: 13.5, color: C.taupe, lineHeight: 1.45 }}>{o.d}</span>
+                        </span>
                       </button>
                     ))}
                   </div>

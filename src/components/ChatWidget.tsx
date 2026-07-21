@@ -142,7 +142,9 @@ export default function ChatWidget() {
         @media(max-width:768px){
           .dkv-chat-launcher{bottom:86px!important}
           .dkv-chat-panel{bottom:158px!important;height:min(72vh,calc(100vh - 200px))!important}
-          .dkv-chat-nudge{bottom:150px!important}
+          /* En móvil la burbuja de aviso tapaba el contenido (ya hay barra fija,
+             botón de chat y WhatsApp compitiendo abajo): se oculta. */
+          .dkv-chat-nudge{display:none!important}
         }
       `}</style>
 
