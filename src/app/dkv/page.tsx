@@ -595,6 +595,12 @@ export default function DKVClone() {
   const [cmEsp, setCmEsp] = useState('')
   const [cmProv, setCmProv] = useState('')
 
+  /* Comparador con/sin copago: cuántas veces vas al médico al año.
+     Usa las cuotas "desde" ya publicadas y un copago medio orientativo
+     que el propio usuario puede ajustar. */
+  const [cmpVisitas, setCmpVisitas] = useState(8)
+  const [cmpCopago, setCmpCopago] = useState(10)
+
   const set = (k: string, v: string) => { setForm(f => ({ ...f, [k]: v })); setError('') }
   const emailOk = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.trim())
   const telOk = (t: string) => /^(\+?34)?[6789]\d{8}$/.test(t.replace(/[\s-]/g, ''))
@@ -1315,6 +1321,97 @@ export default function DKVClone() {
               </Reveal>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* ═══ COMPARADOR CON / SIN COPAGO ═══ */}
+      <section id="comparador" style={{ background: '#fff', borderTop: `1px solid ${C.border}` }}>
+        <div className="pad" style={{ maxWidth: 940, margin: '0 auto', padding: 'clamp(48px,10vw,76px) 24px' }}>
+          <Reveal>
+            <div style={{ textAlign: 'center', marginBottom: 30 }}>
+              <span style={{ display: 'inline-block', background: C.cream, color: C.teal, fontSize: 12, fontWeight: 800, letterSpacing: '0.06em', padding: '6px 14px', borderRadius: 999, marginBottom: 14 }}>LA DUDA MÁS FRECUENTE</span>
+              <h2 style={{ fontSize: 'clamp(25px,4.4vw,38px)', fontWeight: 800, color: C.text, letterSpacing: '-0.025em', lineHeight: 1.12, margin: '0 0 10px' }}>¿Con copago o sin copago?</h2>
+              <p style={{ fontSize: 17, color: C.taupe, lineHeight: 1.6, margin: '0 auto', maxWidth: 560 }}>Depende de cuánto vayas al médico. Mueve el control y descubre cuál te sale más a cuenta.</p>
+            </div>
+
+            <div style={{ background: C.grayBg, borderRadius: 22, border: `1px solid ${C.border}`, padding: 'clamp(22px,4vw,32px)' }}>
+
+              {/* Control: visitas al año */}
+              <div style={{ textAlign: 'center', marginBottom: 6 }}>
+                <span style={{ fontSize: 15, fontWeight: 700, color: C.taupe }}>Voy al médico unas</span>
+                <div style={{ margin: '6px 0 2px' }}>
+                  <span style={{ fontSize: 50, fontWeight: 900, color: C.teal, letterSpacing: '-0.04em', lineHeight: 1 }}>{cmpVisitas}</span>
+                  <span style={{ fontSize: 17, fontWeight: 800, color: C.taupe, marginLeft: 7 }}>veces al año</span>
+                </div>
+              </div>
+              <input type="range" min={0} max={40} value={cmpVisitas} aria-label="Veces que vas al médico al año"
+                onChange={e => setCmpVisitas(Number(e.target.value))}
+                style={{ width: '100%', accentColor: C.teal, height: 6, cursor: 'pointer' }} />
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, color: C.taupe, fontWeight: 600, margin: '2px 0 26px' }}><span>Casi nunca</span><span>40 (muy a menudo)</span></div>
+
+              {/* Resultado */}
+              {(() => {
+                const anualCopago = 24 * 12 + cmpVisitas * cmpCopago
+                const anualSin = 39 * 12
+                const ganaSin = anualSin < anualCopago
+                const dif = Math.abs(anualSin - anualCopago)
+                const empate = dif < 20
+                const card = (titulo: string, sub: string, total: number, gana: boolean) => (
+                  <div style={{ flex: 1, minWidth: 210, background: '#fff', borderRadius: 18, border: `2px solid ${gana && !empate ? C.teal : C.border}`, padding: '20px 20px 22px', position: 'relative', boxShadow: gana && !empate ? '0 14px 34px -18px rgba(9,87,81,.5)' : 'none', transition: 'border-color .25s, box-shadow .25s' }}>
+                    {gana && !empate && (
+                      <span style={{ position: 'absolute', top: -12, left: '50%', transform: 'translateX(-50%)', background: C.teal, color: '#fff', fontSize: 11, fontWeight: 800, letterSpacing: '0.05em', padding: '5px 12px', borderRadius: 999, whiteSpace: 'nowrap' }}>TE SALE MEJOR</span>
+                    )}
+                    <div style={{ fontSize: 17.5, fontWeight: 800, color: C.text, marginBottom: 3 }}>{titulo}</div>
+                    <div style={{ fontSize: 13.5, color: C.taupe, marginBottom: 14, lineHeight: 1.45 }}>{sub}</div>
+                    <div>
+                      <span style={{ fontSize: 34, fontWeight: 900, color: gana && !empate ? C.teal : C.text, letterSpacing: '-0.03em' }}>{total}€</span>
+                      <span style={{ fontSize: 14.5, fontWeight: 700, color: C.taupe, marginLeft: 5 }}>al año</span>
+                    </div>
+                    <div style={{ fontSize: 12.5, color: C.taupe, marginTop: 4 }}>≈ {Math.round(total / 12)}€ al mes</div>
+                  </div>
+                )
+                return (
+                  <>
+                    <div className="cmp-cards" style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginBottom: 18 }}>
+                      {card('Con copago', `Cuota de 24€/mes + ${cmpCopago}€ por cada visita`, anualCopago, !ganaSin)}
+                      {card('Sin copago', 'Cuota de 39€/mes y no pagas nada más', anualSin, ganaSin)}
+                    </div>
+                    <div style={{ textAlign: 'center', background: '#fff', border: `1px solid ${C.border}`, borderRadius: 14, padding: '16px 18px' }}>
+                      <p style={{ margin: 0, fontSize: 16.5, color: C.text, lineHeight: 1.5, fontWeight: 600 }}>
+                        {empate
+                          ? <>Con {cmpVisitas} visitas al año, las dos opciones te cuestan <b>prácticamente lo mismo</b>. Elige según prefieras cuota fija o pagar por uso.</>
+                          : ganaSin
+                            ? <>Yendo {cmpVisitas} veces al año, el <b style={{ color: C.teal }}>seguro sin copago</b> te ahorra unos <b style={{ color: C.teal }}>{dif}€ al año</b>.</>
+                            : <>Yendo {cmpVisitas} veces al año, el <b style={{ color: C.teal }}>seguro con copago</b> te ahorra unos <b style={{ color: C.teal }}>{dif}€ al año</b>.</>}
+                      </p>
+                    </div>
+
+                    {/* Ajuste del copago */}
+                    <div style={{ marginTop: 18, padding: '14px 16px', background: '#fff', border: `1px solid ${C.border}`, borderRadius: 14 }}>
+                      <label style={{ display: 'block', fontSize: 13.5, fontWeight: 700, color: C.taupe, marginBottom: 8 }}>
+                        Copago estimado por visita: <b style={{ color: C.teal }}>{cmpCopago}€</b> — ajústalo si conoces el de tu póliza
+                      </label>
+                      <input type="range" min={3} max={25} value={cmpCopago} aria-label="Copago por visita en euros"
+                        onChange={e => setCmpCopago(Number(e.target.value))}
+                        style={{ width: '100%', accentColor: C.lime, height: 5, cursor: 'pointer' }} />
+                    </div>
+
+                    <p style={{ fontSize: 13, color: C.taupe, lineHeight: 1.55, textAlign: 'center', margin: '16px auto 0', maxWidth: 560 }}>
+                      Cálculo <b>orientativo</b> con nuestras cuotas de referencia. El copago real depende de la póliza y del acto médico,
+                      y el precio final lo confirma un asesor <b>gratis y sin compromiso</b>.
+                    </p>
+
+                    <div style={{ display: 'flex', justifyContent: 'center', marginTop: 20 }}>
+                      <button onClick={() => { setInteresSel(ganaSin ? 'Seguros sin copago' : 'Seguros con copago'); scrollTo('calcula') }}
+                        className="btn-red" style={{ ...solid(C.red), padding: '16px 28px', fontSize: 16, boxShadow: '0 14px 30px -10px rgba(221,54,54,.5)' }}>
+                        Quiero el precio de mi opción <ArrowRight size={18} />
+                      </button>
+                    </div>
+                  </>
+                )
+              })()}
+            </div>
+          </Reveal>
         </div>
       </section>
 
