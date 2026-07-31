@@ -2,7 +2,7 @@
 import { useEffect, useState, useRef } from 'react'
 import Link from 'next/link'
 import { supabase, leadSucursal } from '@/lib/supabase'
-import { Sparkles, X } from 'lucide-react'
+import { Sparkles, X, PartyPopper } from 'lucide-react'
 
 type Toast = { id: string; nombre: string; sucursal: string | null; interes: string | null }
 
@@ -51,10 +51,10 @@ export function NewLeadToast() {
               <Sparkles size={19} color="#fff" />
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.75)', fontWeight: 600 }}>🎉 ¡Nuevo lead!</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, color: 'rgba(255,255,255,0.75)', fontWeight: 600 }}><PartyPopper size={13} /> ¡Nuevo lead!</div>
               <div style={{ fontSize: 14.5, color: '#fff', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.nombre}</div>
               <div style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.7)', marginTop: 1 }}>
-                {[t.sucursal ? `📍 ${t.sucursal}` : null, t.interes].filter(Boolean).join(' · ') || 'Toca para ver la ficha'}
+                {[t.sucursal || null, t.interes].filter(Boolean).join(' · ') || 'Toca para ver la ficha'}
               </div>
             </div>
             <button onClick={(e) => { e.preventDefault(); setToasts(prev => prev.filter(x => x.id !== t.id)) }} aria-label="Descartar aviso"

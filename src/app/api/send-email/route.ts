@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
   if (!subject || !html) return NextResponse.json({ error: 'Faltan subject/html' }, { status: 400 })
 
   const payload: Record<string, unknown> = {
-    from: 'DKV Leads <onboarding@resend.dev>',
+    from: process.env.NOTIFY_FROM || 'DKV Leads <onboarding@resend.dev>',
     to: [to],
     subject,
     html: `<div style="font-family:system-ui,sans-serif;max-width:560px;margin:0 auto">${html}</div>`,

@@ -15,17 +15,17 @@ import { FuenteBadge } from '@/components/FuenteBadge'
 import { ScoreBadge, SeguimientoBadge } from '@/components/ScoreBadge'
 import { scoreLead } from '@/lib/scoring'
 import { PageHero } from '@/components/PageHero'
-import { Search, Plus, Download, ChevronRight, ChevronLeft, Phone, Mail, Filter, X, Trash2, RotateCcw } from 'lucide-react'
+import { Search, Plus, Download, ChevronRight, ChevronLeft, Phone, Mail, Filter, X, Trash2, RotateCcw, Flame, CloudSun, Snowflake, Check, Calendar, MapPin, Gift, Clock, AlertTriangle } from 'lucide-react'
 
 const TOPE_DESCARGA = 1000  // máximo de leads que se traen al navegador
 const POR_PAGINA = 25       // leads visibles por página
 
 const TAGS_FILTRO = [
-  { key: 'todos', label: 'Todos', color: '#6b7a76', bg: '#f0f4f1' },
-  { key: 'caliente', label: '🔥 Calientes', color: '#c23a22', bg: '#fef0ed' },
-  { key: 'tibio', label: '🌤 Tibios', color: '#a8741a', bg: '#f8efd9' },
-  { key: 'frio', label: '❄️ Fríos', color: '#2b6fb0', bg: '#eaf3ff' },
-  { key: 'cliente', label: '✓ Clientes', color: '#0F7A63', bg: '#e3f1ec' },
+  { key: 'todos', label: 'Todos', icon: null, color: '#6b7a76', bg: '#f0f4f1' },
+  { key: 'caliente', label: 'Calientes', icon: Flame, color: '#c23a22', bg: '#fef0ed' },
+  { key: 'tibio', label: 'Tibios', icon: CloudSun, color: '#a8741a', bg: '#f8efd9' },
+  { key: 'frio', label: 'Fríos', icon: Snowflake, color: '#2b6fb0', bg: '#eaf3ff' },
+  { key: 'cliente', label: 'Clientes', icon: Check, color: '#0F7A63', bg: '#e3f1ec' },
 ]
 
 // Rango de fechas del filtro rápido de periodo (usa la hora LOCAL del navegador)
@@ -204,8 +204,8 @@ function LeadsContent() {
       {/* Aviso de deshacer tras mover un lead a la papelera */}
       {deshacer && (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap', padding: '13px 18px', borderRadius: 13, background: '#f8efd9', border: '1px solid #f0d9a0', marginBottom: 16 }}>
-          <span style={{ fontSize: 13.5, color: '#7a5c10', fontWeight: 600 }}>
-            🗑️ <b>{deshacer.nombre}</b> está en la papelera.
+          <span style={{ fontSize: 13.5, color: '#7a5c10', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <Trash2 size={14} /> <b>{deshacer.nombre}</b> está en la papelera.
           </span>
           <div style={{ display: 'flex', gap: 8 }}>
             <button onClick={() => restaurar(deshacer.id, deshacer.nombre)}
@@ -284,26 +284,26 @@ function LeadsContent() {
         </div>
         <select value={filtroSucursal} onChange={e => setFiltroSucursal(e.target.value)}
           style={{ padding: '11px 14px', borderRadius: 12, border: `1.5px solid ${filtroSucursal !== 'todos' ? '#0F7A63' : '#e2e8e4'}`, background: filtroSucursal !== 'todos' ? '#e3f1ec' : '#fff', color: filtroSucursal !== 'todos' ? '#0F7A63' : '#16201d', fontWeight: filtroSucursal !== 'todos' ? 700 : 400, fontSize: 13.5, outline: 'none', fontFamily: 'inherit', cursor: 'pointer' }}>
-          <option value="todos">📍 Todas las sucursales</option>
+          <option value="todos">Todas las sucursales</option>
           {SUCURSALES.map(s => <option key={s} value={s}>{s}</option>)}
           <option value="">Sin asignar</option>
         </select>
         <select value={filtroProvincia} onChange={e => setFiltroProvincia(e.target.value)}
           style={{ padding: '11px 14px', borderRadius: 12, border: `1.5px solid ${filtroProvincia !== 'todos' ? '#0F7A63' : '#e2e8e4'}`, background: filtroProvincia !== 'todos' ? '#e3f1ec' : '#fff', color: filtroProvincia !== 'todos' ? '#0F7A63' : '#16201d', fontWeight: filtroProvincia !== 'todos' ? 700 : 400, fontSize: 13.5, outline: 'none', fontFamily: 'inherit', cursor: 'pointer' }}>
-          <option value="todos">📍 Toda España</option>
+          <option value="todos">Toda España</option>
           {[...new Set(leads.map(l => geoDeLead(l).provincia).filter(Boolean))].sort().map(p => <option key={p} value={p!}>{p}</option>)}
         </select>
         <select value={periodo} onChange={e => setPeriodo(e.target.value)}
           style={{ padding: '11px 14px', borderRadius: 12, border: `1.5px solid ${periodo !== 'todos' ? '#0F7A63' : '#e2e8e4'}`, background: periodo !== 'todos' ? '#e3f1ec' : '#fff', color: periodo !== 'todos' ? '#0F7A63' : '#16201d', fontWeight: periodo !== 'todos' ? 700 : 400, fontSize: 13.5, outline: 'none', fontFamily: 'inherit', cursor: 'pointer' }}>
-          <option value="todos">📅 Cualquier fecha</option>
-          <option value="hoy">📅 Hoy{hoyCount > 0 ? ` (${hoyCount})` : ''}</option>
+          <option value="todos">Cualquier fecha</option>
+          <option value="hoy">Hoy{hoyCount > 0 ? ` (${hoyCount})` : ''}</option>
           <option value="ayer">Ayer</option>
           <option value="7d">Últimos 7 días</option>
           <option value="30d">Últimos 30 días</option>
         </select>
         <select value={orden} onChange={e => setOrden(e.target.value)}
           style={{ padding: '11px 14px', borderRadius: 12, border: '1.5px solid #e2e8e4', background: '#fff', color: '#16201d', fontSize: 13.5, outline: 'none', fontFamily: 'inherit', cursor: 'pointer' }}>
-          <option value="prioridad">🔥 Prioridad (puntuación)</option>
+          <option value="prioridad">Prioridad (puntuación)</option>
           <option value="recientes">Más recientes</option>
           <option value="antiguos">Más antiguos</option>
           <option value="az">Nombre A–Z</option>
@@ -324,12 +324,12 @@ function LeadsContent() {
             <select value={filtroFuente} onChange={e => setFiltroFuente(e.target.value)}
               style={{ padding: '9px 12px', borderRadius: 10, border: '1.5px solid #e2e8e4', background: '#f8fbf9', color: '#16201d', fontSize: 13.5, outline: 'none', fontFamily: 'inherit', cursor: 'pointer' }}>
               <option value="todos">Todos</option>
-              <option value="instagram">📷 Instagram</option>
-              <option value="formulario">🌐 Formulario web (antiguo)</option>
-              <option value="web-dkv">🌐 Formulario web (DKV)</option>
-              <option value="meta">📘 Facebook</option>
-              <option value="chatbot">💬 Chatbot</option>
-              <option value="manual">✏️ Alta manual</option>
+              <option value="instagram">Instagram</option>
+              <option value="formulario">Formulario web (antiguo)</option>
+              <option value="web-dkv">Formulario web (DKV)</option>
+              <option value="meta">Facebook</option>
+              <option value="chatbot">Chatbot</option>
+              <option value="manual">Alta manual</option>
             </select>
           </div>
           <div>
@@ -345,22 +345,22 @@ function LeadsContent() {
           <div>
             <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#9aaba5', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Con recordatorio</label>
             <button onClick={() => setFiltroRecordatorio(v => !v)}
-              style={{ padding: '9px 14px', borderRadius: 10, border: `1.5px solid ${filtroRecordatorio ? '#0F7A63' : '#e2e8e4'}`, background: filtroRecordatorio ? '#e3f1ec' : '#f8fbf9', color: filtroRecordatorio ? '#0F7A63' : '#6b7a76', fontSize: 13.5, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
-              {filtroRecordatorio ? '✓ Activado' : 'Solo con recordatorio'}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '9px 14px', borderRadius: 10, border: `1.5px solid ${filtroRecordatorio ? '#0F7A63' : '#e2e8e4'}`, background: filtroRecordatorio ? '#e3f1ec' : '#f8fbf9', color: filtroRecordatorio ? '#0F7A63' : '#6b7a76', fontSize: 13.5, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+              {filtroRecordatorio ? <><Check size={14} /> Activado</> : 'Solo con recordatorio'}
             </button>
           </div>
           <div>
             <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#9aaba5', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Seguimiento</label>
             <button onClick={() => setFiltroSeguimiento(v => !v)}
-              style={{ padding: '9px 14px', borderRadius: 10, border: `1.5px solid ${filtroSeguimiento ? '#c23a22' : '#e2e8e4'}`, background: filtroSeguimiento ? '#fef0ed' : '#f8fbf9', color: filtroSeguimiento ? '#c23a22' : '#6b7a76', fontSize: 13.5, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
-              {filtroSeguimiento ? '✓ Requieren seguimiento' : '⏰ Requieren seguimiento'}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '9px 14px', borderRadius: 10, border: `1.5px solid ${filtroSeguimiento ? '#c23a22' : '#e2e8e4'}`, background: filtroSeguimiento ? '#fef0ed' : '#f8fbf9', color: filtroSeguimiento ? '#c23a22' : '#6b7a76', fontSize: 13.5, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+              {filtroSeguimiento ? <><Check size={14} /> Requieren seguimiento</> : <><Clock size={14} /> Requieren seguimiento</>}
             </button>
           </div>
           <div>
             <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#9aaba5', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Sin atender</label>
             <button onClick={() => setFiltroSinAtender(v => !v)}
-              style={{ padding: '9px 14px', borderRadius: 10, border: `1.5px solid ${filtroSinAtender ? '#c23a22' : '#e2e8e4'}`, background: filtroSinAtender ? '#fef0ed' : '#f8fbf9', color: filtroSinAtender ? '#c23a22' : '#6b7a76', fontSize: 13.5, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
-              {filtroSinAtender ? '✓ Fríos sin nota' : 'Fríos sin nota'}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '9px 14px', borderRadius: 10, border: `1.5px solid ${filtroSinAtender ? '#c23a22' : '#e2e8e4'}`, background: filtroSinAtender ? '#fef0ed' : '#f8fbf9', color: filtroSinAtender ? '#c23a22' : '#6b7a76', fontSize: 13.5, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+              {filtroSinAtender ? <><Check size={14} /> Fríos sin nota</> : 'Fríos sin nota'}
             </button>
           </div>
           {hasExtraFiltros && (
@@ -379,13 +379,14 @@ function LeadsContent() {
           return (
             <button key={t.key} onClick={() => setFiltroTag(t.key)}
               style={{
+                display: 'inline-flex', alignItems: 'center', gap: 6,
                 padding: '7px 14px', borderRadius: 999, fontSize: 13, fontWeight: 600, cursor: 'pointer', border: 'none', fontFamily: 'inherit',
                 background: active ? t.color : '#fff',
                 color: active ? '#fff' : '#6b7a76',
                 boxShadow: active ? `0 2px 8px -2px ${t.color}55` : '0 1px 3px rgba(0,0,0,0.06)',
                 transition: 'all 0.15s',
               }}>
-              {t.label} {counts[t.key] !== undefined && <span style={{ opacity: 0.75, marginLeft: 3 }}>({counts[t.key] ?? 0})</span>}
+              {t.icon && <t.icon size={14} />}{t.label} {counts[t.key] !== undefined && <span style={{ opacity: 0.75, marginLeft: 3 }}>({counts[t.key] ?? 0})</span>}
             </button>
           )
         })}
@@ -428,21 +429,21 @@ function LeadsContent() {
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontSize: 14, fontWeight: 600, color: '#16201d', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 6 }}>
                     {l.nombre}
-                    {l.recordatorio && <span title="Tiene recordatorio" style={{ fontSize: 10, background: '#f8efd9', color: '#a8741a', padding: '1px 6px', borderRadius: 999, fontWeight: 700, flexShrink: 0 }}>📅</span>}
-                    {leadSucursal(l) && <span title={`Sucursal: ${leadSucursal(l)}`} style={{ fontSize: 10, background: '#eef3f1', color: '#0F7A63', padding: '1px 7px', borderRadius: 999, fontWeight: 700, flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 2 }}>📍 {leadSucursal(l)}</span>}
+                    {l.recordatorio && <span title="Tiene recordatorio" style={{ fontSize: 10, background: '#f8efd9', color: '#a8741a', padding: '2px 6px', borderRadius: 999, fontWeight: 700, flexShrink: 0, display: 'inline-flex', alignItems: 'center' }}><Calendar size={11} /></span>}
+                    {leadSucursal(l) && <span title={`Sucursal: ${leadSucursal(l)}`} style={{ fontSize: 10, background: '#eef3f1', color: '#0F7A63', padding: '1px 7px', borderRadius: 999, fontWeight: 700, flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 2 }}><MapPin size={11} /> {leadSucursal(l)}</span>}
                     {(l.wallet_guardada || (l.wallet_sellos ?? 0) > 0) && (() => {
                       const n = l.wallet_sellos ?? 0, premio = n >= 3
                       return <span title={premio ? 'Club Protección DKV: ¡regalo sorpresa!' : `Club Protección DKV: ${n}/3 seguros`}
-                        style={{ fontSize: 10, background: premio ? '#f8efd9' : '#e3f1ec', color: premio ? '#a8741a' : '#0F7A63', padding: '1px 7px', borderRadius: 999, fontWeight: 700, flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 2 }}>🎁 {n}/3</span>
+                        style={{ fontSize: 10, background: premio ? '#f8efd9' : '#e3f1ec', color: premio ? '#a8741a' : '#0F7A63', padding: '1px 7px', borderRadius: 999, fontWeight: 700, flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 2 }}><Gift size={11} /> {n}/3</span>
                     })()}
                   </div>
                   {l.email && <div style={{ fontSize: 12, color: '#9aaba5', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 3, marginTop: 1 }}>
                     <Mail size={10} style={{ flexShrink: 0 }} />{l.email}
                   </div>}
-                  {geoDeLead(l).provincia && <div style={{ fontSize: 11.5, color: '#9aaba5', marginTop: 1 }}>📍 {geoDeLead(l).provincia}</div>}
+                  {geoDeLead(l).provincia && <div style={{ fontSize: 11.5, color: '#9aaba5', marginTop: 1, display: 'flex', alignItems: 'center', gap: 3 }}><MapPin size={11} /> {geoDeLead(l).provincia}</div>}
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 3, flexWrap: 'wrap' }}>
                     <FuenteBadge fuente={l.fuente} />
-                    <span style={{ fontSize: 11.5, color: '#9aaba5', display: 'flex', alignItems: 'center', gap: 3 }}>🕒 {formatoEntrada(l.created_at)}</span>
+                    <span style={{ fontSize: 11.5, color: '#9aaba5', display: 'flex', alignItems: 'center', gap: 3 }}><Clock size={11} /> {formatoEntrada(l.created_at)}</span>
                     <SeguimientoBadge score={scores.get(l.id)} />
                   </div>
                 </div>
@@ -495,8 +496,8 @@ function LeadsContent() {
             Mostrando {desdeIdx + 1}–{Math.min(desdeIdx + POR_PAGINA, filtered.length)} de {filtered.length} lead{filtered.length !== 1 ? 's' : ''}
           </p>
           {topeAlcanzado && (
-            <p style={{ textAlign: 'center', fontSize: 12, color: '#a8741a', background: '#f8efd9', padding: '8px 14px', borderRadius: 10, margin: 0 }}>
-              ⚠️ Mostrando los {TOPE_DESCARGA} leads más recientes. Usa los filtros de fecha para ver los anteriores.
+            <p style={{ textAlign: 'center', fontSize: 12, color: '#a8741a', background: '#f8efd9', padding: '8px 14px', borderRadius: 10, margin: 0, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <AlertTriangle size={13} style={{ flexShrink: 0 }} /> Mostrando los {TOPE_DESCARGA} leads más recientes. Usa los filtros de fecha para ver los anteriores.
             </p>
           )}
         </div>

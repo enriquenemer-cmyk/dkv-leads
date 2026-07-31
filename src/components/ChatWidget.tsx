@@ -1,8 +1,8 @@
 'use client'
 import { useState, useRef, useEffect } from 'react'
-import { MessageCircle, X, Send, Phone, Check } from 'lucide-react'
+import { MessageCircle, X, Send, Phone, Check, ArrowDown } from 'lucide-react'
 import { SALUDO_INICIAL } from '@/lib/chatbot-kb'
-import { supabase } from '@/lib/supabase'
+import { guardarLead } from '@/lib/guardar-lead'
 import { trackLead, trackEvent } from '@/components/Analytics'
 
 type Msg = { role: 'user' | 'assistant'; content: string }
@@ -13,7 +13,7 @@ const LIME = '#98A92A'
 const RED = '#DD3636'
 
 // Botones de respuesta rápida (guían la conversación y suben la conversión)
-const CHIPS = ['🦷 Seguro dental', '💰 ¿Cuánto cuesta?', '👨‍👩‍👧 Para mi familia', '🏥 Sin listas de espera']
+const CHIPS = ['Seguro dental', '¿Cuánto cuesta?', 'Para mi familia', 'Sin listas de espera']
 
 // WhatsApp de contacto (mismo número que usa la web)
 const WA_NUM = '34699669603'
@@ -112,7 +112,7 @@ export default function ChatWidget() {
     if (!telOk(lead.telefono)) { setLeadErr('El teléfono no es válido (9 dígitos).'); return }
     setLeadErr('')
     setSending(true)
-    const { error } = await supabase.from('leads').insert({
+    const res = await guardarLead({
       nombre: lead.nombre.trim(),
       telefono: lead.telefono.trim(),
       email: null,
@@ -121,10 +121,10 @@ export default function ChatWidget() {
       tag: 'tibio',
     })
     setSending(false)
-    if (error) { setLeadErr('Algo falló. Prueba otra vez o llámanos.'); return }
+    if (!res.ok) { setLeadErr('Algo falló. Prueba otra vez o llámanos.'); return }
     trackLead()
     setMode('done')
-    setMessages((m) => [...m, { role: 'assistant', content: `¡Perfecto, ${lead.nombre.trim().split(' ')[0]}! ✅ Un asesor te llamará en menos de 24 h, sin compromiso. Gracias por confiar en DKV. 💚` }])
+    setMessages((m) => [...m, { role: 'assistant', content: `¡Perfecto, ${lead.nombre.trim().split(' ')[0]}! Un asesor te llamará en menos de 24 h, sin compromiso. Gracias por confiar en DKV.` }])
   }
 
   const ultimaDuda = [...messages].reverse().find((m) => m.role === 'user')?.content || ''
@@ -153,7 +153,7 @@ export default function ChatWidget() {
         <div className="dkv-chat-nudge" style={{ position: 'fixed', bottom: 92, left: 24, zIndex: 999, maxWidth: 230, background: '#fff', borderRadius: 16, padding: '12px 14px', boxShadow: '0 18px 40px -14px rgba(9,87,81,.4)', border: '1px solid #e2e8e4', fontFamily: 'var(--font-jakarta), system-ui, sans-serif', animation: 'chatUp .3s ease both' }}>
           <button onClick={dismissNudge} aria-label="Cerrar" style={{ position: 'absolute', top: 6, right: 6, background: 'none', border: 'none', cursor: 'pointer', color: '#9aaba5' }}><X size={14} /></button>
           <div onClick={() => { setOpen(true); dismissNudge() }} style={{ cursor: 'pointer', fontSize: 13.5, color: '#16201d', lineHeight: 1.4, fontWeight: 500, paddingRight: 10 }}>
-            👋 ¿Te ayudo a elegir tu seguro? Pregúntame lo que quieras.
+            ¿Te ayudo a elegir tu seguro? Pregúntame lo que quieras.
           </div>
         </div>
       )}
@@ -210,7 +210,7 @@ export default function ChatWidget() {
             {mode === 'chat' && !sending && messages.length <= 3 && (
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7, marginTop: 2 }}>
                 {CHIPS.map((c) => (
-                  <button key={c} className="dkv-chip" onClick={() => enviar(c.replace(/^[^\s]+\s/, ''))}>{c}</button>
+                  <button key={c} className="dkv-chip" onClick={() => enviar(c)}>{c}</button>
                 ))}
               </div>
             )}
@@ -219,7 +219,7 @@ export default function ChatWidget() {
           {/* Formulario de lead inline */}
           {mode === 'lead' ? (
             <div style={{ padding: 14, borderTop: '1px solid #e2e8e4', background: '#fff', display: 'flex', flexDirection: 'column', gap: 9 }}>
-              <div style={{ fontSize: 13, fontWeight: 700, color: TEAL }}>Déjanos tus datos y te llamamos gratis 👇</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 700, color: TEAL }}>Déjanos tus datos y te llamamos gratis <ArrowDown size={14} /></div>
               {leadErr && <div id="chat-lead-error" role="alert" style={{ fontSize: 12, color: RED, fontWeight: 600 }}>{leadErr}</div>}
               <input value={lead.nombre} onChange={(e) => setLead((l) => ({ ...l, nombre: e.target.value }))} placeholder="Tu nombre" aria-label="Tu nombre" aria-describedby={leadErr ? 'chat-lead-error' : undefined} style={inp} />
               <input value={lead.telefono} onChange={(e) => setLead((l) => ({ ...l, telefono: e.target.value.replace(/[^\d+\s]/g, '').slice(0, 15) }))} placeholder="Tu teléfono" aria-label="Tu teléfono" aria-describedby={leadErr ? 'chat-lead-error' : undefined} inputMode="tel" style={inp} />

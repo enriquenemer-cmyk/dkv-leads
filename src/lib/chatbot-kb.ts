@@ -98,4 +98,4 @@ Después confirma en lenguaje normal que un asesor le llamará pronto.
 
 /** Mensaje de bienvenida que aparece al abrir el chat. */
 export const SALUDO_INICIAL =
-  '¡Hola! 👋 Soy el asistente de DKV. Puedo informarte sobre seguros de salud, dental, familiar, para autónomos o empresas… ¿Qué estás buscando?'
+  '¡Hola! Soy el asistente de DKV. Puedo informarte sobre seguros de salud, dental, familiar, para autónomos o empresas… ¿Qué estás buscando?'

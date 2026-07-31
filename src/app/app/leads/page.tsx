@@ -1,22 +1,22 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { supabase, Lead } from '@/lib/supabase'
-import { Search, ChevronRight, Plus } from 'lucide-react'
+import { Search, ChevronRight, Plus, Flame, CloudSun, Snowflake, CheckCircle2 } from 'lucide-react'
 
-const TAG: Record<string, { l: string; c: string; bg: string }> = {
-  caliente: { l: '🔥 Caliente', c: '#e07856', bg: '#fdeee9' },
-  tibio: { l: '🌤️ Tibio', c: '#a8741a', bg: '#f8efd9' },
-  frio: { l: '❄️ Frío', c: '#4a86a8', bg: '#e8f1f6' },
-  cliente: { l: '✓ Cliente', c: '#0F7A63', bg: '#e3f1ec' },
+const TAG: Record<string, { l: string; c: string; bg: string; icon: ReactNode }> = {
+  caliente: { l: 'Caliente', c: '#e07856', bg: '#fdeee9', icon: <Flame size={12} /> },
+  tibio: { l: 'Tibio', c: '#a8741a', bg: '#f8efd9', icon: <CloudSun size={12} /> },
+  frio: { l: 'Frío', c: '#4a86a8', bg: '#e8f1f6', icon: <Snowflake size={12} /> },
+  cliente: { l: 'Cliente', c: '#0F7A63', bg: '#e3f1ec', icon: <CheckCircle2 size={12} /> },
 }
 
-const FILTROS = [
+const FILTROS: { k: string; l: ReactNode }[] = [
   { k: 'todos', l: 'Todos' },
-  { k: 'caliente', l: '🔥' },
-  { k: 'tibio', l: '🌤️' },
-  { k: 'frio', l: '❄️' },
-  { k: 'cliente', l: '✓' },
+  { k: 'caliente', l: <Flame size={15} /> },
+  { k: 'tibio', l: <CloudSun size={15} /> },
+  { k: 'frio', l: <Snowflake size={15} /> },
+  { k: 'cliente', l: <CheckCircle2 size={15} /> },
 ]
 
 export default function AppLeads() {
@@ -60,9 +60,9 @@ export default function AppLeads() {
           const active = filtro === f.k
           return (
             <button key={f.k} onClick={() => setFiltro(f.k)}
-              style={{ flexShrink: 0, padding: '8px 14px', borderRadius: 999, border: 'none', fontFamily: 'inherit', fontSize: 13.5, fontWeight: 700, cursor: 'pointer',
+              style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 5, padding: '8px 14px', borderRadius: 999, border: 'none', fontFamily: 'inherit', fontSize: 13.5, fontWeight: 700, cursor: 'pointer',
                 background: active ? '#0F7A63' : '#fff', color: active ? '#fff' : '#6b7a76', boxShadow: active ? 'none' : '0 1px 3px rgba(0,0,0,0.06)' }}>
-              {f.l} <span style={{ opacity: 0.7 }}>{count(f.k)}</span>
+              {f.l}<span style={{ opacity: 0.7 }}>{count(f.k)}</span>
             </button>
           )
         })}
@@ -81,7 +81,7 @@ export default function AppLeads() {
                     <div style={{ fontSize: 15.5, fontWeight: 700, color: '#16201d', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{l.nombre}</div>
                     <div style={{ fontSize: 13, color: '#9aaba5', marginTop: 2 }}>{l.telefono ?? l.email ?? '—'}</div>
                   </div>
-                  <span style={{ fontSize: 11, fontWeight: 700, color: t.c, background: t.bg, padding: '4px 10px', borderRadius: 999, flexShrink: 0 }}>{t.l}</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, fontWeight: 700, color: t.c, background: t.bg, padding: '4px 10px', borderRadius: 999, flexShrink: 0 }}>{t.icon}{t.l}</span>
                   <ChevronRight size={18} style={{ color: '#c8d4ce', flexShrink: 0 }} />
                 </Link>
               )

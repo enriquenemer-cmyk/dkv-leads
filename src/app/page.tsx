@@ -1,7 +1,8 @@
 'use client'
 import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import { supabase, SUCURSALES, encodeFuente } from '@/lib/supabase'
+import { SUCURSALES, encodeFuente } from '@/lib/supabase'
+import { guardarLead } from '@/lib/guardar-lead'
 import { CheckCircle2, ShieldCheck, Clock, Users, Star, ChevronRight, Heart, Building2, Smile, Stethoscope, ArrowLeft, Check } from 'lucide-react'
 
 const INTERESES = [
@@ -56,13 +57,13 @@ export default function Landing() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault(); setSending(true)
-    const { error: dbErr } = await supabase.from('leads').insert({
+    const res = await guardarLead({
       nombre: form.nombre.trim(), telefono: form.telefono.trim() || null,
       email: form.email.trim() || null, interes: form.interes || null,
       fuente: encodeFuente('formulario', form.sucursal), tag: 'frio',
     })
     setSending(false)
-    if (dbErr) { setError('Algo salió mal. Inténtalo de nuevo.'); return }
+    if (!res.ok) { setError('Algo salió mal. Inténtalo de nuevo.'); return }
     router.push('/gracias?nombre=' + encodeURIComponent(form.nombre.trim()))
   }
 

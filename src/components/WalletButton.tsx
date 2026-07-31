@@ -3,7 +3,10 @@ import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { logActividad } from '@/lib/actividad'
 import { PRODUCTOS, PRODUCTO_SLUGS, TARJETA, type ProductoSlug } from '@/lib/wallet-programas'
-import { Wallet, MessageCircle, Copy, ExternalLink, RefreshCw, Check } from 'lucide-react'
+import { Wallet, MessageCircle, Copy, ExternalLink, RefreshCw, Check, Home, Users, HeartPulse, type LucideIcon } from 'lucide-react'
+
+// Icono lucide de cada seguro de la tarjeta (sustituye a los antiguos emojis).
+const PRODUCTO_ICON: Record<ProductoSlug, LucideIcon> = { hogar: Home, decesos: Users, salud: HeartPulse }
 
 /* Tarjeta "Club Protección DKV" para Google Wallet.
    El asesor marca los seguros que el cliente ya tiene (Hogar/Decesos/Vida).
@@ -102,7 +105,7 @@ export function WalletButton({ lead }: { lead: LeadWallet }) {
     setCopiado(true); setTimeout(() => setCopiado(false), 2000)
   }
 
-  const waTexto = `Hola ${nombre1}, aquí tienes tu tarjeta Club Protección DKV 🎁. Ábrela en el móvil y guárdala en tu Google Wallet: ${url}`
+  const waTexto = `Hola ${nombre1}, aquí tienes tu tarjeta Club Protección DKV. Ábrela en el móvil y guárdala en tu Google Wallet: ${url}`
 
   return (
     <div style={{ background: '#fff', borderRadius: 18, border: '1px solid #edf1ef', padding: 24, boxShadow: '0 1px 2px rgba(16,32,29,0.04), 0 10px 30px -20px rgba(16,32,29,0.18)' }} className="no-print">
@@ -124,6 +127,7 @@ export function WalletButton({ lead }: { lead: LeadWallet }) {
         <div style={{ display: 'flex', gap: 6 }}>
           {PRODUCTO_SLUGS.map((s) => {
             const p = PRODUCTOS[s]; const on = seguros.includes(s)
+            const Ic = PRODUCTO_ICON[s]
             return (
               <button key={s} onClick={() => toggle(s)}
                 style={{
@@ -132,7 +136,7 @@ export function WalletButton({ lead }: { lead: LeadWallet }) {
                   background: on ? '#f8fbf9' : '#fff',
                   color: on ? '#16201d' : '#9aaba5', fontSize: 12, fontWeight: on ? 700 : 500,
                 }}>
-                <span style={{ fontSize: 14 }}>{p.emoji}</span> {p.nombre}
+                <Ic size={14} /> {p.nombre}
               </button>
             )
           })}

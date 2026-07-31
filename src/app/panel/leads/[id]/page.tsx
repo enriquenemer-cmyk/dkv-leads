@@ -13,7 +13,7 @@ import { scoreLead, NIVEL_STYLE } from '@/lib/scoring'
 import { Avatar } from '@/components/Avatar'
 import { LeadModal } from '@/components/LeadModal'
 import { WalletButton } from '@/components/WalletButton'
-import { ArrowLeft, MessageCircle, Mail, Phone, Bell, X, Plus, Calendar, Edit3, ExternalLink, Printer, ChevronDown, Trash2 } from 'lucide-react'
+import { ArrowLeft, MessageCircle, Mail, Phone, Bell, X, Plus, Calendar, Edit3, ExternalLink, Printer, ChevronDown, Trash2, MapPin, Shield, Check, Clock, Hand, ClipboardList, Target, CheckCircle2 } from 'lucide-react'
 import { card } from '@/lib/theme'
 
 const TAGS = ['caliente', 'tibio', 'frio', 'cliente'] as const
@@ -23,19 +23,23 @@ function buildWaTemplates(nombre: string, interes: string | null) {
   const prod = interes ?? 'nuestros seguros'
   return [
     {
-      label: '👋 Primer contacto',
+      icon: Hand,
+      label: 'Primer contacto',
       text: `Hola ${nombre1}, soy tu asesor de DKV Seguros. Me pongo en contacto porque solicitaste información sobre ${prod}. ¿Tienes un momento para hablar? Estaré encantado de ayudarte a encontrar la mejor cobertura.`,
     },
     {
-      label: '📋 Seguimiento',
+      icon: ClipboardList,
+      label: 'Seguimiento',
       text: `Hola ${nombre1}, ¿cómo estás? Te escribo porque hablamos hace unos días sobre ${prod}. Quería saber si sigues interesado/a y si tienes alguna duda que pueda resolver. Estoy a tu disposición.`,
     },
     {
-      label: '🎯 Propuesta personalizada',
+      icon: Target,
+      label: 'Propuesta personalizada',
       text: `Hola ${nombre1}, he preparado una propuesta personalizada de ${prod} que creo que te va a interesar. ¿Podríamos hablar 10 minutos para repasarla juntos?`,
     },
     {
-      label: '✅ Cierre',
+      icon: CheckCircle2,
+      label: 'Cierre',
       text: `Hola ${nombre1}, te escribo para confirmar los detalles de tu póliza de ${prod}. Todo está listo, solo necesitamos tu confirmación. ¿Cuándo puedes firmar?`,
     },
   ]
@@ -172,7 +176,7 @@ export default function LeadDetallePage() {
                 <FuenteBadge fuente={lead.fuente} size="md" />
                 {geoDeLead(lead).provincia && (
                   <span style={{ fontSize: 13, color: '#0F7A63', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}>
-                    📍 {geoDeLead(lead).provincia}{geoDeLead(lead).cp ? ` · ${geoDeLead(lead).cp}` : ''}
+                    <MapPin size={13} /> {geoDeLead(lead).provincia}{geoDeLead(lead).cp ? ` · ${geoDeLead(lead).cp}` : ''}
                   </span>
                 )}
               </div>
@@ -215,7 +219,7 @@ export default function LeadDetallePage() {
                   )}
                   {lead.interes && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                      <div style={{ width: 36, height: 36, borderRadius: 10, background: '#f0f4f1', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16 }}>🛡️</div>
+                      <div style={{ width: 36, height: 36, borderRadius: 10, background: '#f0f4f1', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Shield size={16} style={{ color: '#0F7A63' }} /></div>
                       <div>
                         <div style={{ fontSize: 11, color: '#9aaba5', fontWeight: 600 }}>Interés</div>
                         <div style={{ fontSize: 14.5, color: '#16201d', fontWeight: 600 }}>{limpiarInteres(lead.interes)}</div>
@@ -224,7 +228,7 @@ export default function LeadDetallePage() {
                   )}
                   {leadSucursal(lead) && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                      <div style={{ width: 36, height: 36, borderRadius: 10, background: '#eef3f1', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16 }}>📍</div>
+                      <div style={{ width: 36, height: 36, borderRadius: 10, background: '#eef3f1', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><MapPin size={16} style={{ color: '#0F7A63' }} /></div>
                       <div>
                         <div style={{ fontSize: 11, color: '#9aaba5', fontWeight: 600 }}>Sucursal</div>
                         <div style={{ fontSize: 14.5, color: '#0F7A63', fontWeight: 700 }}>{leadSucursal(lead)}</div>
@@ -255,11 +259,11 @@ export default function LeadDetallePage() {
                           {templates.map((t, i) => (
                             <div key={i} style={{ padding: '12px 14px', borderBottom: i < templates.length - 1 ? '1px solid #f0f4f1' : 'none', background: '#fff' }}>
                               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                                <span style={{ fontSize: 12.5, fontWeight: 700, color: '#16201d' }}>{t.label}</span>
+                                <span style={{ fontSize: 12.5, fontWeight: 700, color: '#16201d', display: 'inline-flex', alignItems: 'center', gap: 5 }}><t.icon size={13} /> {t.label}</span>
                                 <div style={{ display: 'flex', gap: 6 }}>
                                   <button onClick={() => copyTemplate(t.text, i)}
-                                    style={{ padding: '4px 10px', borderRadius: 7, border: '1px solid #e2e8e4', background: waCopied === i ? '#e3f1ec' : '#f8fbf9', color: waCopied === i ? '#0F7A63' : '#6b7a76', fontSize: 11.5, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
-                                    {waCopied === i ? '✓ Copiado' : 'Copiar'}
+                                    style={{ padding: '4px 10px', borderRadius: 7, border: '1px solid #e2e8e4', background: waCopied === i ? '#e3f1ec' : '#f8fbf9', color: waCopied === i ? '#0F7A63' : '#6b7a76', fontSize: 11.5, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                                    {waCopied === i ? <><Check size={12} /> Copiado</> : 'Copiar'}
                                   </button>
                                   <a href={`https://wa.me/${waNum}?text=${encodeURIComponent(t.text)}`} target="_blank" rel="noopener noreferrer"
                                     style={{ padding: '4px 10px', borderRadius: 7, background: '#25D366', color: '#fff', fontSize: 11.5, fontWeight: 600, textDecoration: 'none' }}>
@@ -306,14 +310,14 @@ export default function LeadDetallePage() {
                     <h2 style={{ fontSize: 11.5, fontWeight: 700, color: '#9aaba5', margin: '0 0 14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Prioridad y seguimiento</h2>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: s.motivos.length ? 14 : 0 }}>
                       <div style={{ width: 58, height: 58, borderRadius: '50%', background: st.bg, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                        <span style={{ fontSize: 20, fontWeight: 800, color: st.color, lineHeight: 1 }}>{s.nivel === 'cliente' ? '✓' : s.score}</span>
+                        <span style={{ fontSize: 20, fontWeight: 800, color: st.color, lineHeight: 1, display: 'flex', alignItems: 'center' }}>{s.nivel === 'cliente' ? <Check size={22} /> : s.score}</span>
                         {s.nivel !== 'cliente' && <span style={{ fontSize: 9, fontWeight: 600, color: st.color, opacity: 0.7 }}>/100</span>}
                       </div>
                       <div style={{ minWidth: 0 }}>
-                        <div style={{ fontSize: 14.5, fontWeight: 800, color: st.color }}>{st.emoji} {st.label}</div>
+                        <div style={{ fontSize: 14.5, fontWeight: 800, color: st.color }}>{st.label}</div>
                         {s.seguimiento
-                          ? <div style={{ fontSize: 12.5, fontWeight: 700, color: s.seguimiento.tipo === 'nuevo' ? '#0F7A63' : '#c23a22', marginTop: 3 }}>
-                              {s.seguimiento.tipo === 'nuevo' ? '🟢' : '⏰'} {s.seguimiento.texto}
+                          ? <div style={{ fontSize: 12.5, fontWeight: 700, color: s.seguimiento.tipo === 'nuevo' ? '#0F7A63' : '#c23a22', marginTop: 3, display: 'flex', alignItems: 'center', gap: 5 }}>
+                              {s.seguimiento.tipo === 'nuevo' ? <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#0F7A63', flexShrink: 0 }} /> : <Clock size={13} />} {s.seguimiento.texto}
                             </div>
                           : <div style={{ fontSize: 12.5, color: '#9aaba5', marginTop: 3 }}>Seguimiento al día</div>}
                       </div>
@@ -369,7 +373,7 @@ export default function LeadDetallePage() {
                 {lead.recordatorio && (
                   <div style={{ padding: '12px 14px', borderRadius: 12, background: '#f8efd9', border: '1px solid #f0d9a0', marginBottom: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     <div>
-                      <div style={{ fontSize: 12.5, fontWeight: 700, color: '#a8741a', marginBottom: 2 }}>📅 {lead.recordatorio.fecha}</div>
+                      <div style={{ fontSize: 12.5, fontWeight: 700, color: '#a8741a', marginBottom: 2, display: 'flex', alignItems: 'center', gap: 5 }}><Calendar size={13} /> {lead.recordatorio.fecha}</div>
                       <div style={{ fontSize: 13.5, color: '#7a5c10' }}>{lead.recordatorio.texto}</div>
                     </div>
                     <button onClick={borrarRecordatorio} className="no-print" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#a8741a', padding: 0, marginLeft: 8 }}>

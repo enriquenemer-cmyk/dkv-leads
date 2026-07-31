@@ -8,7 +8,7 @@ import { Avatar } from '@/components/Avatar'
 import { LeadModal } from '@/components/LeadModal'
 import { exportCSV } from '@/lib/export'
 import { CountUp, Donut } from '@/components/charts'
-import { Users, Flame, Trophy, TrendingUp, Bell, Plus, Download, ArrowUpRight, Clock, PieChart, ChevronDown } from 'lucide-react'
+import { Users, Flame, Trophy, TrendingUp, TrendingDown, Bell, Plus, Download, ArrowUpRight, Clock, PieChart, ChevronDown, MapPin, PartyPopper, Globe, Pencil } from 'lucide-react'
 import { card } from '@/lib/theme'
 
 
@@ -181,7 +181,7 @@ export default function DashboardPage() {
         <div style={{ position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(rgba(255,255,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.03) 1px,transparent 1px)', backgroundSize: '48px 48px', pointerEvents: 'none' }} />
         <div style={{ position: 'relative', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
           <div>
-            <p style={{ fontSize: 13.5, color: 'rgba(255,255,255,0.72)', fontWeight: 500, margin: '0 0 3px' }}>{greeting} 👋</p>
+            <p style={{ fontSize: 13.5, color: 'rgba(255,255,255,0.72)', fontWeight: 500, margin: '0 0 3px' }}>{greeting}</p>
             <h1 style={{ fontSize: 30, fontWeight: 800, color: '#fff', margin: '0 0 12px', letterSpacing: '-0.02em' }}>Dashboard</h1>
             <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', fontSize: 13.5, color: 'rgba(255,255,255,0.85)' }}>
               <span><b style={{ color: '#fff', fontWeight: 800 }}>{total}</b> leads</span>
@@ -219,8 +219,8 @@ export default function DashboardPage() {
           </button>
         ))}
         {diffPct !== null && (
-          <span style={{ fontSize: 12.5, color: diffPct >= 0 ? '#0F7A63' : '#c23a22', fontWeight: 700, marginLeft: 4 }}>
-            {diffPct >= 0 ? '↑' : '↓'} {Math.abs(diffPct)}% vs período anterior
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12.5, color: diffPct >= 0 ? '#0F7A63' : '#c23a22', fontWeight: 700, marginLeft: 4 }}>
+            {diffPct >= 0 ? <TrendingUp size={14} /> : <TrendingDown size={14} />} {Math.abs(diffPct)}% vs período anterior
           </span>
         )}
       </div>
@@ -347,7 +347,9 @@ export default function DashboardPage() {
 
       {/* Leads por sucursal */}
       <div style={{ ...card, marginBottom: 16 }}>
-        <h2 style={{ fontSize: 15, fontWeight: 700, color: '#16201d', margin: '0 0 20px' }}>📍 Leads por sucursal</h2>
+        <h2 style={{ fontSize: 15, fontWeight: 700, color: '#16201d', margin: '0 0 20px', display: 'flex', alignItems: 'center', gap: 7 }}>
+          <MapPin size={16} color="#0F7A63" /> Leads por sucursal
+        </h2>
         {Object.keys(sucursales).length === 0
           ? <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 80, color: '#9aaba5', fontSize: 14 }}>Sin datos en este período</div>
           : <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 18 }}>
@@ -369,11 +371,11 @@ export default function DashboardPage() {
       {/* Stats por fuente */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
         {[
-          { label: 'Landing pública', fuente: 'formulario', count: formulario, conv: convForm, color: '#0F7A63', bg: '#e3f1ec', icon: '🌐' },
-          { label: 'Alta manual', fuente: 'manual', count: manual, conv: convManual, color: '#2b6fb0', bg: '#eaf3ff', icon: '✏️' },
+          { label: 'Landing pública', fuente: 'formulario', count: formulario, conv: convForm, color: '#0F7A63', bg: '#e3f1ec', icon: Globe },
+          { label: 'Alta manual', fuente: 'manual', count: manual, conv: convManual, color: '#2b6fb0', bg: '#eaf3ff', icon: Pencil },
         ].map(s => (
           <div key={s.fuente} style={{ ...card, display: 'flex', alignItems: 'center', gap: 16 }}>
-            <div style={{ width: 48, height: 48, borderRadius: 14, background: s.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, flexShrink: 0 }}>{s.icon}</div>
+            <div style={{ width: 48, height: 48, borderRadius: 14, background: s.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><s.icon size={22} style={{ color: s.color }} /></div>
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: 12, fontWeight: 700, color: '#9aaba5', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4 }}>{s.label}</div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
@@ -433,7 +435,7 @@ export default function DashboardPage() {
 
           {tareasHoy.length === 0
             ? <div style={{ textAlign: 'center', padding: '24px 0' }}>
-                <div style={{ fontSize: 32, marginBottom: 8 }}>🎉</div>
+                <div style={{ marginBottom: 8 }}><PartyPopper size={32} color="rgba(255,255,255,0.6)" /></div>
                 <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: 13.5, margin: 0 }}>Sin tareas pendientes hoy</p>
               </div>
             : <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>

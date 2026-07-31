@@ -10,18 +10,18 @@ import { exportCSV } from '@/lib/export'
 import { limpiarInteres } from '@/lib/interes'
 import { geoDeLead } from '@/lib/provincia'
 import { IgIcon } from '@/components/IgIcon'
-import { Search, Download, ChevronRight, Phone, Mail, Plus } from 'lucide-react'
+import { Search, Download, ChevronRight, Phone, Mail, Plus, Flame, CloudSun, Snowflake, CheckCircle2, Calendar, MapPin, Clock } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 // Degradado oficial de Instagram (para la cabecera).
 const IG_GRADIENT = 'linear-gradient(135deg, #833AB4 0%, #C13584 30%, #E1306C 55%, #FD1D1D 78%, #F77737 100%)'
 
-const TAGS_FILTRO = [
+const TAGS_FILTRO: { key: string; label: string; icon?: LucideIcon; color: string }[] = [
   { key: 'todos', label: 'Todos', color: '#6b7a76' },
-  { key: 'caliente', label: '🔥 Calientes', color: '#c23a22' },
-  { key: 'tibio', label: '🌤 Tibios', color: '#a8741a' },
-  { key: 'frio', label: '❄️ Fríos', color: '#2b6fb0' },
-  { key: 'cliente', label: '✓ Clientes', color: '#0F7A63' },
+  { key: 'caliente', label: 'Calientes', icon: Flame, color: '#c23a22' },
+  { key: 'tibio', label: 'Tibios', icon: CloudSun, color: '#a8741a' },
+  { key: 'frio', label: 'Fríos', icon: Snowflake, color: '#2b6fb0' },
+  { key: 'cliente', label: 'Clientes', icon: CheckCircle2, color: '#0F7A63' },
 ]
 
 function rangoPeriodo(p: string): { desde: Date | null; hasta: Date | null } {
@@ -137,8 +137,8 @@ export default function InstagramLeadsPage() {
         </div>
         <select value={periodo} onChange={e => setPeriodo(e.target.value)}
           style={{ padding: '11px 14px', borderRadius: 12, border: `1.5px solid ${periodo !== 'todos' ? '#C13584' : '#e2e8e4'}`, background: periodo !== 'todos' ? '#fdeef6' : '#fff', color: periodo !== 'todos' ? '#C13584' : '#16201d', fontWeight: periodo !== 'todos' ? 700 : 400, fontSize: 13.5, outline: 'none', fontFamily: 'inherit', cursor: 'pointer' }}>
-          <option value="todos">📅 Cualquier fecha</option>
-          <option value="hoy">📅 Hoy{hoyCount > 0 ? ` (${hoyCount})` : ''}</option>
+          <option value="todos">Cualquier fecha</option>
+          <option value="hoy">Hoy{hoyCount > 0 ? ` (${hoyCount})` : ''}</option>
           <option value="7d">Últimos 7 días</option>
           <option value="30d">Últimos 30 días</option>
         </select>
@@ -159,13 +159,14 @@ export default function InstagramLeadsPage() {
           return (
             <button key={t.key} onClick={() => setFiltroTag(t.key)}
               style={{
+                display: 'inline-flex', alignItems: 'center', gap: 5,
                 padding: '7px 14px', borderRadius: 999, fontSize: 13, fontWeight: 600, cursor: 'pointer', border: 'none', fontFamily: 'inherit',
                 background: active ? t.color : '#fff',
                 color: active ? '#fff' : '#6b7a76',
                 boxShadow: active ? `0 2px 8px -2px ${t.color}55` : '0 1px 3px rgba(0,0,0,0.06)',
                 transition: 'all 0.15s',
               }}>
-              {t.label} {counts[t.key] !== undefined && <span style={{ opacity: 0.75, marginLeft: 3 }}>({counts[t.key] ?? 0})</span>}
+              {t.icon && <t.icon size={14} />}{t.label} {counts[t.key] !== undefined && <span style={{ opacity: 0.75, marginLeft: 3 }}>({counts[t.key] ?? 0})</span>}
             </button>
           )
         })}
@@ -212,13 +213,13 @@ export default function InstagramLeadsPage() {
                     <span title="Lead de Instagram" style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 10, background: IG_GRADIENT, color: '#fff', padding: '1px 7px', borderRadius: 999, fontWeight: 700, flexShrink: 0 }}>
                       <IgIcon size={9} /> IG
                     </span>
-                    {l.recordatorio && <span title="Tiene recordatorio" style={{ fontSize: 10, background: '#f8efd9', color: '#a8741a', padding: '1px 6px', borderRadius: 999, fontWeight: 700, flexShrink: 0 }}>📅</span>}
+                    {l.recordatorio && <span title="Tiene recordatorio" style={{ display: 'inline-flex', alignItems: 'center', fontSize: 10, background: '#f8efd9', color: '#a8741a', padding: '2px 6px', borderRadius: 999, fontWeight: 700, flexShrink: 0 }}><Calendar size={11} /></span>}
                   </div>
                   {l.email && <div style={{ fontSize: 12, color: '#9aaba5', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 3, marginTop: 1 }}>
                     <Mail size={10} style={{ flexShrink: 0 }} />{l.email}
                   </div>}
-                  {geoDeLead(l).provincia && <div style={{ fontSize: 11.5, color: '#9aaba5', marginTop: 1 }}>📍 {geoDeLead(l).provincia}</div>}
-                  <div style={{ fontSize: 11.5, color: '#9aaba5', marginTop: 1 }}>🕒 {formatoEntrada(l.created_at)}</div>
+                  {geoDeLead(l).provincia && <div style={{ fontSize: 11.5, color: '#9aaba5', marginTop: 1, display: 'flex', alignItems: 'center', gap: 3 }}><MapPin size={10} style={{ flexShrink: 0 }} /> {geoDeLead(l).provincia}</div>}
+                  <div style={{ fontSize: 11.5, color: '#9aaba5', marginTop: 1, display: 'flex', alignItems: 'center', gap: 3 }}><Clock size={10} style={{ flexShrink: 0 }} /> {formatoEntrada(l.created_at)}</div>
                 </div>
               </div>
 

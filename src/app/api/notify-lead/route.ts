@@ -60,11 +60,11 @@ export async function POST(req: NextRequest) {
     <div style="font-family:system-ui,sans-serif;max-width:480px;margin:0 auto">
       <div style="background:linear-gradient(135deg,#0a2f27,#0F7A63);padding:24px;border-radius:14px 14px 0 0;color:#fff">
         <div style="font-size:13px;opacity:.8">DKV · Nuevo lead</div>
-        <div style="font-size:22px;font-weight:800">🔥 ${nombre}</div>
+        <div style="font-size:22px;font-weight:800">${nombre}</div>
       </div>
       <div style="background:#fff;border:1px solid #eee;border-top:none;padding:24px;border-radius:0 0 14px 14px">
-        <p style="margin:0 0 6px;color:#333"><b>📞 Teléfono:</b> ${tel}</p>
-        <p style="margin:0 0 6px;color:#333"><b>✉️ Correo:</b> ${esc(emailLead || '—')}</p>
+        <p style="margin:0 0 6px;color:#333"><b>Teléfono:</b> ${tel}</p>
+        <p style="margin:0 0 6px;color:#333"><b>Correo:</b> ${esc(emailLead || '—')}</p>
         <p style="margin:0 0 18px;color:#333"><b>Interés:</b> ${interes}</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           ${wa ? `<a href="https://wa.me/${wa}" style="background:#25D366;color:#fff;text-decoration:none;padding:11px 16px;border-radius:10px;font-weight:700">WhatsApp</a>` : ''}
@@ -78,7 +78,7 @@ export async function POST(req: NextRequest) {
   const r1 = await enviarEmail(apiKey, {
     from,
     to: [asesorEmail],
-    subject: `🔥 Nuevo lead: ${nombre}`,
+    subject: `Nuevo lead: ${nombre}`,
     html: htmlAsesor,
   })
   if (!r1.ok) console.error('[notify-lead] fallo email asesor:', r1.detail)
@@ -91,15 +91,15 @@ export async function POST(req: NextRequest) {
       <div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto">
         <div style="background:linear-gradient(135deg,#0a2f27,#0F7A63);padding:28px 24px;border-radius:14px 14px 0 0;color:#fff">
           <div style="font-size:13px;opacity:.85;letter-spacing:.5px">DKV SEGUROS DE SALUD</div>
-          <div style="font-size:23px;font-weight:800;margin-top:4px">¡Hemos recibido tu solicitud, ${nombreCorto}! 🎉</div>
+          <div style="font-size:23px;font-weight:800;margin-top:4px">¡Hemos recibido tu solicitud, ${nombreCorto}!</div>
         </div>
         <div style="background:#fff;border:1px solid #eee;border-top:none;padding:26px 24px;border-radius:0 0 14px 14px;color:#2c3a33;line-height:1.6">
           <p style="margin:0 0 14px">Gracias por tu interés en <b>${interes !== '—' ? interes : 'un seguro DKV'}</b>. Un asesor personal te llamará <b>en menos de 24 horas</b> para darte un presupuesto a tu medida, sin compromiso.</p>
           <p style="margin:0 0 18px">¿Tienes prisa o prefieres escribir? Adelántate por WhatsApp y te atendemos ahora mismo:</p>
           <div style="text-align:center;margin:0 0 20px">
-            <a href="https://wa.me/${waEmpresa}?text=Hola,%20acabo%20de%20pedir%20informaci%C3%B3n%20sobre%20un%20seguro%20DKV" style="background:#25D366;color:#fff;text-decoration:none;padding:14px 26px;border-radius:999px;font-weight:800;display:inline-block">💬 Escríbenos por WhatsApp</a>
+            <a href="https://wa.me/${waEmpresa}?text=Hola,%20acabo%20de%20pedir%20informaci%C3%B3n%20sobre%20un%20seguro%20DKV" style="background:#25D366;color:#fff;text-decoration:none;padding:14px 26px;border-radius:999px;font-weight:800;display:inline-block">Escríbenos por WhatsApp</a>
           </div>
-          <p style="margin:0 0 4px;color:#6b7a76;font-size:14px">📞 También puedes llamarnos al <b>699 66 96 03</b> (L-V 9:00–20:00).</p>
+          <p style="margin:0 0 4px;color:#6b7a76;font-size:14px">También puedes llamarnos al <b>699 66 96 03</b> (L-V 9:00–20:00).</p>
           <p style="margin:14px 0 0;color:#9aaba5;font-size:12px">Este mensaje es una confirmación automática. Si no solicitaste información, puedes ignorarlo.</p>
         </div>
       </div>`

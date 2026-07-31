@@ -5,7 +5,7 @@ import { PageHero } from '@/components/PageHero'
 import { Loader } from '@/components/Loader'
 import { FuenteBadge } from '@/components/FuenteBadge'
 import { logActividad } from '@/lib/actividad'
-import { Gift, Users, Phone, Mail, Trophy, Sparkles, RotateCw, History, X, Download, Share2, Film } from 'lucide-react'
+import { Gift, Users, Phone, Mail, Trophy, Sparkles, RotateCw, History, X, Download, Share2, Film, CheckCircle2, PartyPopper } from 'lucide-react'
 
 // ── Estilos compartidos ──────────────────────────────────────────────
 const card: React.CSSProperties = {
@@ -192,7 +192,7 @@ export default function SorteoPage() {
     const nav = navigator as Navigator & { canShare?: (d?: ShareData) => boolean }
     if (nav.canShare && nav.canShare({ files: [file] })) {
       try {
-        await nav.share({ files: [file], title: 'Sorteo DKV', text: `🎉 ¡El ganador del sorteo es ${ganador.nombre}!` })
+        await nav.share({ files: [file], title: 'Sorteo DKV', text: `¡El ganador del sorteo es ${ganador.nombre}!` })
         return
       } catch { /* el usuario canceló: no hacemos nada */ return }
     }
@@ -317,13 +317,13 @@ export default function SorteoPage() {
                     fontSize: 14, fontFamily: 'inherit', cursor: girando ? 'not-allowed' : 'pointer', outline: 'none',
                   }}
                 >
-                  <option value="">🎲 Al azar (aleatorio)</option>
+                  <option value="">Al azar (aleatorio)</option>
                   {participantes.map((p) => (
                     <option key={p.id} value={p.id}>{p.nombre}</option>
                   ))}
                 </select>
                 <p style={{ fontSize: 11.5, color: ganadorElegido ? '#0F7A63' : '#9aaba5', margin: '6px 0 0', textAlign: 'center', fontWeight: ganadorElegido ? 600 : 500 }}>
-                  {ganadorElegido ? '✓ La ruleta parará en esta persona.' : 'Déjalo “al azar” o elige tú al ganador.'}
+                  {ganadorElegido ? <><CheckCircle2 size={13} style={{ verticalAlign: '-2px', marginRight: 4 }} />La ruleta parará en esta persona.</> : 'Déjalo “al azar” o elige tú al ganador.'}
                 </p>
               </div>
             )}
@@ -363,7 +363,7 @@ export default function SorteoPage() {
                 <Trophy size={30} color="#7a4f00" />
               </div>
               <div style={{ flex: 1, minWidth: 180 }}>
-                <div style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#0F7A63' }}>🎉 ¡Ganador del sorteo!</div>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11.5, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#0F7A63' }}><PartyPopper size={13} /> ¡Ganador del sorteo!</div>
                 <div style={{ fontSize: 24, fontWeight: 800, color: '#16201d', margin: '2px 0 6px', textTransform: 'capitalize' }}>{ganador.nombre}</div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'center', fontSize: 13.5, color: '#41514c' }}>
                   <FuenteBadge fuente={ganador.fuente} size="md" />

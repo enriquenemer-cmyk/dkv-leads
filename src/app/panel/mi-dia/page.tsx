@@ -9,7 +9,7 @@ import { PageHero } from '@/components/PageHero'
 import { Avatar } from '@/components/Avatar'
 import { TagPill } from '@/components/TagPill'
 import { ScoreBadge } from '@/components/ScoreBadge'
-import { Bell, Sparkles, Clock, Flame, Phone, MessageCircle, ChevronRight } from 'lucide-react'
+import { Bell, Sparkles, Clock, Flame, Phone, MessageCircle, ChevronRight, ArrowRight } from 'lucide-react'
 
 import { card as cardBase } from '@/lib/theme'
 
@@ -33,7 +33,7 @@ function FilaLead({ lead, nota }: { lead: Lead; nota?: string }) {
           <TagPill tag={lead.tag} />
           <ScoreBadge lead={lead} />
         </div>
-        <div style={{ fontSize: 12, color: '#9aaba5', marginTop: 2 }}>
+        <div style={{ fontSize: 12, color: '#9aaba5', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {nota ?? (limpiarInteres(lead.interes) || 'Sin interés indicado')}
         </div>
       </Link>
@@ -59,10 +59,11 @@ function FilaLead({ lead, nota }: { lead: Lead; nota?: string }) {
   )
 }
 
-function Bloque({ icon: Icon, titulo, subtitulo, color, bg, items, vacio }: {
+function Bloque({ icon: Icon, titulo, subtitulo, color, bg, items, count, vacio, verTodos }: {
   icon: typeof Bell; titulo: string; subtitulo: string; color: string; bg: string
-  items: React.ReactNode[]; vacio: string
+  items: React.ReactNode[]; count?: number; vacio: string; verTodos?: string
 }) {
+  const total = count ?? items.length
   return (
     <div style={card}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 11, marginBottom: 14 }}>
@@ -71,7 +72,7 @@ function Bloque({ icon: Icon, titulo, subtitulo, color, bg, items, vacio }: {
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <h2 style={{ fontSize: 15, fontWeight: 700, color: '#16201d', margin: 0 }}>
-            {titulo} {items.length > 0 && <span style={{ color, fontWeight: 800 }}>({items.length})</span>}
+            {titulo} {total > 0 && <span style={{ color, fontWeight: 800 }}>({total})</span>}
           </h2>
           <p style={{ fontSize: 12, color: '#9aaba5', margin: '2px 0 0' }}>{subtitulo}</p>
         </div>
@@ -79,6 +80,11 @@ function Bloque({ icon: Icon, titulo, subtitulo, color, bg, items, vacio }: {
       {items.length === 0
         ? <div style={{ padding: '18px 0', textAlign: 'center', color: '#c8d4ce', fontSize: 13.5 }}>{vacio}</div>
         : <div>{items}</div>}
+      {verTodos && total > items.length && (
+        <Link href={verTodos} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, marginTop: 12, fontSize: 12.5, fontWeight: 700, color, textDecoration: 'none' }}>
+          Ver los {total} en Leads <ArrowRight size={13} />
+        </Link>
+      )}
     </div>
   )
 }
@@ -124,17 +130,17 @@ export default function MiDiaPage() {
     .map(l => ({ l, s: scoreLead(l) }))
     .filter(x => x.s.nivel === 'alta')
     .sort((a, b) => b.s.score - a.s.score)
-    .slice(0, 8)
 
-  const totalTareas = recordatorios.length + nuevos.length + atrasados.length
+  // El "hoy" que importa: recordatorios + leads nuevos sin tocar.
+  const urgentes = recordatorios.length + nuevos.length
 
   return (
     <div style={{ padding: '32px 36px', maxWidth: 1000, margin: '0 auto' }}>
       <PageHero
         title="Mi día"
-        subtitle={totalTareas === 0
-          ? '¡Todo al día! No tienes nada pendiente.'
-          : `${totalTareas} cosa${totalTareas !== 1 ? 's' : ''} que atender hoy`}
+        subtitle={urgentes === 0
+          ? '¡Todo al día! No tienes seguimientos urgentes.'
+          : `${urgentes} seguimiento${urgentes !== 1 ? 's' : ''} para atender hoy`}
       />
 
       <style>{`@media(max-width:820px){.mi-dia-grid{grid-template-columns:1fr!important}}`}</style>
@@ -142,24 +148,28 @@ export default function MiDiaPage() {
 
         <Bloque icon={Bell} titulo="Recordatorios" subtitulo="Vencidos o para hoy"
           color="#a8741a" bg="#f8efd9" vacio="Sin recordatorios pendientes."
-          items={recordatorios.map(l => (
+          count={recordatorios.length}
+          items={recordatorios.slice(0, 12).map(l => (
             <FilaLead key={l.id} lead={l}
-              nota={`📅 ${l.recordatorio!.fecha === hoy ? 'Hoy' : `Vencía el ${l.recordatorio!.fecha}`} · ${l.recordatorio!.texto}`} />
+              nota={`${l.recordatorio!.fecha === hoy ? 'Para hoy' : `Vencía el ${l.recordatorio!.fecha}`} · ${l.recordatorio!.texto}`} />
           ))} />
 
         <Bloque icon={Sparkles} titulo="Nuevos sin contactar" subtitulo="Llegaron hace poco — llámalos ya"
           color="#0F7A63" bg="#e3f1ec" vacio="Ningún lead nuevo sin atender."
-          items={nuevos.map(l => <FilaLead key={l.id} lead={l} />)} />
-
-        <Bloque icon={Clock} titulo="Se están enfriando" subtitulo="Llevan días sin seguimiento"
-          color="#c23a22" bg="#fef0ed" vacio="Nadie se está enfriando. Buen trabajo."
-          items={atrasados.map(l => (
-            <FilaLead key={l.id} lead={l} nota={`⏰ ${scoreLead(l).seguimiento!.texto}`} />
-          ))} />
+          count={nuevos.length} verTodos="/panel/leads"
+          items={nuevos.slice(0, 12).map(l => <FilaLead key={l.id} lead={l} />)} />
 
         <Bloque icon={Flame} titulo="Mejores oportunidades" subtitulo="Mayor puntuación, aún sin cerrar"
           color="#d98324" bg="#fdf0e3" vacio="Aún no hay oportunidades de alta prioridad."
-          items={calientes.map(({ l }) => <FilaLead key={l.id} lead={l} />)} />
+          count={calientes.length} verTodos="/panel/leads"
+          items={calientes.slice(0, 10).map(({ l }) => <FilaLead key={l.id} lead={l} />)} />
+
+        <Bloque icon={Clock} titulo="Retoma el contacto" subtitulo="Llevan días sin seguimiento"
+          color="#c23a22" bg="#fef0ed" vacio="Nadie se está enfriando. Buen trabajo."
+          count={atrasados.length} verTodos="/panel/leads"
+          items={atrasados.slice(0, 8).map(l => (
+            <FilaLead key={l.id} lead={l} nota={scoreLead(l).seguimiento!.texto} />
+          ))} />
 
       </div>
     </div>

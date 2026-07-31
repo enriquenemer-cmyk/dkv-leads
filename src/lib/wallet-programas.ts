@@ -8,14 +8,13 @@ export type ProductoSlug = 'hogar' | 'decesos' | 'salud'
 export type Producto = {
   slug: ProductoSlug
   nombre: string  // nombre corto del seguro
-  emoji: string   // icono del hueco
   accent: string  // color cuando está contratado
 }
 
 export const PRODUCTOS: Record<ProductoSlug, Producto> = {
-  hogar:   { slug: 'hogar',   nombre: 'Hogar',   emoji: '🏠', accent: '#8FAE2C' },
-  decesos: { slug: 'decesos', nombre: 'Decesos', emoji: '👪', accent: '#8FAE2C' },
-  salud:   { slug: 'salud',   nombre: 'Salud',   emoji: '👨‍⚕️', accent: '#8FAE2C' },
+  hogar:   { slug: 'hogar',   nombre: 'Hogar',   accent: '#8FAE2C' },
+  decesos: { slug: 'decesos', nombre: 'Decesos', accent: '#8FAE2C' },
+  salud:   { slug: 'salud',   nombre: 'Salud',   accent: '#8FAE2C' },
 }
 
 // Orden fijo de los huecos en la tarjeta

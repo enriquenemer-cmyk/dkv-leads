@@ -6,7 +6,10 @@ import { logActividad } from '@/lib/actividad'
 import { PageHero } from '@/components/PageHero'
 import { Avatar } from '@/components/Avatar'
 import { PRODUCTO_SLUGS, PRODUCTOS, parseSeguros, TARJETA, type ProductoSlug } from '@/lib/wallet-programas'
-import { Search, QrCode, ExternalLink, Copy, Check, Camera, X, Gift } from 'lucide-react'
+import { Search, QrCode, ExternalLink, Copy, Check, Camera, X, Gift, Home, Users, HeartPulse, type LucideIcon } from 'lucide-react'
+
+// Icono lucide de cada seguro de la tarjeta (sustituye a los antiguos emojis).
+const PRODUCTO_ICON: Record<ProductoSlug, LucideIcon> = { hogar: Home, decesos: Users, salud: HeartPulse }
 
 export default function FidelizacionPage() {
   const [leads, setLeads] = useState<Lead[]>([])
@@ -129,8 +132,8 @@ export default function FidelizacionPage() {
                     <div style={{ fontSize: 13.5, fontWeight: 600, color: '#16201d', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{l.nombre}</div>
                     <div style={{ fontSize: 12, color: '#9aaba5' }}>{l.telefono || l.email || '—'}</div>
                   </div>
-                  <span style={{ flexShrink: 0, fontSize: 12, fontWeight: 800, color: s.length >= TARJETA.total ? '#a8741a' : '#0F7A63', background: s.length >= TARJETA.total ? '#f8efd9' : '#e3f1ec', borderRadius: 999, padding: '3px 10px' }}>
-                    {s.length >= TARJETA.total ? '🎁' : ''} {s.length}/{TARJETA.total}
+                  <span style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 800, color: s.length >= TARJETA.total ? '#a8741a' : '#0F7A63', background: s.length >= TARJETA.total ? '#f8efd9' : '#e3f1ec', borderRadius: 999, padding: '3px 10px' }}>
+                    {s.length >= TARJETA.total && <Gift size={13} />} {s.length}/{TARJETA.total}
                   </span>
                 </button>
               )
@@ -158,10 +161,11 @@ export default function FidelizacionPage() {
                   {PRODUCTO_SLUGS.map((slug) => {
                     const p = PRODUCTOS[slug]
                     const on = segurosSel.includes(slug)
+                    const Ic = PRODUCTO_ICON[slug]
                     return (
                       <button key={slug} onClick={() => sellar(slug)} disabled={guardando === slug}
                         style={{ textAlign: 'center', borderRadius: 14, padding: '14px 4px', cursor: 'pointer', fontFamily: 'inherit', border: `2px solid ${on ? '#0F7A63' : '#e6ebe8'}`, background: on ? '#e3f1ec' : '#fbfdfc', opacity: guardando === slug ? 0.5 : 1 }}>
-                        <div style={{ fontSize: 30, filter: on ? 'none' : 'grayscale(1)', opacity: on ? 1 : 0.4 }}>{p.emoji}</div>
+                        <div style={{ display: 'flex', justifyContent: 'center', opacity: on ? 1 : 0.4 }}><Ic size={28} color={on ? '#0F7A63' : '#9aaba5'} /></div>
                         <div style={{ fontSize: 12, fontWeight: 700, color: on ? '#0F7A63' : '#9aaba5', marginTop: 3 }}>{p.nombre}</div>
                       </button>
                     )

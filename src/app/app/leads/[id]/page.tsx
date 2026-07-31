@@ -5,13 +5,13 @@ import Link from 'next/link'
 import { supabase, Lead } from '@/lib/supabase'
 import { logActividad } from '@/lib/actividad'
 import { limpiarInteres } from '@/lib/interes'
-import { ArrowLeft, Phone, MessageCircle, Mail, Plus } from 'lucide-react'
+import { ArrowLeft, Phone, MessageCircle, Mail, Plus, Flame, CloudSun, Snowflake, CheckCircle2 } from 'lucide-react'
 
 const TAGS = [
-  { k: 'caliente', l: '🔥 Caliente', c: '#e07856' },
-  { k: 'tibio', l: '🌤️ Tibio', c: '#a8741a' },
-  { k: 'frio', l: '❄️ Frío', c: '#4a86a8' },
-  { k: 'cliente', l: '✓ Cliente', c: '#0F7A63' },
+  { k: 'caliente', l: 'Caliente', c: '#e07856', icon: <Flame size={15} /> },
+  { k: 'tibio', l: 'Tibio', c: '#a8741a', icon: <CloudSun size={15} /> },
+  { k: 'frio', l: 'Frío', c: '#4a86a8', icon: <Snowflake size={15} /> },
+  { k: 'cliente', l: 'Cliente', c: '#0F7A63', icon: <CheckCircle2 size={15} /> },
 ] as const
 
 export default function AppLeadDetail() {
@@ -75,8 +75,8 @@ export default function AppLeadDetail() {
             const active = lead.tag === t.k
             return (
               <button key={t.k} onClick={() => setTag(t.k)}
-                style={{ padding: '13px', borderRadius: 12, border: `2px solid ${active ? t.c : '#e6ebe8'}`, background: active ? `${t.c}14` : '#fff', color: active ? t.c : '#6b7a76', fontWeight: 700, fontSize: 14, fontFamily: 'inherit' }}>
-                {t.l}
+                style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '13px', borderRadius: 12, border: `2px solid ${active ? t.c : '#e6ebe8'}`, background: active ? `${t.c}14` : '#fff', color: active ? t.c : '#6b7a76', fontWeight: 700, fontSize: 14, fontFamily: 'inherit' }}>
+                {t.icon}{t.l}
               </button>
             )
           })}

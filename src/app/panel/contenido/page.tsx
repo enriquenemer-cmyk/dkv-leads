@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { PageHero } from '@/components/PageHero'
 import { supabase } from '@/lib/supabase'
-import { Download, Image as ImageIcon, Bookmark, Trash2, Plus, Upload, Loader2, AlertTriangle, CalendarClock, CheckCircle2, Send, Check, X, RefreshCw, Copy, ExternalLink, Sparkles, Camera } from 'lucide-react'
+import { Download, Image as ImageIcon, Bookmark, Trash2, Plus, Upload, Loader2, AlertTriangle, CalendarClock, CheckCircle2, Send, Check, X, RefreshCw, Copy, ExternalLink, Sparkles, Camera, Play, Globe, ThumbsUp, Heart, Lightbulb, BadgeCheck } from 'lucide-react'
 import { SETUP_SQL } from './setup-sql'
 
 // ============================ Config ============================
@@ -212,7 +212,7 @@ function exportCard(cfg: Cfg): HTMLCanvasElement {
   ctx.fillText(cfg.username, pad + 92, brand === 'instagram' ? 74 : 60)
   ctx.fillStyle = '#8a8f96'; ctx.font = '400 24px ' + FS
   if (brand === 'instagram' && cfg.ubicacion) ctx.fillText(cfg.ubicacion, pad + 92, 102)
-  if (brand === 'facebook') ctx.fillText('Hace 2 h · 🌐', pad + 92, 92)
+  if (brand === 'facebook') ctx.fillText('Hace 2 h', pad + 92, 92)
   if (brand === 'linkedin') ctx.fillText((cfg.ubicacion || 'DKV Seguros') + ' · 1.º', pad + 92, 92)
   ctx.fillStyle = '#9aa0a6';[0, 1, 2].forEach((i) => { ctx.beginPath(); ctx.arc(W - pad - i * 22, 60, 4, 0, 7); ctx.fill() })
 
@@ -236,7 +236,7 @@ function exportCard(cfg: Cfg): HTMLCanvasElement {
     ctx.font = '400 28px ' + FS; wrapFrom(ctx, cfg.caption, pad, uw, y, W - pad * 2, 46, capLines)
   } else {
     ctx.strokeStyle = '#e4e6eb'; ctx.beginPath(); ctx.moveTo(0, y + 1); ctx.lineTo(W, y + 1); ctx.stroke()
-    ctx.fillStyle = '#65676b'; ctx.font = '400 25px ' + FS; ctx.fillText(`👍❤️ ${cfg.likes}`, pad, y + 44)
+    ctx.fillStyle = '#65676b'; ctx.font = '400 25px ' + FS; ctx.fillText(`${cfg.likes}`, pad, y + 44)
     const rt = brand === 'linkedin' ? '32 comentarios' : '18 comentarios · 4 compartidos'
     ctx.fillText(rt, W - pad - ctx.measureText(rt).width, y + 44); y += 74
     ctx.strokeStyle = '#e4e6eb'; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke()
@@ -262,7 +262,7 @@ function exportBleed(cfg: Cfg): HTMLCanvasElement {
   }
   avatar(ctx, 44, 84, 30, '#c13584', cfg.username, cfg.avatar)
   ctx.fillStyle = '#fff'; ctx.font = '700 30px ' + FS
-  ctx.fillText(cfg.username + (cfg.verified ? '  ✔' : ''), 120, 126)
+  ctx.fillText(cfg.username, 120, 126)
   if (!tt) { ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = '400 24px ' + FS; ctx.fillText('2 h', 120 + ctx.measureText(cfg.username).width + 40, 126) }
   const rx = W - 80; let ry = H - 720
   ;([['heart', cfg.likes], ['comment', '18'], ['send', 'Enviar']] as [string, string][]).forEach(([icn, lbl]) => {
@@ -295,7 +295,7 @@ export default function ContenidoPage() {
   const [username, setUsername] = useState('dkvseguros')
   const [ubicacion, setUbicacion] = useState('DKV Seguros')
   const [likes, setLikes] = useState('248')
-  const [caption, setCaption] = useState('Cuida tu salud con quien más sabe 🦷✨ Pide información sin compromiso. #salud #seguro #DKV')
+  const [caption, setCaption] = useState('Cuida tu salud con quien más sabe. Pide información sin compromiso. #salud #seguro #DKV')
   const [verified, setVerified] = useState(false)
   const [fit, setFit] = useState<Fit>('cover')
   const [bg, setBg] = useState('#ffffff')
@@ -363,7 +363,7 @@ export default function ContenidoPage() {
             setUsername(d.username); setUbicacion(d.ubicacion); setLikes(d.likes); setCaption(d.caption)
             setVerified(d.verified); setFit(d.fit); setBg(d.bg); setPlatform(d.platform); setRatio(d.ratio)
             if (d.avatar) { setAvatarSrc(d.avatar); loadImg(d.avatar).then(setAvatarImg).catch(() => {}) }
-            showToast('Recuperamos lo que estabas simulando ✓')
+            showToast('Recuperamos lo que estabas simulando')
           }
         }
       } catch { /* sin borrador previo */ }
@@ -430,7 +430,7 @@ export default function ContenidoPage() {
       })
       const j = await res.json().catch(() => ({}))
       if (!res.ok || !j.caption) { showToast(j.error || 'No se pudo generar el texto'); return }
-      setCaption(j.caption); showToast('Texto generado con IA ✓')
+      setCaption(j.caption); showToast('Texto generado con IA')
     } catch { showToast('Error de conexión con la IA') } finally { setGenerando(false) }
   }
 
@@ -470,7 +470,7 @@ export default function ContenidoPage() {
         img_url: pub.publicUrl, img_path: path, pub_url: pubUrl, pub_path: pubPath, thumb, estado, programado_para,
       })
       if (ins.error) throw ins.error
-      showToast(estado === 'programado' ? `Programado para ${fmtFecha(programado_para)} ✓` : 'Guardado como borrador ✓')
+      showToast(estado === 'programado' ? `Programado para ${fmtFecha(programado_para)}` : 'Guardado como borrador')
       fetchSaved()
     } catch (e) {
       console.error(e); setNeedsSetup(true); showToast('No se pudo guardar. Revisa la configuración de Supabase.')
@@ -508,7 +508,7 @@ export default function ContenidoPage() {
       })
       const j = await res.json().catch(() => ({}))
       if (!res.ok) { showToast(j.error || 'No se pudo publicar'); return }
-      showToast('¡Publicado en la red! ✓')
+      showToast('¡Publicado en la red!')
       fetchSaved()
     } catch {
       showToast('Error de conexión al publicar')
@@ -524,7 +524,7 @@ export default function ContenidoPage() {
     if (estado === 'publicado') patch.publicado_en = new Date().toISOString()
     if (estado === 'programado' && !rec.programado_para) patch.programado_para = new Date(Date.now() + 3600_000).toISOString()
     updateRec(rec, patch)
-    showToast(estado === 'publicado' ? 'Marcado como publicado ✓' : estado === 'programado' ? 'Movido a programados' : 'Movido a borradores')
+    showToast(estado === 'publicado' ? 'Marcado como publicado' : estado === 'programado' ? 'Movido a programados' : 'Movido a borradores')
   }
   function reprogramar(rec: SavedRow, localValue: string) {
     const iso = localInputToIso(localValue)
@@ -589,10 +589,10 @@ export default function ContenidoPage() {
             <ol className="fsim-setup-steps">
               <li>Pulsa <b>Copiar SQL</b> aquí abajo.</li>
               <li>Abre <b>tu SQL Editor de Supabase</b> y pega (Cmd/Ctrl + V).</li>
-              <li>Pulsa <b>Run</b> ▶ y recarga esta página.</li>
+              <li>Pulsa <b>Run</b> <Play size={13} style={{ verticalAlign: '-2px' }} /> y recarga esta página.</li>
             </ol>
             <div className="fsim-setup-btns">
-              <button className="fsim-btn solid dark sm" onClick={copiarSql}>{sqlCopied ? <Check size={14} /> : <Copy size={14} />} {sqlCopied ? 'SQL copiado ✓' : 'Copiar SQL'}</button>
+              <button className="fsim-btn solid dark sm" onClick={copiarSql}>{sqlCopied ? <Check size={14} /> : <Copy size={14} />} {sqlCopied ? 'SQL copiado' : 'Copiar SQL'}</button>
               <a className="fsim-btn ghost sm" href={sqlUrl} target="_blank" rel="noreferrer"><ExternalLink size={14} /> Abrir SQL Editor de Supabase</a>
             </div>
           </div>
@@ -810,8 +810,8 @@ function Card({ brand, src, w, h, username, ubicacion, likes, caption, verified,
           <div className="fsim-who">
             <b>{username} {verified && <Ver />}</b>
             {brand === 'instagram' && ubicacion && <small>{ubicacion}</small>}
-            {brand === 'facebook' && <small>Hace 2 h · 🌐</small>}
-            {brand === 'linkedin' && <><small>{ubicacion || 'DKV Seguros'} · 1.º</small><small>Hace 3 h · 🌐</small></>}
+            {brand === 'facebook' && <small>Hace 2 h · <Globe size={11} style={{ verticalAlign: '-1px' }} /></small>}
+            {brand === 'linkedin' && <><small>{ubicacion || 'DKV Seguros'} · 1.º</small><small>Hace 3 h · <Globe size={11} style={{ verticalAlign: '-1px' }} /></small></>}
           </div>
           <Dots c={brand === 'instagram' ? '#262626' : brand === 'facebook' ? '#65676b' : '#5e6d77'} />
         </div>
@@ -833,7 +833,7 @@ function Card({ brand, src, w, h, username, ubicacion, likes, caption, verified,
           </>
         ) : (
           <>
-            <div className="fsim-stat"><span>{brand === 'linkedin' ? '👍💡❤️' : '👍❤️'} {likes}</span><span>{brand === 'linkedin' ? '32 comentarios' : '18 comentarios · 4 compartidos'}</span></div>
+            <div className="fsim-stat"><span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>{brand === 'linkedin' ? <><ThumbsUp size={13} color="#1877f2" /><Lightbulb size={13} color="#f5b800" /><Heart size={13} color="#e0245e" /></> : <><ThumbsUp size={13} color="#1877f2" /><Heart size={13} color="#e0245e" /></>} {likes}</span><span>{brand === 'linkedin' ? '32 comentarios' : '18 comentarios · 4 compartidos'}</span></div>
             <div className="fsim-barw">
               <div>{brand === 'linkedin' ? 'Recomendar' : 'Me gusta'}</div><div>Comentar</div><div>Compartir</div>
             </div>
@@ -868,7 +868,7 @@ function Phone({ brand, src, username, likes, caption, verified, fit, bg, avatar
             {brand === 'ig-story' && <div className="fsim-story-prog" />}
             <div className="fsim-top">
               <div className="fsim-av">{av}</div>
-              <div><b>{username}{verified ? ' ✔' : ''}</b> <small>{tt ? '' : '· 2 h'}</small></div>
+              <div><b>{username}{verified && <BadgeCheck size={13} style={{ verticalAlign: '-2px', marginLeft: 2 }} />}</b> <small>{tt ? '' : '· 2 h'}</small></div>
             </div>
             <div className="fsim-rail">
               {tt && <div className="fsim-it"><div className="fsim-av" style={{ width: 34, height: 34 }}>{av}</div></div>}
@@ -1079,7 +1079,7 @@ function FsimStyles() {
     .fsim-net{ display:flex; align-items:center; gap:9px; padding:11px 12px; border-radius:12px; cursor:pointer; background:#fff; border:1.5px solid var(--line2); transition:.14s; text-align:left; font-size:13px; font-weight:600; color:var(--ink); position:relative; font-family:${FS} }
     .fsim-net:hover{ border-color:#c0ccc6 }
     .fsim-net.active{ border-color:var(--accent); background:var(--accent-soft) }
-    .fsim-net.active::after{ content:"✓"; position:absolute; top:6px; right:8px; color:var(--accent-deep); font-size:11px; font-weight:800 }
+    .fsim-net.active::after{ content:""; position:absolute; top:7px; right:8px; width:12px; height:12px; background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a5b49' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") }
     .fsim-ic{ width:19px; height:19px; flex:none }
     .fsim-ratios{ display:flex; gap:7px; margin-top:12px; flex-wrap:wrap }
     .fsim-chip{ padding:7px 14px; border-radius:20px; font-size:12px; font-weight:600; cursor:pointer; background:var(--fill); border:1.5px solid transparent; color:var(--muted); font-family:${FS} }

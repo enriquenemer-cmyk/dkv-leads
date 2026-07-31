@@ -107,9 +107,9 @@ export function scoreLead(lead: Lead): Score {
   return { score, nivel, motivos, diasSinContacto, contactado, seguimiento }
 }
 
-export const NIVEL_STYLE: Record<Nivel, { color: string; bg: string; label: string; emoji: string }> = {
-  cliente: { color: '#0F7A63', bg: '#e3f1ec', label: 'Cliente', emoji: '✓' },
-  alta:    { color: '#c23a22', bg: '#fef0ed', label: 'Prioridad alta', emoji: '🔥' },
-  media:   { color: '#a8741a', bg: '#f8efd9', label: 'Prioridad media', emoji: '🌤' },
-  baja:    { color: '#2b6fb0', bg: '#eaf3ff', label: 'Prioridad baja', emoji: '❄️' },
+export const NIVEL_STYLE: Record<Nivel, { color: string; bg: string; label: string }> = {
+  cliente: { color: '#0F7A63', bg: '#e3f1ec', label: 'Cliente' },
+  alta:    { color: '#c23a22', bg: '#fef0ed', label: 'Prioridad alta' },
+  media:   { color: '#a8741a', bg: '#f8efd9', label: 'Prioridad media' },
+  baja:    { color: '#2b6fb0', bg: '#eaf3ff', label: 'Prioridad baja' },
 }

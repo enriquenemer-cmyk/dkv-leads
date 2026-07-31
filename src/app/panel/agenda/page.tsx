@@ -7,7 +7,7 @@ import { Avatar } from '@/components/Avatar'
 import { EmptyState } from '@/components/EmptyState'
 import { Loader } from '@/components/Loader'
 import { PageHero } from '@/components/PageHero'
-import { CalendarCheck, AlertTriangle, Clock, Phone, MessageCircle, ChevronRight, Check } from 'lucide-react'
+import { CalendarCheck, AlertTriangle, Clock, Phone, MessageCircle, ChevronRight, Check, MapPin } from 'lucide-react'
 
 type Item = { lead: Lead; fecha: string; texto: string }
 
@@ -95,7 +95,7 @@ export default function AgendaPage() {
                           <div style={{ flex: 1, minWidth: 0 }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
                               <span style={{ fontSize: 14.5, fontWeight: 700, color: '#16201d' }}>{it.lead.nombre}</span>
-                              {suc && <span style={{ fontSize: 10, background: '#eef3f1', color: '#0F7A63', padding: '1px 7px', borderRadius: 999, fontWeight: 700 }}>📍 {suc}</span>}
+                              {suc && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 10, background: '#eef3f1', color: '#0F7A63', padding: '1px 7px', borderRadius: 999, fontWeight: 700 }}><MapPin size={10} /> {suc}</span>}
                               <span style={{ fontSize: 11.5, fontWeight: 700, color: sec.color, background: sec.bg, padding: '1px 8px', borderRadius: 999 }}>{formatoFecha(it.fecha)}</span>
                             </div>
                             <div style={{ fontSize: 13, color: '#6b7a76', marginTop: 3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{it.texto}</div>

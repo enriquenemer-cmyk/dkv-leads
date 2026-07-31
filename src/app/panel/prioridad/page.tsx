@@ -6,7 +6,7 @@ import { Avatar } from '@/components/Avatar'
 import { Loader } from '@/components/Loader'
 import { EmptyState } from '@/components/EmptyState'
 import { PageHero } from '@/components/PageHero'
-import { Phone, MessageCircle, ChevronRight, Zap, Timer, TrendingUp } from 'lucide-react'
+import { Phone, MessageCircle, ChevronRight, Zap, Timer, TrendingUp, Flame, CloudSun } from 'lucide-react'
 import { card } from '@/lib/theme'
 
 
@@ -112,7 +112,7 @@ export default function PrioridadPage() {
       {/* Calientes ahora */}
       <div style={{ ...card, marginBottom: 20 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-          <span style={{ fontSize: 18 }}>🔥</span>
+          <Flame size={18} color="#e07856" />
           <h2 style={{ fontSize: 16, fontWeight: 800, color: '#16201d', margin: 0 }}>Calientes — llama ahora</h2>
           <span style={{ fontSize: 12, fontWeight: 700, color: '#e07856', background: '#fdeee9', padding: '2px 9px', borderRadius: 999 }}>{calientes.length}</span>
         </div>
@@ -125,7 +125,7 @@ export default function PrioridadPage() {
       {tibios.length > 0 && (
         <div style={card}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-            <span style={{ fontSize: 18 }}>🌤️</span>
+            <CloudSun size={18} color="#a8741a" />
             <h2 style={{ fontSize: 16, fontWeight: 800, color: '#16201d', margin: 0 }}>Tibios — enfriándose</h2>
             <span style={{ fontSize: 12, fontWeight: 700, color: '#a8741a', background: '#f8efd9', padding: '2px 9px', borderRadius: 999 }}>{tibios.length}</span>
           </div>

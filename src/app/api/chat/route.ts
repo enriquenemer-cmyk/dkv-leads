@@ -140,7 +140,7 @@ async function* geminiStream(messages: Msg[]): AsyncGenerator<string> {
 
 // Mensaje amable de reserva cuando el motor de IA no devuelve texto útil.
 const RESPUESTA_FALLBACK =
-  'Vaya, ahora mismo no puedo responder. Si quieres, déjanos tu teléfono y un asesor te llama enseguida. 🙏'
+  'Vaya, ahora mismo no puedo responder. Si quieres, déjanos tu teléfono y un asesor te llama enseguida.'
 
 // Para OpenAI/Anthropic: no hacemos streaming, devolvemos la respuesta entera de golpe.
 async function* unaPieza(messages: Msg[]): AsyncGenerator<string> {
@@ -272,7 +272,7 @@ export async function POST(req: NextRequest) {
     // 1) Solo desde nuestra propia web (bloquea scripts externos).
     if (!origenValido(req)) {
       return NextResponse.json(
-        { reply: 'Para hablar con el asistente, abre el chat desde nuestra web. 🙂' },
+        { reply: 'Para hablar con el asistente, abre el chat desde nuestra web.' },
         { status: 403 }
       )
     }
@@ -280,7 +280,7 @@ export async function POST(req: NextRequest) {
     // 2) Límite de mensajes por minuto y por visitante.
     if (superaLimite(ipDe(req), Date.now())) {
       return NextResponse.json(
-        { reply: 'Vas muy rápido 😅 Espera un momento antes de enviar otro mensaje, por favor.' },
+        { reply: 'Vas muy rápido. Espera un momento antes de enviar otro mensaje, por favor.' },
         { status: 429 }
       )
     }
@@ -332,7 +332,7 @@ export async function POST(req: NextRequest) {
           console.error('[chatbot]', e)
           if (emitido === 0) {
             controller.enqueue(
-              encoder.encode('Vaya, ahora mismo no puedo responder. Si quieres, déjanos tu teléfono y un asesor te llama enseguida. 🙏')
+              encoder.encode('Vaya, ahora mismo no puedo responder. Si quieres, déjanos tu teléfono y un asesor te llama enseguida.')
             )
           }
         } finally {
@@ -348,7 +348,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         reply:
-          'Vaya, ahora mismo no puedo responder. Si quieres, déjanos tu teléfono en el formulario y un asesor te llama enseguida. 🙏',
+          'Vaya, ahora mismo no puedo responder. Si quieres, déjanos tu teléfono en el formulario y un asesor te llama enseguida.',
       },
       { status: 200 }
     )

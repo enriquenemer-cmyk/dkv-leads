@@ -38,10 +38,15 @@ export async function POST(req: NextRequest) {
   const { data: userData } = await authClient.auth.getUser()
   if (!userData.user) return NextResponse.json({ error: 'Sesión no válida' }, { status: 401 })
 
-  const { tema, red, tono } = await req.json().catch(() => ({}))
+  const { tema, red, tono, mejorar } = await req.json().catch(() => ({}))
   const estilo = RED_ESTILO[red] || RED_ESTILO['ig-feed']
-  const system = `Eres el redactor de redes sociales de una clínica dental en España (marca KDentalX, seguros de salud DKV). Escribes copys en español, cercanos, que generan confianza y animan a pedir cita o información. NUNCA inventes precios, ofertas concretas ni promesas médicas. Devuelve SOLO el texto de la publicación, sin comillas ni explicaciones.`
-  const prompt = `Escribe el texto para una publicación sobre: "${(tema || '').trim() || 'salud dental, cuidar la sonrisa y pedir una revisión'}".
+  const system = `Eres el redactor de redes sociales de "DKV Espacio de Salud" en España (seguros de salud y bienestar, también salud dental). Escribes copys en español, cercanos, que generan confianza y animan a pedir cita o información. NUNCA inventes precios, ofertas concretas ni promesas médicas. Devuelve SOLO el texto de la publicación, sin comillas ni explicaciones.`
+  const prompt = mejorar && (tema || '').trim()
+    ? `Mejora y reescribe este texto de una publicación para que sea más atractivo, con mejor gancho al inicio y una llamada a la acción clara, manteniendo el mismo mensaje. Devuelve solo el texto mejorado.
+Texto original: "${String(tema).trim()}"
+Red y estilo: ${estilo}
+Tono: ${tono || 'cercano y profesional'}. Máximo unas 4 líneas.`
+    : `Escribe el texto para una publicación sobre: "${(tema || '').trim() || 'salud dental, cuidar la sonrisa y pedir una revisión'}".
 Red y estilo: ${estilo}
 Tono: ${tono || 'cercano y profesional'}.
 Incluye una llamada a la acción para pedir cita o información. Máximo unas 4 líneas.`

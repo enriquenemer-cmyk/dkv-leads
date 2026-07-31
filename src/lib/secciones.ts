@@ -16,6 +16,7 @@ export const SECCIONES = [
   { href: '/panel/conversion', label: 'Conversión' },
   { href: '/panel/geolocalizacion', label: 'Geolocalización' },
   { href: '/panel/analitica', label: 'Analítica web' },
+  { href: '/panel/web', label: 'Editar la web' },
   { href: '/panel/marketing', label: 'Email Marketing' },
   { href: '/panel/campanias', label: 'Resultados de correos' },
   { href: '/panel/sorteo', label: 'Sorteos' },

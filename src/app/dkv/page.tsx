@@ -1,10 +1,11 @@
 'use client'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
-import { supabase } from '@/lib/supabase'
+import { guardarLead } from '@/lib/guardar-lead'
 import JsonLd from '@/components/JsonLd'
 import { trackContact, trackFormStart } from '@/components/Analytics'
 import { slugify, FAQS } from './fichas'
+import { useWebConfig, telLink, waHref, cssColores } from '@/lib/web-config'
 
 const FAQ_LD = {
   '@context': 'https://schema.org',
@@ -27,12 +28,14 @@ import {
 /* ── Paleta oficial DKV ─────────────────────────────
    teal #095751 · lima #98A92A · rojo #DD3636
    taupe #6A625A · texto #212529 · crema #F3F4E7        */
+// Colores de marca editables desde el panel (variables CSS con el valor original
+// como fallback → si no se personaliza nada, la web se ve exactamente igual).
 const C = {
-  teal: '#095751',
-  tealDeep: '#063f3b',
-  tealSoft: '#0d6b5f',
-  lime: '#98A92A',
-  limeDark: '#7c8c1f',
+  teal: 'var(--c-teal, #095751)',
+  tealDeep: 'var(--c-tealdeep, #063f3b)',
+  tealSoft: 'var(--c-tealsoft, #0d6b5f)',
+  lime: 'var(--c-lime, #98A92A)',
+  limeDark: 'var(--c-limedark, #7c8c1f)',
   red: '#DD3636',
   redDark: '#c02d2d',
   taupe: '#6A625A',
@@ -171,28 +174,6 @@ const OTHER = [
   },
 ]
 
-/* ═══════════════════════════════════════════════════════════════
-   👤 TU FOTO Y TU VÍDEO — lo único que tienes que cambiar aquí
-   ───────────────────────────────────────────────────────────────
-   1) FOTO:  copia tu foto en  public/images/asesor.jpg
-             y cambia   foto: null   por   foto: '/images/asesor.jpg'
-             (recomendado: vertical o cuadrada, mínimo 800x800 px)
-
-   2) VÍDEO: súbelo a YouTube (puede ser "oculto"/no listado), copia
-             el ID del enlace y ponlo aquí. Ejemplo:
-             de  https://youtu.be/AbC123xyz   el ID es  AbC123xyz
-             → video: 'AbC123xyz'
-
-   Mientras estén en null se muestra un marcador elegante, así que
-   la web nunca se ve rota aunque falte alguno de los dos.
-   ═══════════════════════════════════════════════════════════════ */
-const ASESOR = {
-  nombre: 'Miguel Gómez',
-  cargo: 'Agente exclusivo de DKV Seguros',
-  empresa: 'Kdental Excellent, S.L.',
-  foto: null as string | null,
-  video: null as string | null,
-}
 
 
 /* Precio orientativo por seguro (valor sin prefijo) */
@@ -493,6 +474,15 @@ function Reveal({ children, delay = 0, style }: { children: React.ReactNode; del
 
 export default function DKVClone() {
   const router = useRouter()
+  // Contacto editable desde el panel (Editar la web). Con valores por defecto mientras carga.
+  const web = useWebConfig()
+  const TEL = web.telefono
+  const TEL_HREF = telLink(web.telefono)
+  const WA = waHref(web.telefono, web.whatsapp_texto)
+  // Precios efectivos: los de la web + los que el asesor haya cambiado en el panel.
+  const PRICES_EFF: Record<string, string> = { ...PRICES, ...((web.precios as Record<string, string>) || {}) }
+  // Titular de sección editable desde el panel (con el texto original por defecto).
+  const T = (k: string, def: string) => (web.titulares?.[k]?.trim() || def)
   const [form, setForm] = useState({ nombre: '', telefono: '', email: '', cp: '' })
   const [accept, setAccept] = useState(false)
   const [error, setError] = useState('')
@@ -526,7 +516,9 @@ export default function DKVClone() {
     const onScroll = () => {
       setScrolled(window.scrollY > 16); setOpenMenu(null)
       const h = document.documentElement.scrollHeight - window.innerHeight
-      setProg(h > 0 ? Math.min(100, (window.scrollY / h) * 100) : 0)
+      const p = h > 0 ? Math.min(100, (window.scrollY / h) * 100) : 0
+      // La barra solo crece: al llegar al final se queda ahí y no se encoge al subir.
+      setProg((prev) => Math.max(prev, p))
     }
     onScroll(); window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
@@ -638,7 +630,7 @@ export default function DKVClone() {
       form.cp && `CP ${form.cp}`,
       attribRef.current && `· origen: ${attribRef.current}`,
     ].filter(Boolean).join(' · ')
-    const { error: dbErr } = await supabase.from('leads').insert({
+    const res = await guardarLead({
       nombre: form.nombre.trim(),
       telefono: form.telefono.trim() || null,
       email: form.email.trim() || null,
@@ -647,7 +639,7 @@ export default function DKVClone() {
       tag: 'frio',
     })
     setSending(false)
-    if (dbErr) { setError('Algo salió mal al enviar. Inténtalo de nuevo.'); return }
+    if (!res.ok) { setError('Algo salió mal al enviar. Inténtalo de nuevo.'); return }
     router.push('/gracias?nombre=' + encodeURIComponent(form.nombre.trim()))
   }
 
@@ -666,6 +658,14 @@ export default function DKVClone() {
 
   return (
     <div style={{ background: '#fff', color: C.text, fontFamily: 'var(--font-jakarta), system-ui, sans-serif', minHeight: '100vh', overflowX: 'hidden' }}>
+      {/* Colores de marca editables desde el panel (Editar la web) */}
+      {cssColores(web) && <style>{cssColores(web)}</style>}
+      {/* Banner de promoción editable desde el panel */}
+      {web.promo_activa && (web.promo_texto || '').trim() && (
+        <div style={{ background: `linear-gradient(90deg, ${C.teal}, ${C.lime})`, color: '#fff', textAlign: 'center', fontSize: 14, fontWeight: 700, padding: '9px 16px', letterSpacing: '0.01em' }}>
+          {web.promo_texto}
+        </div>
+      )}
       <style>{`
         .dkv-a{color:inherit;text-decoration:none}
         .dkv-navlink{position:relative;padding:8px 0;transition:color .15s}
@@ -780,13 +780,13 @@ export default function DKVClone() {
       <div style={{ position: 'fixed', top: 0, left: 0, height: 3, width: `${prog}%`, background: `linear-gradient(90deg, ${C.teal}, ${C.lime})`, zIndex: 100, transition: 'width .12s ease', pointerEvents: 'none' }} />
 
       {/* Botón flotante WhatsApp */}
-      <a href="https://wa.me/34699669603?text=Hola,%20quiero%20informaci%C3%B3n%20sobre%20un%20seguro%20DKV" onClick={() => trackContact('whatsapp')} target="_blank" rel="noopener noreferrer" className="wa-float dkv-a" aria-label="Escríbenos por WhatsApp" style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 85, width: 60, height: 60, borderRadius: '50%', background: '#25D366', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <a href={WA} onClick={() => trackContact('whatsapp')} target="_blank" rel="noopener noreferrer" className="wa-float dkv-a" aria-label="Escríbenos por WhatsApp" style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 85, width: 60, height: 60, borderRadius: '50%', background: '#25D366', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <MessageCircle size={30} color="#fff" />
       </a>
 
       {/* Barra fija móvil (SEM): click-to-call + CTA principal */}
       <div className="sem-bar" style={{ display: 'none', position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 86, background: '#fff', borderTop: `1px solid ${C.border}`, padding: '10px 14px', gap: 10, boxShadow: '0 -8px 24px -12px rgba(0,0,0,.25)' }}>
-        <a href="tel:699669603" onClick={() => trackContact('phone')} className="dkv-a" style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '13px', borderRadius: 12, border: `1.6px solid ${C.teal}`, color: C.teal, fontWeight: 800, fontSize: 15 }}><Phone size={17} /> Llamar</a>
+        <a href={TEL_HREF} onClick={() => trackContact('phone')} className="dkv-a" style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '13px', borderRadius: 12, border: `1.6px solid ${C.teal}`, color: C.teal, fontWeight: 800, fontSize: 15 }}><Phone size={17} /> Llamar</a>
         <button onClick={() => scrollTo('calcula')} style={{ flex: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '13px', borderRadius: 12, border: 'none', background: C.red, color: '#fff', fontWeight: 800, fontSize: 15, fontFamily: 'inherit', cursor: 'pointer' }}>Calcula tu seguro <ArrowRight size={17} /></button>
       </div>
 
@@ -835,11 +835,11 @@ export default function DKVClone() {
           </nav>
           <div style={{ flex: 1 }} />
           <div className="hide-md" style={{ display: 'flex', alignItems: 'center', gap: 22 }}>
-            <a href="tel:699669603" onClick={() => trackContact('phone')} className="dkv-a" style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+            <a href={TEL_HREF} onClick={() => trackContact('phone')} className="dkv-a" style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
               <span style={{ width: 38, height: 38, borderRadius: '50%', background: C.cream, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Phone size={17} style={{ color: C.teal }} /></span>
               <span style={{ lineHeight: 1.15 }}>
                 <span style={{ display: 'block', fontSize: 11, color: C.taupe }}>Quiero contratar</span>
-                <span style={{ display: 'block', fontSize: 15.5, fontWeight: 800, color: C.text, whiteSpace: 'nowrap' }}>699 66 96 03</span>
+                <span style={{ display: 'block', fontSize: 15.5, fontWeight: 800, color: C.text, whiteSpace: 'nowrap' }}>{TEL}</span>
               </span>
             </a>
           </div>
@@ -898,8 +898,8 @@ export default function DKVClone() {
             {OTHER.map(o => (
               <button key={o.title} onClick={() => { setMenuOpen(false); goSeguro(o.title) }} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', textAlign: 'left', padding: '12px 0', borderBottom: `1px solid ${C.border}`, background: 'none', border: 'none', borderBottomWidth: 1, borderBottomStyle: 'solid', borderBottomColor: C.border, cursor: 'pointer', fontFamily: 'inherit', color: C.text, fontWeight: 600, fontSize: 14.5 }}>{o.title}<ArrowRight size={15} style={{ color: C.teal }} /></button>
             ))}
-            <a href="tel:699669603" onClick={() => trackContact('phone')} className="dkv-a" style={{ padding: '14px 0 13px', fontWeight: 700, color: C.teal, display: 'flex', alignItems: 'center', gap: 8 }}><Phone size={16} /> 699 66 96 03</a>
-            <a href="https://wa.me/34699669603?text=Hola,%20quiero%20informaci%C3%B3n%20sobre%20un%20seguro%20DKV" onClick={() => trackContact('whatsapp')} target="_blank" rel="noopener noreferrer" className="dkv-a" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, background: '#0B7A3E', color: '#fff', borderRadius: 999, padding: '13px', fontWeight: 700, textDecoration: 'none', marginTop: 8 }}><MessageCircle size={17} /> Escríbenos por WhatsApp</a>
+            <a href={TEL_HREF} onClick={() => trackContact('phone')} className="dkv-a" style={{ padding: '14px 0 13px', fontWeight: 700, color: C.teal, display: 'flex', alignItems: 'center', gap: 8 }}><Phone size={16} /> {TEL}</a>
+            <a href={WA} onClick={() => trackContact('whatsapp')} target="_blank" rel="noopener noreferrer" className="dkv-a" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, background: '#0B7A3E', color: '#fff', borderRadius: 999, padding: '13px', fontWeight: 700, textDecoration: 'none', marginTop: 8 }}><MessageCircle size={17} /> Escríbenos por WhatsApp</a>
             <button onClick={() => scrollTo('calcula')} className="btn-red" style={{ ...solid(C.red), justifyContent: 'center', marginTop: 10 }}>Calcula tu seguro</button>
           </div>
         </div>
@@ -918,7 +918,7 @@ export default function DKVClone() {
 
       {/* ═══ HERO ═══ */}
       <section style={{ position: 'relative', minHeight: 'clamp(580px,90vh,800px)', display: 'flex', alignItems: 'center', overflow: 'hidden', background: C.tealDeep }}>
-        <div style={{ position: 'absolute', inset: 0, backgroundImage: `url(${IMG.hero})`, backgroundSize: 'cover', backgroundPosition: 'center 22%', animation: 'kenburns 20s ease-out both' }} />
+        <div style={{ position: 'absolute', inset: 0, backgroundImage: `url(${web.hero_imagen || IMG.hero})`, backgroundSize: 'cover', backgroundPosition: 'center 22%', animation: 'kenburns 20s ease-out both' }} />
         <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(100deg, ${C.tealDeep} 0%, rgba(6,63,59,.94) 32%, rgba(9,87,81,.64) 60%, rgba(9,87,81,.12) 100%)` }} />
         <div style={{ position: 'absolute', top: -180, right: -120, width: 560, height: 560, borderRadius: '50%', background: 'rgba(152,169,42,.22)', filter: 'blur(45px)', pointerEvents: 'none' }} />
         <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px)', backgroundSize: '30px 30px', pointerEvents: 'none' }} />
@@ -942,7 +942,7 @@ export default function DKVClone() {
             </p>
             <div className="h-rise d3" style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginBottom: 42 }}>
               <button onClick={() => scrollTo('calcula')} className="btn-red" style={{ ...solid(C.red), padding: '17px 36px', fontSize: 16.5, boxShadow: '0 18px 40px -12px rgba(221,54,54,.6)' }}>Calcula tu seguro <ArrowRight size={19} /></button>
-              <a href="https://wa.me/34699669603?text=Hola,%20quiero%20informaci%C3%B3n%20sobre%20un%20seguro%20DKV" onClick={() => trackContact('whatsapp')} target="_blank" rel="noopener noreferrer" className="dkv-a" style={{ ...solid('#0B7A3E'), padding: '17px 30px', fontSize: 16, textDecoration: 'none', boxShadow: '0 18px 40px -12px rgba(11,122,62,.55)' }}><MessageCircle size={19} /> Te informamos por WhatsApp</a>
+              <a href={WA} onClick={() => trackContact('whatsapp')} target="_blank" rel="noopener noreferrer" className="dkv-a" style={{ ...solid('#0B7A3E'), padding: '17px 30px', fontSize: 16, textDecoration: 'none', boxShadow: '0 18px 40px -12px rgba(11,122,62,.55)' }}><MessageCircle size={19} /> Te informamos por WhatsApp</a>
               <button onClick={() => scrollTo('medico')} className="btn-glass" style={{ ...solid('rgba(255,255,255,.14)'), border: '1.5px solid rgba(255,255,255,.4)', backdropFilter: 'blur(10px)', padding: '16px 30px', fontSize: 16 }}>Ver cuadro médico</button>
             </div>
             <div className="h-rise d4" style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
@@ -1008,7 +1008,7 @@ export default function DKVClone() {
       {/* ═══ BENEFICIOS ═══ */}
       <section className="pad" style={{ maxWidth: 1240, margin: '0 auto', padding: 'clamp(50px,11vw,84px) 24px' }}>
         <Reveal>
-          <h2 style={{ textAlign: 'center', fontSize: 'clamp(23px,4vw,38px)', fontWeight: 800, color: C.text, letterSpacing: '-0.025em', margin: '0 0 12px' }}>¿Por qué elegir un seguro médico con DKV?</h2>
+          <h2 style={{ textAlign: 'center', fontSize: 'clamp(23px,4vw,38px)', fontWeight: 800, color: C.text, letterSpacing: '-0.025em', margin: '0 0 12px' }}>{T('porque', '¿Por qué elegir un seguro médico con DKV?')}</h2>
           <p style={{ textAlign: 'center', fontSize: 17, color: C.taupe, maxWidth: 620, margin: '0 auto 56px' }}>Más de 90 años cuidando la salud de las familias españolas con la mejor cobertura médica.</p>
         </Reveal>
         <div className="g4" style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 24 }}>
@@ -1045,7 +1045,7 @@ export default function DKVClone() {
           <Reveal>
             <div style={{ textAlign: 'center', marginBottom: 30 }}>
               <span style={{ display: 'inline-block', background: C.cream, color: C.teal, fontSize: 12, fontWeight: 800, letterSpacing: '0.06em', padding: '6px 14px', borderRadius: 999, marginBottom: 14 }}>SIMULADOR EN 30 SEGUNDOS</span>
-              <h2 style={{ fontSize: 'clamp(25px,4.4vw,38px)', fontWeight: 800, color: C.text, letterSpacing: '-0.025em', lineHeight: 1.12, margin: '0 0 10px' }}>¿Cuánto te costaría a ti?</h2>
+              <h2 style={{ fontSize: 'clamp(25px,4.4vw,38px)', fontWeight: 800, color: C.text, letterSpacing: '-0.025em', lineHeight: 1.12, margin: '0 0 10px' }}>{T('cuanto', '¿Cuánto te costaría a ti?')}</h2>
               <p style={{ fontSize: 17, color: C.taupe, lineHeight: 1.6, margin: 0 }}>Responde 3 preguntas y te damos una estimación al instante. Sin dar tus datos.</p>
             </div>
 
@@ -1163,7 +1163,7 @@ export default function DKVClone() {
         <div className="pad g2" style={{ maxWidth: 1240, margin: '0 auto', padding: 'clamp(50px,11vw,76px) 24px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 56, alignItems: 'center', position: 'relative' }}>
           <Reveal>
             <span style={{ display: 'inline-block', background: C.lime, color: '#fff', fontSize: 12.5, fontWeight: 800, letterSpacing: '0.06em', padding: '6px 14px', borderRadius: 999, marginBottom: 18 }}>PROMO HASTA -35%</span>
-            <h2 style={{ fontSize: 'clamp(25px,4.4vw,42px)', fontWeight: 800, lineHeight: 1.08, letterSpacing: '-0.025em', margin: '0 0 16px' }}>Calcula el precio de tu seguro médico</h2>
+            <h2 style={{ fontSize: 'clamp(25px,4.4vw,42px)', fontWeight: 800, lineHeight: 1.08, letterSpacing: '-0.025em', margin: '0 0 16px' }}>{T('calcula', 'Calcula el precio de tu seguro médico')}</h2>
             <p style={{ fontSize: 17.5, color: 'rgba(255,255,255,.85)', lineHeight: 1.6, margin: '0 0 28px', maxWidth: 440 }}>En menos de un minuto tendrás el precio de tu seguro DKV personalizado. Un asesor te llama sin compromiso.</p>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
               {['Precio inmediato y sin compromiso', 'Cobertura desde el primer día', 'Descuento de hasta el 35%'].map(t => (
@@ -1188,20 +1188,20 @@ export default function DKVClone() {
                     {/* Si llega una selección del buscador de cuadro médico (p. ej.
                         «Cuadro médico · Cardiología en Madrid»), la añadimos como
                         opción para que el selector no aparezca vacío. */}
-                    {interesSel && !PRICES[interesSel] && <option value={interesSel}>{interesSel}</option>}
-                    {Object.keys(PRICES).map(k => <option key={k} value={k}>{k}</option>)}
+                    {interesSel && !PRICES_EFF[interesSel] && <option value={interesSel}>{interesSel}</option>}
+                    {Object.keys(PRICES_EFF).map(k => <option key={k} value={k}>{k}</option>)}
                   </select>
                 </div>
               </Field>
 
               <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: '10px 14px', borderRadius: 12, background: '#e9f1ec', border: '1px solid #cfe0d7', margin: '14px 0 4px' }}>
                 <Sparkles size={15} style={{ color: C.lime }} />
-                <span style={{ fontSize: 13.5, fontWeight: 800, color: C.teal }}>Precio orientativo: desde {PRICES[interesSel] || '9€/mes'}</span>
+                <span style={{ fontSize: 13.5, fontWeight: 800, color: C.teal }}>Precio orientativo: desde {PRICES_EFF[interesSel] || '9€/mes'}</span>
                 <span style={{ fontSize: 11.5, fontWeight: 600, color: C.taupe }}>· sin compromiso</span>
               </div>
               <p style={{ fontSize: 11, color: C.taupe, margin: '0 0 16px' }}>Precio orientativo y no vinculante. Recibirás tu cálculo personalizado sin compromiso.</p>
 
-              <p style={{ fontSize: 12.5, color: C.taupe, margin: '0 0 16px' }}>¿Prefieres hablar ahora? <a href="https://wa.me/34699669603?text=Hola,%20quiero%20informaci%C3%B3n%20sobre%20un%20seguro%20DKV" onClick={() => trackContact('whatsapp')} target="_blank" rel="noopener noreferrer" style={{ color: '#128C4B', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}><MessageCircle size={13} /> Escríbenos por WhatsApp</a></p>
+              <p style={{ fontSize: 12.5, color: C.taupe, margin: '0 0 16px' }}>¿Prefieres hablar ahora? <a href={WA} onClick={() => trackContact('whatsapp')} target="_blank" rel="noopener noreferrer" style={{ color: '#128C4B', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}><MessageCircle size={13} /> Escríbenos por WhatsApp</a></p>
 
               {error &&<div style={{ marginBottom: 16, padding: '11px 14px', borderRadius: 12, background: '#fef0ed', border: '1px solid #fbd4cb', color: C.redDark, fontSize: 13, fontWeight: 500 }}>{error}</div>}
 
@@ -1265,7 +1265,7 @@ export default function DKVClone() {
             <div style={{ padding: '44px 44px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 22 }}>
               <div>
                 <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 52, height: 52, borderRadius: 15, background: '#fff', boxShadow: '0 10px 26px -12px rgba(9,87,81,.4)', marginBottom: 16 }}><Search size={26} style={{ color: C.teal }} /></div>
-                <h2 style={{ fontSize: 27, fontWeight: 800, color: C.text, margin: '0 0 8px', letterSpacing: '-0.02em' }}>Consulta el cuadro médico de tu zona</h2>
+                <h2 style={{ fontSize: 27, fontWeight: 800, color: C.text, margin: '0 0 8px', letterSpacing: '-0.02em' }}>{T('cuadro', 'Consulta el cuadro médico de tu zona')}</h2>
                 <p style={{ fontSize: 15.5, color: C.taupe, margin: 0, maxWidth: 460 }}>Más de 51.000 profesionales y 1.000 centros concertados en toda España. Dinos qué buscas y te enviamos el listado de tu provincia, gratis.</p>
               </div>
 
@@ -1304,7 +1304,7 @@ export default function DKVClone() {
                   className="btn-teal" style={solid(C.teal)}>
                   {cmEsp && cmProv ? 'Recibir este cuadro médico' : 'Pedir mi cuadro médico'} <ArrowRight size={17} />
                 </button>
-                <a href="tel:699669603" onClick={() => trackContact('phone')} className="btn-out dkv-a" style={{ ...outline(C.teal), background: '#fff', textDecoration: 'none' }}><Phone size={16} /> Preguntar por teléfono</a>
+                <a href={TEL_HREF} onClick={() => trackContact('phone')} className="btn-out dkv-a" style={{ ...outline(C.teal), background: '#fff', textDecoration: 'none' }}><Phone size={16} /> Preguntar por teléfono</a>
               </div>
             </div>
           </div>
@@ -1317,7 +1317,7 @@ export default function DKVClone() {
           <Reveal>
             <div style={{ textAlign: 'center', marginBottom: 56 }}>
               <Kicker><ShieldCheck size={14} /> Nuestras modalidades</Kicker>
-              <h2 style={{ fontSize: 'clamp(23px,4vw,38px)', fontWeight: 800, color: C.text, letterSpacing: '-0.025em', margin: '16px 0 12px' }}>Seguros médicos pensados para ti</h2>
+              <h2 style={{ fontSize: 'clamp(23px,4vw,38px)', fontWeight: 800, color: C.text, letterSpacing: '-0.025em', margin: '16px 0 12px' }}>{T('pensados', 'Seguros médicos pensados para ti')}</h2>
               <p style={{ fontSize: 17, color: C.taupe, maxWidth: 560, margin: '0 auto' }}>Elige la modalidad que mejor se adapte a tu forma de cuidarte.</p>
             </div>
           </Reveal>
@@ -1332,7 +1332,7 @@ export default function DKVClone() {
                   <div style={{ padding: '20px 22px 24px', display: 'flex', flexDirection: 'column', flex: 1 }}>
                     <h3 style={{ fontSize: 19, fontWeight: 800, color: C.teal, margin: '0 0 10px', lineHeight: 1.2 }}>{p.title}</h3>
                     <p style={{ fontSize: 14, color: C.taupe, lineHeight: 1.6, margin: '0 0 14px', flex: 1 }}>{p.desc}</p>
-                    {PRICES[p.title] && <div style={{ fontSize: 13, color: C.taupe, fontWeight: 600, marginBottom: 14 }}>Desde <b style={{ color: C.teal, fontSize: 19, fontWeight: 900 }}>{PRICES[p.title]}</b></div>}
+                    {PRICES_EFF[p.title] && <div style={{ fontSize: 13, color: C.taupe, fontWeight: 600, marginBottom: 14 }}>Desde <b style={{ color: C.teal, fontSize: 19, fontWeight: 900 }}>{PRICES_EFF[p.title]}</b></div>}
                     <button onClick={() => goSeguro(p.title)} className="dkv-a" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 6, color: C.teal, fontWeight: 800, fontSize: 14.5, alignSelf: 'flex-start' }}>Más información <ArrowRight size={15} className="card-arrow" /></button>
                   </div>
                 </div>
@@ -1348,7 +1348,7 @@ export default function DKVClone() {
           <Reveal>
             <div style={{ textAlign: 'center', marginBottom: 30 }}>
               <span style={{ display: 'inline-block', background: C.cream, color: C.teal, fontSize: 12, fontWeight: 800, letterSpacing: '0.06em', padding: '6px 14px', borderRadius: 999, marginBottom: 14 }}>LA DUDA MÁS FRECUENTE</span>
-              <h2 style={{ fontSize: 'clamp(25px,4.4vw,38px)', fontWeight: 800, color: C.text, letterSpacing: '-0.025em', lineHeight: 1.12, margin: '0 0 10px' }}>¿Con copago o sin copago?</h2>
+              <h2 style={{ fontSize: 'clamp(25px,4.4vw,38px)', fontWeight: 800, color: C.text, letterSpacing: '-0.025em', lineHeight: 1.12, margin: '0 0 10px' }}>{T('copago', '¿Con copago o sin copago?')}</h2>
               <p style={{ fontSize: 17, color: C.taupe, lineHeight: 1.6, margin: '0 auto', maxWidth: 560 }}>Depende de cuánto vayas al médico. Mueve el control y descubre cuál te sale más a cuenta.</p>
             </div>
 
@@ -1438,7 +1438,7 @@ export default function DKVClone() {
         <Reveal>
           <div style={{ marginBottom: 38 }}>
             <Kicker><Sparkles size={14} /> Más protección</Kicker>
-            <h2 style={{ fontSize: 'clamp(22px,3.8vw,34px)', fontWeight: 800, color: C.text, letterSpacing: '-0.02em', margin: '16px 0 0' }}>Otros seguros para cuidar lo que importa</h2>
+            <h2 style={{ fontSize: 'clamp(22px,3.8vw,34px)', fontWeight: 800, color: C.text, letterSpacing: '-0.02em', margin: '16px 0 0' }}>{T('otros', 'Otros seguros para cuidar lo que importa')}</h2>
           </div>
         </Reveal>
         <div className="g4 mcarousel" style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 22 }}>
@@ -1453,7 +1453,7 @@ export default function DKVClone() {
                   <div style={{ padding: '32px 22px 24px', display: 'flex', flexDirection: 'column', flex: 1 }}>
                     <h3 style={{ fontSize: 18, fontWeight: 800, color: C.text, margin: '0 0 8px' }}>{o.title}</h3>
                     <p style={{ fontSize: 14, color: C.taupe, lineHeight: 1.55, margin: '0 0 12px', flex: 1 }}>{o.desc}</p>
-                    {PRICES[o.title] && <div style={{ fontSize: 12.5, color: C.taupe, fontWeight: 600, marginBottom: 14 }}>Desde <b style={{ color: C.teal, fontSize: 17, fontWeight: 900 }}>{PRICES[o.title]}</b></div>}
+                    {PRICES_EFF[o.title] && <div style={{ fontSize: 12.5, color: C.taupe, fontWeight: 600, marginBottom: 14 }}>Desde <b style={{ color: C.teal, fontSize: 17, fontWeight: 900 }}>{PRICES_EFF[o.title]}</b></div>}
                     <span style={{ color: C.teal, fontWeight: 800, fontSize: 14, display: 'inline-flex', alignItems: 'center', gap: 5 }}>Ver más <ArrowRight size={14} className="card-arrow" /></span>
                   </div>
                 </button>
@@ -1463,89 +1463,17 @@ export default function DKVClone() {
         </div>
       </section>
 
-      {/* ═══ TU ASESOR (foto + vídeo reales) ═══ */}
-      <section id="asesor" style={{ background: C.grayBg }}>
-        <div className="pad" style={{ maxWidth: 1080, margin: '0 auto', padding: 'clamp(50px,11vw,84px) 24px' }}>
-          <Reveal>
-            <div style={{ textAlign: 'center', marginBottom: 44 }}>
-              <Kicker><User size={13} /> Tu asesor personal</Kicker>
-              <h2 style={{ fontSize: 'clamp(28px,3.4vw,40px)', fontWeight: 800, color: C.text, letterSpacing: '-0.025em', margin: '16px 0 12px' }}>Detrás de esta web hay una persona</h2>
-              <p style={{ fontSize: 17, color: C.taupe, maxWidth: 560, margin: '0 auto', lineHeight: 1.6 }}>No un centro de llamadas. Te atiende siempre el mismo asesor, que conoce tu caso y responde de lo que te cuenta.</p>
-            </div>
-
-            <div className="g2" style={{ display: 'grid', gridTemplateColumns: '0.9fr 1.1fr', gap: 34, alignItems: 'center', background: '#fff', borderRadius: 24, border: `1px solid ${C.border}`, padding: 'clamp(22px,3.5vw,34px)', boxShadow: '0 18px 50px -30px rgba(9,87,81,.4)' }}>
-
-              {/* Foto */}
-              {ASESOR.foto ? (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img src={ASESOR.foto} alt={`${ASESOR.nombre}, ${ASESOR.cargo}`} style={{ width: '100%', aspectRatio: '1/1', objectFit: 'cover', borderRadius: 20, display: 'block' }} />
-              ) : (
-                <div style={{ width: '100%', aspectRatio: '1/1', borderRadius: 20, background: `linear-gradient(140deg, ${C.cream}, #e6ece4)`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, border: `1.5px dashed ${C.border}`, padding: 20, textAlign: 'center' }}>
-                  <span style={{ width: 76, height: 76, borderRadius: '50%', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 10px 26px -14px rgba(9,87,81,.5)' }}>
-                    <User size={34} style={{ color: C.teal }} />
-                  </span>
-                  <span style={{ fontSize: 14.5, fontWeight: 800, color: C.teal }}>Aquí irá tu foto</span>
-                  <span style={{ fontSize: 12.5, color: C.taupe, lineHeight: 1.5, maxWidth: 210 }}>Guárdala como <b>asesor.jpg</b> en la carpeta <b>public/images</b></span>
-                </div>
-              )}
-
-              {/* Datos + vídeo */}
-              <div>
-                <div style={{ fontSize: 'clamp(22px,3vw,28px)', fontWeight: 800, color: C.text, letterSpacing: '-0.02em', lineHeight: 1.2 }}>{ASESOR.nombre}</div>
-                <div style={{ fontSize: 15.5, color: C.teal, fontWeight: 700, margin: '4px 0 2px' }}>{ASESOR.cargo}</div>
-                <div style={{ fontSize: 14, color: C.taupe }}>{ASESOR.empresa}</div>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10, margin: '20px 0 22px' }}>
-                  {['Te asesoro yo personalmente, de principio a fin', 'Cálculo del precio gratis y sin compromiso', 'Te acompaño también cuando necesites usar el seguro'].map(t => (
-                    <span key={t} style={{ display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: 15, color: C.text, lineHeight: 1.5 }}>
-                      <Check size={17} style={{ color: C.teal, flexShrink: 0, marginTop: 2 }} />{t}
-                    </span>
-                  ))}
-                </div>
-
-                {/* Vídeo de presentación */}
-                {ASESOR.video ? (
-                  <div style={{ position: 'relative', width: '100%', aspectRatio: '16/9', borderRadius: 16, overflow: 'hidden', background: '#000', marginBottom: 20 }}>
-                    <iframe
-                      src={`https://www.youtube-nocookie.com/embed/${ASESOR.video}`}
-                      title={`Presentación de ${ASESOR.nombre}`}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                      loading="lazy"
-                      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }}
-                    />
-                  </div>
-                ) : (
-                  <div style={{ width: '100%', aspectRatio: '16/9', borderRadius: 16, background: `linear-gradient(140deg, ${C.cream}, #e6ece4)`, border: `1.5px dashed ${C.border}`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 20, textAlign: 'center', padding: 16 }}>
-                    <span style={{ width: 54, height: 54, borderRadius: '50%', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 10px 26px -14px rgba(9,87,81,.5)' }}>
-                      <Monitor size={24} style={{ color: C.teal }} />
-                    </span>
-                    <span style={{ fontSize: 14, fontWeight: 800, color: C.teal }}>Aquí irá tu vídeo de presentación</span>
-                    <span style={{ fontSize: 12.5, color: C.taupe, lineHeight: 1.5, maxWidth: 300 }}>Grábate 20 segundos con el móvil, súbelo a YouTube y pega su ID en el archivo</span>
-                  </div>
-                )}
-
-                <div style={{ display: 'flex', gap: 11, flexWrap: 'wrap' }}>
-                  <button onClick={() => scrollTo('calcula')} className="btn-red" style={{ ...solid(C.red), padding: '14px 24px' }}>Que me llame <ArrowRight size={17} /></button>
-                  <a href="tel:699669603" onClick={() => trackContact('phone')} className="btn-out dkv-a" style={{ ...outline(C.teal), background: '#fff', textDecoration: 'none' }}><Phone size={16} /> 699 66 96 03</a>
-                </div>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
       {/* ═══ ¿YA TIENES SEGURO? ═══ */}
       <section style={{ color: '#fff', position: 'relative', overflow: 'hidden', backgroundImage: `linear-gradient(120deg, rgba(152,169,42,.94), rgba(124,140,31,.9)), url(${IMG.doctor})`, backgroundSize: 'cover', backgroundPosition: 'center 30%' }}>
         <div style={{ position: 'absolute', top: -80, left: '40%', width: 360, height: 360, borderRadius: '50%', background: 'rgba(255,255,255,.1)', pointerEvents: 'none' }} />
         <div className="pad band-col" style={{ maxWidth: 1240, margin: '0 auto', padding: '58px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 30, flexWrap: 'wrap', position: 'relative' }}>
           <div style={{ maxWidth: 640 }}>
-            <h2 style={{ fontSize: 'clamp(22px,3.8vw,34px)', fontWeight: 800, margin: '0 0 10px', letterSpacing: '-0.02em' }}>¿Ya tienes un seguro de salud?</h2>
+            <h2 style={{ fontSize: 'clamp(22px,3.8vw,34px)', fontWeight: 800, margin: '0 0 10px', letterSpacing: '-0.02em' }}>{T('yatienes', '¿Ya tienes un seguro de salud?')}</h2>
             <p style={{ fontSize: 17, color: 'rgba(255,255,255,.92)', margin: 0, lineHeight: 1.5 }}>Cámbiate a DKV y mantén tu antigüedad. Te ponemos fácil el traspaso sin perder coberturas.</p>
           </div>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
             <button onClick={() => scrollTo('calcula')} className="btn-white" style={solid('#fff', C.limeDark)}>Más información</button>
-            <a href="tel:699669603" onClick={() => trackContact('phone')} className="btn-out-w dkv-a" style={{ ...outline('#fff'), borderColor: 'rgba(255,255,255,.75)' }}><Phone size={16} /> 699 66 96 03</a>
+            <a href={TEL_HREF} onClick={() => trackContact('phone')} className="btn-out-w dkv-a" style={{ ...outline('#fff'), borderColor: 'rgba(255,255,255,.75)' }}><Phone size={16} /> {TEL}</a>
           </div>
         </div>
       </section>
@@ -1557,7 +1485,7 @@ export default function DKVClone() {
             <div style={{ minHeight: 380, backgroundImage: `url(${IMG.network})`, backgroundSize: 'cover', backgroundPosition: 'center', boxShadow: '0 30px 60px -30px rgba(9,87,81,.4)' }} />
           </Reveal>
           <Reveal delay={0.1}>
-            <h2 style={{ fontSize: 'clamp(22px,3.8vw,34px)', fontWeight: 800, color: C.text, letterSpacing: '-0.025em', margin: '0 0 18px', lineHeight: 1.15 }}>Médicos, centros y espacios de salud propios</h2>
+            <h2 style={{ fontSize: 'clamp(22px,3.8vw,34px)', fontWeight: 800, color: C.text, letterSpacing: '-0.025em', margin: '0 0 18px', lineHeight: 1.15 }}>{T('medicos', 'Médicos, centros y espacios de salud propios')}</h2>
             <p style={{ fontSize: 16, color: C.taupe, lineHeight: 1.65, margin: '0 0 30px' }}>Más de 51.000 profesionales y 1.000 centros médicos concertados, además de 23 centros propios y el DKV Health Club para cuidarte de forma integral.</p>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 22 }}>
               {[
@@ -1586,7 +1514,7 @@ export default function DKVClone() {
                 <Activity size={16} /> Datos que nos avalan
               </span>
             </div>
-            <h2 style={{ textAlign: 'center', fontSize: 'clamp(23px,4vw,38px)', fontWeight: 800, color: C.text, letterSpacing: '-0.025em', margin: '0 0 12px' }}>DKV en cifras</h2>
+            <h2 style={{ textAlign: 'center', fontSize: 'clamp(23px,4vw,38px)', fontWeight: 800, color: C.text, letterSpacing: '-0.025em', margin: '0 0 12px' }}>{T('cifras', 'DKV en cifras')}</h2>
             <p style={{ textAlign: 'center', fontSize: 17, color: C.taupe, maxWidth: 560, margin: '0 auto 52px' }}>La diferencia de la medicina privada frente a las listas de espera, en números reales.</p>
           </Reveal>
 
@@ -1663,7 +1591,7 @@ export default function DKVClone() {
         <div className="pad g2" style={{ maxWidth: 1240, margin: '0 auto', padding: 'clamp(50px,11vw,76px) 24px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 54, alignItems: 'center' }}>
           <Reveal>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, color: C.teal, fontWeight: 800, fontSize: 13.5, letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: 14 }}><Smartphone size={16} /> App Activa DKV</span>
-            <h2 style={{ fontSize: 'clamp(23px,4vw,38px)', fontWeight: 800, color: C.text, letterSpacing: '-0.025em', margin: '0 0 20px', lineHeight: 1.1 }}>Tu seguro siempre contigo</h2>
+            <h2 style={{ fontSize: 'clamp(23px,4vw,38px)', fontWeight: 800, color: C.text, letterSpacing: '-0.025em', margin: '0 0 20px', lineHeight: 1.1 }}>{T('contigo', 'Tu seguro siempre contigo')}</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 13, marginBottom: 30 }}>
               {['Busca médicos y centros cercanos', 'Tarjeta de seguro digital', 'Gestiona tus autorizaciones', 'Videoconsulta y coach de salud'].map(t => (
                 <div key={t} style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 15.5, color: C.text, fontWeight: 500 }}>
@@ -1697,7 +1625,7 @@ export default function DKVClone() {
           <div className="band-col" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 20, flexWrap: 'wrap', marginBottom: 48 }}>
             <div>
               <Kicker><Feather size={14} /> Blog de salud</Kicker>
-              <h2 style={{ fontSize: 'clamp(28px,3.4vw,40px)', fontWeight: 800, color: C.text, letterSpacing: '-0.025em', margin: '16px 0 8px' }}>Aprende a cuidarte mejor</h2>
+              <h2 style={{ fontSize: 'clamp(28px,3.4vw,40px)', fontWeight: 800, color: C.text, letterSpacing: '-0.025em', margin: '16px 0 8px' }}>{T('aprende', 'Aprende a cuidarte mejor')}</h2>
               <p style={{ fontSize: 17, color: C.taupe, margin: 0, maxWidth: 520 }}>Consejos, comparativas y todo lo bueno de tener un seguro de salud.</p>
             </div>
             <button onClick={() => scrollTo('calcula')} className="btn-out" style={outline(C.teal)}>Ver todos los artículos <ArrowRight size={16} /></button>
@@ -1728,7 +1656,7 @@ export default function DKVClone() {
           <Reveal>
             <div style={{ textAlign: 'center', marginBottom: 44 }}>
               <Kicker><MessageCircle size={14} /> Dudas frecuentes</Kicker>
-              <h2 style={{ fontSize: 'clamp(28px,3.4vw,40px)', fontWeight: 800, color: C.text, letterSpacing: '-0.025em', margin: '16px 0 0' }}>Resolvemos tus dudas</h2>
+              <h2 style={{ fontSize: 'clamp(28px,3.4vw,40px)', fontWeight: 800, color: C.text, letterSpacing: '-0.025em', margin: '16px 0 0' }}>{T('dudas', 'Resolvemos tus dudas')}</h2>
             </div>
           </Reveal>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -1762,7 +1690,7 @@ export default function DKVClone() {
 
       {/* ═══ ¿NECESITAS AYUDA? ═══ */}
       <section id="contacto" className="pad hide-mobile" style={{ maxWidth: 1240, margin: '0 auto', padding: 'clamp(50px,11vw,84px) 24px' }}>
-        <Reveal><h2 style={{ textAlign: 'center', fontSize: 'clamp(22px,3.8vw,34px)', fontWeight: 800, color: C.text, letterSpacing: '-0.025em', margin: '0 0 48px' }}>¿Necesitas ayuda?</h2></Reveal>
+        <Reveal><h2 style={{ textAlign: 'center', fontSize: 'clamp(22px,3.8vw,34px)', fontWeight: 800, color: C.text, letterSpacing: '-0.025em', margin: '0 0 48px' }}>{T('ayuda', '¿Necesitas ayuda?')}</h2></Reveal>
         <div className="g3 mcarousel" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 24 }}>
           {HELP.map(({ icon: Icon, title, desc, cta, action }, i) => (
             <Reveal key={title} delay={i * 0.08}>
@@ -1771,7 +1699,7 @@ export default function DKVClone() {
                 <h3 style={{ fontSize: 18.5, fontWeight: 800, color: C.text, margin: '0 0 10px' }}>{title}</h3>
                 <p style={{ fontSize: 14.5, color: C.taupe, lineHeight: 1.6, margin: '0 0 22px' }}>{desc}</p>
                 {action === 'tel'
-                  ? <a href="tel:699669603" onClick={() => trackContact('phone')} className="btn-out dkv-a" style={{ ...outline(C.teal), margin: '0 auto' }}>{cta}</a>
+                  ? <a href={TEL_HREF} onClick={() => trackContact('phone')} className="btn-out dkv-a" style={{ ...outline(C.teal), margin: '0 auto' }}>{TEL}</a>
                   : <button onClick={() => scrollTo('calcula')} className="btn-out" style={{ ...outline(C.teal), margin: '0 auto' }}>{cta}</button>}
               </div>
             </Reveal>
@@ -1841,10 +1769,10 @@ export default function DKVClone() {
               </div>
               <div style={{ padding: '26px 32px 30px' }}>
                 <p style={{ fontSize: 15.5, color: C.text, lineHeight: 1.65, margin: '0 0 22px' }}>{detail.desc}</p>
-                {PRICES[detail.title] && (
+                {PRICES_EFF[detail.title] && (
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, margin: '0 0 22px', paddingBottom: 22, borderBottom: `1px solid ${C.border}` }}>
                     <span style={{ fontSize: 13, color: C.taupe, fontWeight: 600 }}>Precio orientativo desde</span>
-                    <span style={{ fontSize: 26, fontWeight: 900, color: C.teal, letterSpacing: '-0.02em' }}>{PRICES[detail.title]}</span>
+                    <span style={{ fontSize: 26, fontWeight: 900, color: C.teal, letterSpacing: '-0.02em' }}>{PRICES_EFF[detail.title]}</span>
                   </div>
                 )}
                 <h4 style={{ fontSize: 12.5, fontWeight: 800, color: C.taupe, letterSpacing: '0.06em', textTransform: 'uppercase', margin: '0 0 15px' }}>Qué incluye</h4>

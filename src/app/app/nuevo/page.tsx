@@ -4,12 +4,12 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { logActividad } from '@/lib/actividad'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Flame, CloudSun, Snowflake } from 'lucide-react'
 
 const TAGS = [
-  { k: 'caliente', l: '🔥 Caliente' },
-  { k: 'tibio', l: '🌤️ Tibio' },
-  { k: 'frio', l: '❄️ Frío' },
+  { k: 'caliente', l: 'Caliente', icon: <Flame size={15} /> },
+  { k: 'tibio', l: 'Tibio', icon: <CloudSun size={15} /> },
+  { k: 'frio', l: 'Frío', icon: <Snowflake size={15} /> },
 ] as const
 
 const emailOk = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.trim())
@@ -61,7 +61,7 @@ export default function AppNuevoLead() {
             {TAGS.map(t => {
               const active = f.tag === t.k
               return <button key={t.k} type="button" onClick={() => set('tag', t.k)}
-                style={{ flex: 1, padding: '13px 4px', borderRadius: 12, border: `2px solid ${active ? '#0F7A63' : '#e6ebe8'}`, background: active ? '#e3f1ec' : '#fff', color: active ? '#0F7A63' : '#6b7a76', fontWeight: 700, fontSize: 13.5, fontFamily: 'inherit' }}>{t.l}</button>
+                style={{ flex: 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5, padding: '13px 4px', borderRadius: 12, border: `2px solid ${active ? '#0F7A63' : '#e6ebe8'}`, background: active ? '#e3f1ec' : '#fff', color: active ? '#0F7A63' : '#6b7a76', fontWeight: 700, fontSize: 13.5, fontFamily: 'inherit' }}>{t.icon}{t.l}</button>
             })}
           </div>
         </div>

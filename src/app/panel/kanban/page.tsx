@@ -6,15 +6,16 @@ import { limpiarInteres } from '@/lib/interes'
 import { logActividad } from '@/lib/actividad'
 import { TagPill } from '@/components/TagPill'
 import { Avatar } from '@/components/Avatar'
-import { Phone, Mail, MessageCircle, Plus } from 'lucide-react'
+import { Phone, Mail, MessageCircle, Plus, Snowflake, CloudSun, Flame, CheckCircle2, Calendar, ArrowRight, Bell } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { LeadModal } from '@/components/LeadModal'
 import { PageHero } from '@/components/PageHero'
 
 const COLS = [
-  { key: 'frio',     label: '❄️ Frío',     color: '#2b6fb0', bg: '#eaf3ff', border: '#bcd5f5' },
-  { key: 'tibio',    label: '🌤 Tibio',    color: '#a8741a', bg: '#fef8ec', border: '#f0d9a0' },
-  { key: 'caliente', label: '🔥 Caliente', color: '#c23a22', bg: '#fef0ed', border: '#fbd4cb' },
-  { key: 'cliente',  label: '✓ Cliente',  color: '#0F7A63', bg: '#e3f1ec', border: '#b6ddd0' },
+  { key: 'frio',     label: 'Frío',     icon: Snowflake as LucideIcon,   color: '#2b6fb0', bg: '#eaf3ff', border: '#bcd5f5' },
+  { key: 'tibio',    label: 'Tibio',    icon: CloudSun as LucideIcon,    color: '#a8741a', bg: '#fef8ec', border: '#f0d9a0' },
+  { key: 'caliente', label: 'Caliente', icon: Flame as LucideIcon,       color: '#c23a22', bg: '#fef0ed', border: '#fbd4cb' },
+  { key: 'cliente',  label: 'Cliente',  icon: CheckCircle2 as LucideIcon, color: '#0F7A63', bg: '#e3f1ec', border: '#b6ddd0' },
 ] as const
 
 type Tag = typeof COLS[number]['key']
@@ -82,7 +83,8 @@ export default function KanbanPage() {
           <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
             <button onClick={() => setSoloHoy(v => !v)}
               style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '10px 16px', borderRadius: 12, border: `1.5px solid rgba(255,255,255,0.35)`, background: soloHoy ? '#fff' : 'rgba(255,255,255,0.14)', color: soloHoy ? '#0a2f27' : '#fff', fontSize: 13.5, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
-              📅 {soloHoy ? '✓ Solo hoy' : 'Hoy'}{hoyCount > 0 ? ` (${hoyCount})` : ''}
+              {soloHoy ? <CheckCircle2 size={15} /> : <Calendar size={15} />}
+              {soloHoy ? 'Solo hoy' : 'Hoy'}{hoyCount > 0 ? ` (${hoyCount})` : ''}
             </button>
             <button onClick={() => setShowModal(true)}
               style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '10px 18px', borderRadius: 12, border: 'none', background: '#fff', color: '#0a2f27', fontSize: 13.5, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', boxShadow: '0 6px 16px -6px rgba(0,0,0,0.4)' }}>
@@ -111,6 +113,7 @@ export default function KanbanPage() {
               {/* Column header */}
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, padding: '2px 4px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                  <col.icon size={15} style={{ color: col.color }} />
                   <span style={{ fontSize: 13.5, fontWeight: 700, color: col.color }}>{col.label}</span>
                 </div>
                 <span style={{ fontSize: 12, fontWeight: 700, color: col.color, background: col.bg, border: `1px solid ${col.border}`, padding: '2px 9px', borderRadius: 999 }}>{colLeads.length}</span>
@@ -195,15 +198,15 @@ function KanbanCard({ lead, dragging, onDragStart, onDragEnd, onClick }: {
             </a>
           )}
           <button onClick={onClick}
-            style={{ fontSize: 11, fontWeight: 600, color: '#0F7A63', background: '#e3f1ec', border: 'none', padding: '4px 10px', borderRadius: 8, cursor: 'pointer', fontFamily: 'inherit' }}>
-            Ver →
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, fontWeight: 600, color: '#0F7A63', background: '#e3f1ec', border: 'none', padding: '4px 10px', borderRadius: 8, cursor: 'pointer', fontFamily: 'inherit' }}>
+            Ver <ArrowRight size={12} />
           </button>
         </div>
       </div>
 
       {lead.recordatorio && (
-        <div style={{ marginTop: 8, padding: '6px 9px', borderRadius: 8, background: '#fef8ec', border: '1px solid #f0d9a0', fontSize: 11, color: '#a8741a', fontWeight: 600 }}>
-          🔔 {lead.recordatorio.fecha} — {lead.recordatorio.texto?.slice(0, 40)}
+        <div style={{ marginTop: 8, padding: '6px 9px', borderRadius: 8, background: '#fef8ec', border: '1px solid #f0d9a0', fontSize: 11, color: '#a8741a', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 5 }}>
+          <Bell size={11} style={{ flexShrink: 0 }} /> {lead.recordatorio.fecha} — {lead.recordatorio.texto?.slice(0, 40)}
         </div>
       )}
     </div>

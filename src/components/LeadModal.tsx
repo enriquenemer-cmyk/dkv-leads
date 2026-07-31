@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { supabase, Lead, SUCURSALES, encodeFuente, fuenteOrigen, leadSucursal } from '@/lib/supabase'
 import { logActividad } from '@/lib/actividad'
-import { X } from 'lucide-react'
+import { X, AlertTriangle } from 'lucide-react'
 
 const INTERESES = ['Seguro de salud', 'Hospitalización', 'Seguro dental', 'Reembolso']
 const TAGS = ['frio', 'tibio', 'caliente', 'cliente'] as const
@@ -139,7 +139,7 @@ export function LeadModal({ onClose, onSaved, lead, fuenteInicial, titulo }: Pro
 
           {dup && (
             <div className="px-4 py-3 rounded-xl" style={{ background: '#f8efd9', border: '1px solid #ecdcae' }}>
-              <div className="text-[13px] font-semibold" style={{ color: '#a8741a' }}>⚠️ Posible duplicado</div>
+              <div className="text-[13px] font-semibold" style={{ color: '#a8741a', display: 'flex', alignItems: 'center', gap: 5 }}><AlertTriangle size={14} /> Posible duplicado</div>
               <div className="text-[12.5px] mt-1" style={{ color: '#7a5c10' }}>
                 Ya existe un lead con este teléfono o correo: <b>{dup.nombre}</b>.
               </div>

@@ -4,6 +4,10 @@ import { useParams } from 'next/navigation'
 import QRCode from 'qrcode'
 import { supabase } from '@/lib/supabase'
 import { PRODUCTO_SLUGS, PRODUCTOS, parseSeguros, TARJETA, type ProductoSlug } from '@/lib/wallet-programas'
+import { Lock, Check, Gift, Home, Users, HeartPulse, type LucideIcon } from 'lucide-react'
+
+// Icono lucide de cada seguro de la tarjeta (sustituye a los antiguos emojis).
+const PRODUCTO_ICON: Record<ProductoSlug, LucideIcon> = { hogar: Home, decesos: Users, salud: HeartPulse }
 
 type Tarjeta = { nombre: string; seguros: ProductoSlug[]; total: number; premio: string; nombreTarjeta: string }
 
@@ -55,7 +59,7 @@ export default function TarjetaPublicaPage() {
 
         {error ? (
           <div style={{ background: '#fff', borderRadius: 22, padding: '40px 24px', textAlign: 'center', color: '#6b7a76' }}>
-            <div style={{ fontSize: 40, marginBottom: 10 }}>🔒</div>
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 10 }}><Lock size={38} color="#9aaba5" /></div>
             <div style={{ fontWeight: 700, color: '#16201d', fontSize: 17 }}>Tarjeta no encontrada</div>
             <p style={{ fontSize: 13.5, marginTop: 6 }}>Este enlace no es válido. Pídele a tu asesor de DKV una tarjeta nueva.</p>
           </div>
@@ -76,11 +80,12 @@ export default function TarjetaPublicaPage() {
                   {PRODUCTO_SLUGS.map((slug) => {
                     const p = PRODUCTOS[slug]
                     const on = t.seguros.includes(slug)
+                    const Ic = PRODUCTO_ICON[slug]
                     return (
                       <div key={slug} style={{ textAlign: 'center', borderRadius: 16, padding: '16px 6px', border: `2px solid ${on ? '#0F7A63' : '#e6ebe8'}`, background: on ? '#e3f1ec' : '#fbfdfc', position: 'relative' }}>
-                        <div style={{ fontSize: 34, filter: on ? 'none' : 'grayscale(1)', opacity: on ? 1 : 0.4 }}>{p.emoji}</div>
+                        <div style={{ display: 'flex', justifyContent: 'center', opacity: on ? 1 : 0.4 }}><Ic size={32} color={on ? '#0F7A63' : '#9aaba5'} /></div>
                         <div style={{ fontSize: 12.5, fontWeight: 700, color: on ? '#0F7A63' : '#9aaba5', marginTop: 4 }}>{p.nombre}</div>
-                        {on && <div style={{ position: 'absolute', top: 8, right: 8, width: 20, height: 20, borderRadius: '50%', background: '#0F7A63', color: '#fff', fontSize: 13, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>✓</div>}
+                        {on && <div style={{ position: 'absolute', top: 8, right: 8, width: 20, height: 20, borderRadius: '50%', background: '#0F7A63', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Check size={13} /></div>}
                       </div>
                     )
                   })}
@@ -89,7 +94,7 @@ export default function TarjetaPublicaPage() {
                 {/* Progreso / premio */}
                 {completa ? (
                   <div style={{ textAlign: 'center', background: '#f8efd9', border: '1.5px solid #f0d9a0', borderRadius: 16, padding: '16px' }}>
-                    <div style={{ fontSize: 30 }}>🎁</div>
+                    <div style={{ display: 'flex', justifyContent: 'center' }}><Gift size={28} color="#a8741a" /></div>
                     <div style={{ fontWeight: 800, color: '#a8741a', fontSize: 16, marginTop: 4 }}>¡Tarjeta completa!</div>
                     <div style={{ fontSize: 13, color: '#7a5c10', marginTop: 2 }}>Has conseguido {t.premio}. Tu asesor se pondrá en contacto contigo.</div>
                   </div>

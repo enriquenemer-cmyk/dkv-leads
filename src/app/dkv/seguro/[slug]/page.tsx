@@ -4,8 +4,26 @@ import { notFound } from 'next/navigation'
 import { ArrowLeft, ArrowRight, Check, ThumbsUp, ShieldCheck, Phone } from 'lucide-react'
 import { SEGUROS, SEGURO_BY_SLUG, slugify, C } from '../../fichas'
 import JsonLd from '@/components/JsonLd'
+import type { SeguroOverride } from '@/lib/web-config'
 
 const BASE = 'https://ergopymes.com'
+
+// Lee (en servidor) los cambios de la info de seguros hechos desde el panel.
+// Se refresca cada 30s, así los cambios aparecen casi al momento.
+async function getSegurosOverride(): Promise<Record<string, SeguroOverride>> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  if (!url || !key) return {}
+  try {
+    const r = await fetch(`${url}/rest/v1/web_config?select=seguros&id=eq.1`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+      next: { revalidate: 30 },
+    })
+    if (!r.ok) return {}
+    const d = await r.json()
+    return (d?.[0]?.seguros as Record<string, SeguroOverride>) || {}
+  } catch { return {} }
+}
 
 export function generateStaticParams() {
   return SEGUROS.map(f => ({ slug: slugify(f.title) }))
@@ -33,8 +51,20 @@ function Logo({ size = 26 }: { size?: number }) {
 
 export default async function SeguroPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const f = SEGURO_BY_SLUG[slug]
-  if (!f) notFound()
+  const base = SEGURO_BY_SLUG[slug]
+  if (!base) notFound()
+  // Aplicamos los cambios hechos desde el panel (Editar la web → info de seguros).
+  const ov = (await getSegurosOverride())[slug] || {}
+  const f = {
+    ...base,
+    title: ov.title || base.title,
+    tagline: ov.tagline || base.tagline,
+    desc: ov.desc || base.desc,
+    idealFor: ov.idealFor || base.idealFor,
+    promo: ov.promo || base.promo,
+    coverage: ov.coverage && ov.coverage.length ? ov.coverage : base.coverage,
+    img: ov.img || base.img,
+  }
   const Icon = f.icon
   const related = SEGUROS.filter(s => s.group === f.group && s.title !== f.title).slice(0, 3)
   const url = `${BASE}/dkv/seguro/${slug}`

@@ -76,7 +76,7 @@ export default function GeoPage() {
             {filas.map(f => (
               <div key={f.p}>
                 <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 6 }}>
-                  <span style={{ fontSize: 14, fontWeight: 700, color: '#16201d' }}>📍 {f.p}</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 14, fontWeight: 700, color: '#16201d' }}><MapPin size={13} color="#0F7A63" /> {f.p}</span>
                   <span style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
                     <span style={{ fontSize: 12.5, color: '#9aaba5' }}>{f.total} lead{f.total !== 1 ? 's' : ''}{f.clientes ? ` · ${f.clientes} cliente${f.clientes !== 1 ? 's' : ''}` : ''}</span>
                     <span style={{ fontSize: 14.5, fontWeight: 800, color: '#16201d', minWidth: 34, textAlign: 'right' }}>{Math.round((f.total / conUbicacion) * 100)}%</span>

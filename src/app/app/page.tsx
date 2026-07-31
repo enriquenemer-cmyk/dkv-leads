@@ -1,9 +1,9 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { supabase, Lead } from '@/lib/supabase'
 import { limpiarInteres } from '@/lib/interes'
-import { Phone, MessageCircle, ChevronRight, Clock } from 'lucide-react'
+import { Phone, MessageCircle, ChevronRight, Clock, Flame, CloudSun, CheckCircle2 } from 'lucide-react'
 
 const esAuto = (l: Lead) => /^(web|formulario)/.test(l.fuente ?? '')
 function hace(iso: string) {
@@ -75,7 +75,7 @@ export default function AppHome() {
       {/* Cabecera con degradado */}
       <div style={{ background: 'linear-gradient(160deg, #0a2f27 0%, #0F7A63 130%)', padding: '8px 20px 62px', color: '#fff' }}>
         <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.7)', margin: '0 0 2px' }}>{saludo},</p>
-        <h1 style={{ fontSize: 26, fontWeight: 800, margin: 0, letterSpacing: '-0.02em', textTransform: 'capitalize' }}>{nombre || 'Asesor'} 👋</h1>
+        <h1 style={{ fontSize: 26, fontWeight: 800, margin: 0, letterSpacing: '-0.02em', textTransform: 'capitalize' }}>{nombre || 'Asesor'}</h1>
         <p style={{ fontSize: 14.5, color: 'rgba(255,255,255,0.85)', margin: '10px 0 0' }}>
           {loading ? 'Cargando tus leads…' : total === 0 ? 'No tienes leads pendientes. ¡Buen trabajo!' : <>Tienes <b>{total} lead{total > 1 ? 's' : ''}</b> esperando tu llamada.</>}
         </p>
@@ -83,9 +83,9 @@ export default function AppHome() {
 
       {/* Tarjetas resumen (superpuestas) */}
       <div style={{ display: 'flex', gap: 12, padding: '0 16px', marginTop: -42 }}>
-        {[{ n: calientes.length, l: 'Calientes', e: '🔥', c: '#e0603f' }, { n: tibios.length, l: 'Tibios', e: '🌤️', c: '#c99019' }].map(s => (
+        {[{ n: calientes.length, l: 'Calientes', e: <Flame size={20} color="#e0603f" />, c: '#e0603f' }, { n: tibios.length, l: 'Tibios', e: <CloudSun size={20} color="#c99019" />, c: '#c99019' }].map(s => (
           <div key={s.l} style={{ flex: 1, background: '#fff', borderRadius: 18, padding: '16px 18px', boxShadow: '0 10px 30px -14px rgba(16,32,29,0.3)' }}>
-            <div style={{ fontSize: 20, marginBottom: 6 }}>{s.e}</div>
+            <div style={{ marginBottom: 6, height: 20 }}>{s.e}</div>
             <div style={{ fontSize: 30, fontWeight: 800, color: '#16201d', lineHeight: 1 }}>{s.n}</div>
             <div style={{ fontSize: 12.5, color: '#9aaba5', fontWeight: 600, marginTop: 3 }}>{s.l}</div>
           </div>
@@ -97,16 +97,16 @@ export default function AppHome() {
         {loading ? <div style={{ textAlign: 'center', padding: 30, color: '#9aaba5' }}>Cargando…</div>
           : total === 0 ? (
             <div style={{ textAlign: 'center', padding: '48px 20px', background: '#fff', borderRadius: 20, boxShadow: '0 12px 30px -18px rgba(16,32,29,0.25)' }}>
-              <div style={{ fontSize: 46, marginBottom: 10 }}>✅</div>
+              <div style={{ marginBottom: 10, display: 'flex', justifyContent: 'center' }}><CheckCircle2 size={46} color="#0F7A63" /></div>
               <div style={{ fontSize: 17, fontWeight: 800, color: '#16201d', marginBottom: 4 }}>Todo al día</div>
               <div style={{ fontSize: 13.5, color: '#9aaba5' }}>No hay leads calientes sin atender.</div>
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {calientes.length > 0 && <SecTitle c="#e0603f" t={`🔥 Calientes · ${calientes.length}`} />}
+              {calientes.length > 0 && <SecTitle c="#e0603f" icon={<Flame size={13} />} t={`Calientes · ${calientes.length}`} />}
               {calientes.map(l => <Card key={l.id} l={l} hot />)}
               {tibios.length > 0 && <div style={{ height: 6 }} />}
-              {tibios.length > 0 && <SecTitle c="#c99019" t={`🌤️ Tibios · ${tibios.length}`} />}
+              {tibios.length > 0 && <SecTitle c="#c99019" icon={<CloudSun size={13} />} t={`Tibios · ${tibios.length}`} />}
               {tibios.map(l => <Card key={l.id} l={l} hot={false} />)}
             </div>
           )}
@@ -115,6 +115,6 @@ export default function AppHome() {
   )
 }
 
-function SecTitle({ c, t }: { c: string; t: string }) {
-  return <div style={{ fontSize: 12.5, fontWeight: 800, color: c, textTransform: 'uppercase', letterSpacing: '0.06em', padding: '2px 2px' }}>{t}</div>
+function SecTitle({ c, t, icon }: { c: string; t: string; icon?: ReactNode }) {
+  return <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12.5, fontWeight: 800, color: c, textTransform: 'uppercase', letterSpacing: '0.06em', padding: '2px 2px' }}>{icon}{t}</div>
 }

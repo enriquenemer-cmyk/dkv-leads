@@ -17,7 +17,7 @@ export function ScoreBadge({ lead, score, size = 'sm' }: { lead?: Lead; score?: 
         background: st.bg, color: st.color, fontWeight: 800,
         fontSize: lg ? 13 : 11, lineHeight: 1, whiteSpace: 'nowrap',
       }}>
-      <span>{st.emoji}</span>
+      <span style={{ width: lg ? 7 : 5, height: lg ? 7 : 5, borderRadius: 999, background: st.color, opacity: 0.8, flexShrink: 0 }} />
       <span>{s.nivel === 'cliente' ? 'Cliente' : s.score}</span>
       {lg && s.nivel !== 'cliente' && <span style={{ opacity: 0.65, fontWeight: 600 }}>/100</span>}
     </span>
@@ -37,7 +37,8 @@ export function SeguimientoBadge({ lead, score }: { lead?: Lead; score?: Score }
         padding: '2px 8px', borderRadius: 999, fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap',
         background: nuevo ? '#e3f1ec' : '#fef0ed', color: nuevo ? '#0F7A63' : '#c23a22',
       }}>
-      {nuevo ? '🟢' : '⏰'} {s.seguimiento.texto}
+      <span style={{ width: 6, height: 6, borderRadius: 999, background: nuevo ? '#0F7A63' : '#c23a22', flexShrink: 0 }} />
+      {s.seguimiento.texto}
     </span>
   )
 }
