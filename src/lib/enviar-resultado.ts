@@ -31,6 +31,15 @@ export function pasValido(email: string, pase: unknown): boolean {
 
 export const emailOk = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)
 
+/**
+ * Igual que enviarResultado, pero sin esperar más de `ms`: el registro del lead nunca
+ * se queda colgado por el correo. Se espera dentro de la propia petición (en vez de
+ * after()) para que funcione igual en cualquier alojamiento (Netlify, Vercel…).
+ */
+export async function enviarResultadoConTope(nombre: string, email: string, r: Resultado, ms = 5000): Promise<void> {
+  await Promise.race([enviarResultado(nombre, email, r), new Promise((res) => setTimeout(res, ms))])
+}
+
 /** Envía el correo con Resend. Si falla, solo lo registra en el log. */
 export async function enviarResultado(nombre: string, email: string, r: Resultado): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY

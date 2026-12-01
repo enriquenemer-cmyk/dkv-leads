@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from 'next'
 import { Plus_Jakarta_Sans } from 'next/font/google'
 import './globals.css'
 import Analytics from '@/components/Analytics'
-import { Analytics as VercelAnalytics } from '@vercel/analytics/next'
 import WebTracker from '@/components/WebTracker'
 import GoogleTranslate from '@/components/GoogleTranslate'
 
@@ -62,7 +61,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className={`${font.variable} font-sans antialiased`} style={{ background: '#f1f4f2' }}>
         {children}
         <Analytics />
-        <VercelAnalytics />
         <WebTracker />
         <GoogleTranslate />
       </body>

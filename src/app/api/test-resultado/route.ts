@@ -1,6 +1,6 @@
-import { NextRequest, NextResponse, after } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { parseResultado } from '@/lib/test-resultado'
-import { enviarResultado, pasValido, emailOk } from '@/lib/enviar-resultado'
+import { enviarResultadoConTope, pasValido, emailOk } from '@/lib/enviar-resultado'
 
 // ============================================================
 // Envía por email el resultado de un test de salud a alguien que YA se
@@ -26,6 +26,6 @@ export async function POST(req: NextRequest) {
   if (!pasValido(email, body.pase)) return NextResponse.json({ ok: false, error: 'No autorizado' }, { status: 403 })
   const r = parseResultado(body.resultado)
   if (!r) return NextResponse.json({ ok: false, error: 'Resultado no válido' }, { status: 400 })
-  after(() => enviarResultado(nombre, email, r))
+  await enviarResultadoConTope(nombre, email, r)
   return NextResponse.json({ ok: true })
 }
