@@ -59,6 +59,7 @@ export const card = {
   border: `1px solid ${UI.lineSoft}`,
   padding: '24px',
   boxShadow: '0 1px 2px rgba(16,32,29,0.04), 0 10px 30px -20px rgba(16,32,29,0.18)',
+  animation: 'dkCardIn .44s cubic-bezier(.22,.61,.36,1) both',
 } as const
 
 // --- Cifras de confianza / prueba social ---

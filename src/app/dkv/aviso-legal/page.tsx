@@ -60,7 +60,7 @@ export default function AvisoLegalPage() {
         />
       </Seccion>
 
-      <Seccion titulo="3. Datos identificativos del titular" abierto>
+      <Seccion titulo="3. Datos identificativos del titular">
         <P>
           En cumplimiento del deber de información general del <b>art. 10 de la LSSI-CE</b>, se hacen constar los
           siguientes datos:
@@ -81,7 +81,7 @@ export default function AvisoLegalPage() {
         />
       </Seccion>
 
-      <Seccion titulo="4. Condición de mediador de seguros" abierto>
+      <Seccion titulo="4. Condición de mediador de seguros">
         <P>
           {shown(TITULAR.nombre)} actúa como <b>{TITULAR.tipoMediador}</b> de la entidad aseguradora{' '}
           <b>{TITULAR.aseguradora}</b>, e interviene en la distribución de seguros conforme al <b>Real Decreto-ley
@@ -276,7 +276,7 @@ export default function AvisoLegalPage() {
         </P>
       </Seccion>
 
-      <Seccion titulo="10. Atención al cliente y resolución de conflictos" abierto>
+      <Seccion titulo="10. Atención al cliente y resolución de conflictos">
         <H3>10.1. Quejas y reclamaciones ante nosotros</H3>
         <P>
           Puedes dirigir cualquier queja o reclamación a{' '}

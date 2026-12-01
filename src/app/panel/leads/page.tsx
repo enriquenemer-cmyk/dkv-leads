@@ -17,7 +17,7 @@ import { scoreLead } from '@/lib/scoring'
 import { PageHero } from '@/components/PageHero'
 import { Search, Plus, Download, ChevronRight, ChevronLeft, Phone, Mail, Filter, X, Trash2, RotateCcw, Flame, CloudSun, Snowflake, Check, Calendar, MapPin, Gift, Clock, AlertTriangle } from 'lucide-react'
 
-const TOPE_DESCARGA = 1000  // máximo de leads que se traen al navegador
+const TOPE_DESCARGA = 3000  // máximo de leads que se traen al navegador
 const POR_PAGINA = 25       // leads visibles por página
 
 const TAGS_FILTRO = [
@@ -110,14 +110,22 @@ function LeadsContent() {
   useEffect(() => { localStorage.setItem('dkv-leads-orden', orden) }, [orden])
 
   async function fetchLeads() {
-    // Tope de seguridad: evita descargar una tabla enorme al navegador.
-    // Los filtros y la búsqueda siguen funcionando sobre lo descargado.
+    // Supabase corta en 1000 filas por petición: paginamos para traerlos TODOS
+    // (hasta TOPE_DESCARGA) y que la lista y los conteos no se queden cortos.
     // `borrado_at is null` = solo leads activos (los de la papelera se excluyen).
-    const { data } = await supabase.from('leads').select('*')
-      .is('borrado_at', null)
-      .order('created_at', { ascending: false })
-      .limit(TOPE_DESCARGA)
-    if (data) setLeads(data as Lead[])
+    const CHUNK = 1000
+    const todos: Lead[] = []
+    for (let desde = 0; desde < TOPE_DESCARGA; desde += CHUNK) {
+      const hasta = Math.min(desde + CHUNK, TOPE_DESCARGA) - 1
+      const { data, error } = await supabase.from('leads').select('*')
+        .is('borrado_at', null)
+        .order('created_at', { ascending: false })
+        .range(desde, hasta)
+      if (error || !data || data.length === 0) break
+      todos.push(...(data as Lead[]))
+      if (data.length < hasta - desde + 1) break
+    }
+    setLeads(todos)
   }
 
   // Leads en la papelera (se cargan solo al abrir esa vista)
@@ -329,6 +337,7 @@ function LeadsContent() {
               <option value="web-dkv">Formulario web (DKV)</option>
               <option value="meta">Facebook</option>
               <option value="chatbot">Chatbot</option>
+              <option value="tests">Tests de salud</option>
               <option value="manual">Alta manual</option>
             </select>
           </div>
@@ -397,10 +406,12 @@ function LeadsContent() {
         .lead-etiqueta{display:none}
         @media(max-width:720px){
           .leads-cabecera{display:none!important}
-          .lead-fila{grid-template-columns:1fr!important;gap:8px;padding:16px 18px!important;align-items:flex-start!important}
+          .lead-fila{grid-template-columns:1fr!important;gap:6px;padding:15px 18px!important;align-items:flex-start!important}
           .lead-chevron{display:none!important}
           .lead-etiqueta{display:inline;font-size:11px;font-weight:700;color:#9aaba5;text-transform:uppercase;letter-spacing:0.05em;margin-right:6px}
           .lead-celda:empty{display:none}
+          /* Ocultar las celdas vacías (las que solo tienen el guión "—") para que no dejen huecos ni rayitas sueltas */
+          .lead-celda:has(.lead-guion){display:none!important}
         }
       `}</style>
       <div style={{ borderRadius: 18 }}>
@@ -452,13 +463,13 @@ function LeadsContent() {
               <div className="lead-celda" style={{ fontSize: 13.5, color: '#48574f', display: 'flex', alignItems: 'center', gap: 4 }}>
                 {l.telefono
                   ? <><span className="lead-etiqueta">Teléfono</span><Phone size={11} style={{ color: '#9aaba5' }} /> {l.telefono}</>
-                  : <span style={{ color: '#c8d4ce' }}>—</span>}
+                  : <span className="lead-guion" style={{ color: '#c8d4ce' }}>—</span>}
               </div>
 
               <div className="lead-celda" style={{ fontSize: 13, color: '#6b7a76', fontWeight: 500 }}>
                 {limpiarInteres(l.interes)
                   ? <><span className="lead-etiqueta">Interés</span>{limpiarInteres(l.interes)}</>
-                  : <span style={{ color: '#c8d4ce' }}>—</span>}
+                  : <span className="lead-guion" style={{ color: '#c8d4ce' }}>—</span>}
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>

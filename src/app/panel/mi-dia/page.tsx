@@ -95,11 +95,19 @@ export default function MiDiaPage() {
 
   useEffect(() => {
     const load = async () => {
-      const { data } = await supabase.from('leads').select('*')
-        .is('borrado_at', null)
-        .order('created_at', { ascending: false })
-        .limit(1000)
-      setLeads((data ?? []) as Lead[]); setLoading(false)
+      // Supabase corta en 1000 filas por petición: paginamos para traerlos todos.
+      const CHUNK = 1000
+      const todos: Lead[] = []
+      for (let desde = 0; desde < 5000; desde += CHUNK) {
+        const { data, error } = await supabase.from('leads').select('*')
+          .is('borrado_at', null)
+          .order('created_at', { ascending: false })
+          .range(desde, desde + CHUNK - 1)
+        if (error || !data || data.length === 0) break
+        todos.push(...(data as Lead[]))
+        if (data.length < CHUNK) break
+      }
+      setLeads(todos); setLoading(false)
     }
     load()
     const ch = supabase.channel('mi-dia-rt')

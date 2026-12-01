@@ -24,7 +24,14 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     // Cada URL de campaña muestra la landing completa; el tema del hero se detecta por la ruta
-    return CAMPANAS.map(slug => ({ source: `/${slug}`, destination: '/dkv' }))
+    return [
+      ...CAMPANAS.map(slug => ({ source: `/${slug}`, destination: '/dkv' })),
+      // Tests de salud express (HTML estático en public/), uno por enlace para las historias de Instagram:
+      // /test (portada) y /test/vista, /test/oido, /test/memoria, /test/razonamiento, /test/reflejos, /test/atencion.
+      // El registro para ver el resultado entra al CRM vía /api/lead con fuente 'tests'.
+      { source: '/test', destination: '/tests.html' },
+      { source: '/test/:slug', destination: '/tests.html' },
+    ]
   },
 };
 

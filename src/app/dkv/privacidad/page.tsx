@@ -13,7 +13,14 @@ const A = ({ href, children }: { href: string; children: React.ReactNode }) => (
   <a href={href} target="_blank" rel="noopener noreferrer" style={link}>{children}</a>
 )
 const Pre = ({ children }: { children: React.ReactNode }) => (
-  <pre style={{ background: '#f7f8f5', border: '1px solid #e7e6e0', borderRadius: 12, padding: '18px 20px', fontSize: 14.5, lineHeight: 1.65, overflowX: 'auto', whiteSpace: 'pre-wrap', color: '#3a423e', margin: '0 0 18px', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}>{children}</pre>
+  <pre style={{ background: '#f7f8f5', border: '1px solid #e7e6e0', borderRadius: 12, padding: '18px 20px', fontSize: 14.5, lineHeight: 1.65, overflowX: 'auto', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: '#3a423e', margin: '12px 0 0', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}>{children}</pre>
+)
+/* Bloque plegado: solo se ve si la persona lo abre (p. ej. el modelo de solicitud). */
+const Plegable = ({ titulo, children }: { titulo: string; children: React.ReactNode }) => (
+  <details className="legal-sub" style={{ margin: '0 0 18px', border: '1px solid #e7e6e0', borderRadius: 12, padding: '12px 16px', background: '#fff' }}>
+    <summary style={{ cursor: 'pointer', fontWeight: 700, color: '#095751', fontSize: 16.5 }}>{titulo}</summary>
+    {children}
+  </details>
 )
 
 export default function PrivacidadPage() {
@@ -26,6 +33,7 @@ export default function PrivacidadPage() {
         <b>Resumen rápido:</b> tratamos tus datos únicamente para que un asesor pueda contactarte y prepararte un
         presupuesto de seguro de salud. No vendemos tus datos a nadie. Puedes pedirnos que los borremos en cualquier
         momento escribiendo a <a href={`mailto:${TITULAR.emailPrivacidad}`} style={link}>{TITULAR.emailPrivacidad}</a>.
+        Si haces uno de nuestros tests de salud, tu resultado no se guarda (sección 6).
       </Nota>
 
       <Seccion titulo="1. Marco normativo aplicable">
@@ -72,7 +80,7 @@ export default function PrivacidadPage() {
         />
       </Seccion>
 
-      <Seccion titulo="3. Responsable del tratamiento" abierto>
+      <Seccion titulo="3. Responsable del tratamiento">
         <P>El responsable de decidir para qué y cómo se tratan tus datos personales es:</P>
         <Table
           head={['Concepto', 'Dato']}
@@ -101,7 +109,8 @@ export default function PrivacidadPage() {
         </P>
         <P>
           En nuestro caso <b>no concurre ninguno de esos supuestos</b>: no somos autoridad pública, no realizamos
-          observación sistemática a gran escala y no tratamos datos de salud a través de esta web. Por tanto,{' '}
+          observación sistemática a gran escala y no tratamos datos de salud a gran escala: solo lo hacemos de forma
+          puntual, y sin almacenarlos, cuando nos pides recibir por email el resultado de un test (sección 6). Por tanto,{' '}
           <b>no estamos obligados a designar un DPD</b>. No obstante, cualquier consulta sobre privacidad será atendida
           directamente por el responsable del tratamiento en el correo indicado.
         </P>
@@ -112,6 +121,7 @@ export default function PrivacidadPage() {
           <li>El sitio web <b>{TITULAR.dominio}</b> y todas sus páginas y subpáginas.</li>
           <li>Los formularios de solicitud de presupuesto y de contacto.</li>
           <li>El asistente virtual (chatbot) integrado en la web.</li>
+          <li>Los tests de salud express (<b>{TITULAR.dominio}/test</b>) y los correos con sus resultados.</li>
           <li>Las comunicaciones por WhatsApp, correo electrónico y teléfono derivadas de una solicitud.</li>
         </UL>
         <P>
@@ -120,7 +130,7 @@ export default function PrivacidadPage() {
         </P>
       </Seccion>
 
-      <Seccion titulo="4. Qué datos tratamos, campo por campo" abierto>
+      <Seccion titulo="4. Qué datos tratamos, campo por campo">
         <P>
           Todos los datos que tratamos proceden <b>directamente de ti</b>, facilitados de forma voluntaria. No compramos
           bases de datos, no obtenemos información de terceros ni de fuentes de acceso público, y no completamos tu
@@ -147,6 +157,7 @@ export default function PrivacidadPage() {
           rows={[
             ['Formulario «Calcula tu seguro»', 'Nombre y apellidos, teléfono, código postal y, opcionalmente, correo electrónico.', 'Art. 6.1.b y 6.1.a'],
             ['Asistente virtual (chatbot)', 'Nombre y teléfono si pides que te llamemos, y el contenido de la conversación.', 'Art. 6.1.b y 6.1.a'],
+            ['Tests de salud express', 'Nombre, teléfono y, opcionalmente, correo electrónico y si tienes seguro privado; qué test has hecho. El resultado del test solo si pides recibirlo por email, y sin guardarlo (sección 6).', 'Art. 6.1.a; art. 9.2.a para el resultado'],
             ['WhatsApp', 'Número de teléfono, nombre de perfil y contenido de los mensajes.', 'Art. 6.1.b'],
             ['Llamada telefónica', 'Número de teléfono y datos que nos facilites verbalmente.', 'Art. 6.1.b'],
             ['Navegación por la web', 'Dirección IP, tipo de dispositivo y navegador, páginas visitadas, tiempo de permanencia y origen de la visita.', 'Art. 6.1.a (consentimiento de cookies)'],
@@ -158,16 +169,17 @@ export default function PrivacidadPage() {
         <UL>
           <li><b>Datos bancarios</b> (número de cuenta, tarjeta): no se pagan primas a través de esta web.</li>
           <li><b>DNI o número de identificación</b>: solo se solicita más adelante y por la aseguradora, si contratas.</li>
-          <li><b>Datos de salud</b>: ni enfermedades, ni tratamientos, ni historial médico.</li>
+          <li><b>Datos de salud</b>: ni enfermedades, ni tratamientos, ni historial médico. (Los resultados de los tests de salud tienen su propio régimen, explicado en la sección 6.)</li>
           <li><b>Datos de categorías especiales</b>: religión, ideología, afiliación sindical, origen étnico u orientación sexual.</li>
           <li><b>Datos de geolocalización precisa</b> de tu dispositivo.</li>
         </UL>
 
         <H3>4.4. Categorías especiales de datos (datos de salud)</H3>
         <Nota>
-          <b>Importante:</b> a través de esta web <b>no recogemos datos de salud</b> ni ninguna otra categoría especial
-          del art. 9 del RGPD. Te pedimos expresamente que <b>no escribas información médica</b> en los campos libres del
-          formulario ni en el chat.
+          <b>Importante:</b> con la única excepción de los resultados de los tests de salud que tú decides recibir por
+          email, que no guardamos (sección 6), a través de esta web <b>no recogemos datos de salud</b> ni ninguna otra
+          categoría especial del art. 9 del RGPD. Te pedimos expresamente que <b>no escribas información médica</b> en los
+          campos libres del formulario ni en el chat.
         </Nota>
         <P>
           Si para contratar una póliza fuera necesario aportar información de salud (por ejemplo, un cuestionario médico),
@@ -244,7 +256,112 @@ export default function PrivacidadPage() {
         </UL>
       </Seccion>
 
-      <Seccion titulo="6. Finalidades y bases legales del tratamiento">
+      <Seccion titulo="6. Los tests de salud express">
+        <P>
+          En <b>{TITULAR.dominio}/test</b> ofrecemos tests breves y gratuitos sobre tu vista, tu oído, tu memoria, tu
+          razonamiento, tus reflejos y tu atención. Son <b>orientativos y de entretenimiento</b>: no son pruebas médicas,
+          no constituyen un diagnóstico y no sustituyen la consulta con un profesional sanitario. Como algunos resultados
+          (por ejemplo, los de vista u oído) pueden considerarse <b>datos de salud</b> (art. 9 RGPD), te explicamos con
+          detalle qué ocurre con ellos.
+        </P>
+
+        <H3>6.1. Qué datos se tratan en los tests</H3>
+        <Table
+          head={['Dato', 'Para qué', 'Base legal', 'Dónde queda']}
+          rows={[
+            [
+              'Tus respuestas y el resultado del test',
+              'Mostrarte tu resultado.',
+              'No hay tratamiento por nuestra parte: se calculan en tu propio dispositivo.',
+              'Solo en tu dispositivo. No los recibimos ni los guardamos, salvo que pidas recibirlos por email (apartado 6.3).',
+            ],
+            [
+              'Nombre, teléfono y, si quieres, correo electrónico y si tienes seguro de salud privado',
+              'Registrar tu solicitud para que un asesor te llame e informe sobre seguros de salud.',
+              <><b>Art. 6.1.a</b> — tu consentimiento al marcar la casilla correspondiente.</>,
+              'En nuestra base de datos de solicitudes, como cualquier otra solicitud.',
+            ],
+            [
+              'Qué test has hecho y desde qué enlace o campaña llegaste',
+              'Saber qué te interesa para atenderte mejor y medir qué campañas funcionan.',
+              <><b>Art. 6.1.a</b>.</>,
+              'Junto a tu solicitud. Nunca incluye tu resultado.',
+            ],
+            [
+              'El resultado del test, solo si pides recibirlo por email',
+              'Redactar y enviarte el correo con tu resultado.',
+              <><b>Art. 9.2.a</b> — consentimiento explícito, con una casilla específica y separada de la anterior, y <b>art. 6.1.a</b>.</>,
+              'No se guarda: se usa únicamente para enviarte el correo (apartado 6.3).',
+            ],
+          ]}
+        />
+
+        <H3>6.2. Por qué te pedimos tus datos para ver el resultado</H3>
+        <P>
+          Al terminar tu primer test, para ver el resultado te pedimos tus datos de contacto y que aceptes que un asesor te
+          llame para informarte sobre seguros de salud. Solo te lo pedimos <b>una vez</b>: los siguientes tests que hagas
+          desde el mismo dispositivo te muestran el resultado directamente. Puedes <b>retirar tu consentimiento</b> en
+          cualquier momento escribiendo a{' '}
+          <a href={`mailto:${TITULAR.emailPrivacidad}`} style={link}>{TITULAR.emailPrivacidad}</a>, y dejaremos de
+          llamarte.
+        </P>
+
+        <H3>6.3. Envío del resultado por email</H3>
+        <UL>
+          <li>
+            Solo te enviamos tu resultado por email si nos das tu correo <b>y</b> marcas la casilla específica «Envíame mis
+            resultados por email». Si no la marcas, tu resultado no sale de tu dispositivo.
+          </li>
+          <li>
+            Ese consentimiento cubre el test que acabas de hacer y los que hagas después <b>desde el mismo dispositivo</b>.
+          </li>
+          <li>
+            Tu resultado viaja cifrado (HTTPS) hasta nuestro servidor, que redacta el correo y lo envía a través de nuestro
+            proveedor de correo electrónico, <b>Resend, Inc.</b>, que actúa como encargado del tratamiento (apartado 9.2).
+            El resultado <b>no se guarda en nuestra base de datos ni en tu ficha de cliente</b>. Nuestro proveedor de
+            correo conserva el registro técnico del envío durante el plazo limitado que establecen sus condiciones.
+          </li>
+          <li>
+            Nuestro servidor solo envía resultados a correos que han pasado por el registro, comprobándolo con un código de
+            verificación. Así nadie puede usar esta web para enviar correos a direcciones ajenas.
+          </li>
+          <li>
+            Puedes dejar de recibirlos en cualquier momento desde el enlace de baja que incluye cada correo, escribiendo a{' '}
+            <a href={`mailto:${TITULAR.emailPrivacidad}`} style={link}>{TITULAR.emailPrivacidad}</a> o borrando los datos de
+            este sitio en tu navegador.
+          </li>
+        </UL>
+
+        <H3>6.4. Qué se guarda en tu dispositivo</H3>
+        <P>
+          Para no pedirte tus datos en cada test, guardamos en el almacenamiento local de tu navegador (localStorage) tu
+          nombre, la lista de tests que has hecho y, si pediste recibir tus resultados por email, tu correo y su código de
+          verificación. Se trata de almacenamiento <b>técnico, necesario para el servicio que nos pides</b> (art. 22.2
+          LSSI-CE), que no se usa con fines publicitarios. Puedes borrarlo en cualquier momento eliminando los datos de este
+          sitio en tu navegador. Más detalle en la <a href="/dkv/cookies" style={link}>Política de Cookies</a>.
+        </P>
+
+        <H3>6.5. Garantías</H3>
+        <UL>
+          <li>
+            <b>Tus resultados no afectan a tu seguro.</b> Nunca se usan para calcular el precio de un seguro, para valorar
+            tu aceptación como cliente ni para elaborar perfiles, y no se comunican a la entidad aseguradora.
+          </li>
+          <li>
+            <b>El asesor no ve tus resultados.</b> En tu solicitud solo consta qué test has hecho, no lo que has obtenido.
+          </li>
+          <li>
+            <b>No son un diagnóstico.</b> Los resultados dependen de tu pantalla, tus auriculares y las condiciones en que
+            hagas el test. Si algo te preocupa, consulta con un profesional sanitario.
+          </li>
+          <li>
+            <b>Solo para mayores de edad.</b> Los tests están dirigidos a mayores de 18 años. Si eres menor, no nos facilites
+            tus datos.
+          </li>
+        </UL>
+      </Seccion>
+
+      <Seccion titulo="7. Finalidades y bases legales del tratamiento">
         <P>
           El RGPD exige que todo tratamiento se apoye en una base jurídica válida (art. 6). Estas son, con detalle, cada
           una de nuestras finalidades y la base legal concreta que las ampara:
@@ -261,6 +378,11 @@ export default function PrivacidadPage() {
               'Gestionar la mediación del seguro y, en su caso, tramitar la contratación con la entidad aseguradora.',
               <><b>Art. 6.1.b</b> — ejecución de la relación precontractual y contractual.</>,
               'No podremos tramitar la póliza.',
+            ],
+            [
+              'Permitirte hacer los tests de salud express, registrar tu solicitud para que un asesor te llame y, si lo pides, enviarte tu resultado por email.',
+              <><b>Art. 6.1.a</b> — tu consentimiento. Para el envío del resultado, <b>art. 9.2.a</b> — consentimiento explícito.</>,
+              'Sin el registro no se muestra el resultado del primer test; sin la casilla del email, no te lo enviamos. Puedes retirar el consentimiento cuando quieras.',
             ],
             [
               'Enviarte información comercial sobre productos aseguradores similares a los que ya has solicitado.',
@@ -295,7 +417,7 @@ export default function PrivacidadPage() {
           ]}
         />
 
-        <H3>6.1. Sobre el interés legítimo: la ponderación realizada</H3>
+        <H3>7.1. Sobre el interés legítimo: la ponderación realizada</H3>
         <P>
           Cuando nos basamos en el interés legítimo (art. 6.1.f) para enviarte información comercial de productos
           similares, el RGPD nos exige realizar previamente una <b>ponderación</b> entre ese interés y tus derechos y
@@ -317,7 +439,7 @@ export default function PrivacidadPage() {
           <a href={`mailto:${TITULAR.emailPrivacidad}`} style={link}>{TITULAR.emailPrivacidad}</a>.
         </P>
 
-        <H3>6.2. Decisiones automatizadas y elaboración de perfiles</H3>
+        <H3>7.2. Decisiones automatizadas y elaboración de perfiles</H3>
         <P>
           <b>No adoptamos decisiones basadas únicamente en tratamientos automatizados</b> que produzcan efectos jurídicos
           sobre ti o te afecten significativamente de modo similar, en el sentido del art. 22 del RGPD. Tampoco elaboramos
@@ -326,7 +448,7 @@ export default function PrivacidadPage() {
         </P>
       </Seccion>
 
-      <Seccion titulo="7. Plazos de conservación">
+      <Seccion titulo="8. Plazos de conservación">
         <P>
           Conservamos tus datos únicamente durante el tiempo necesario para cumplir la finalidad para la que se
           recogieron. Después, aplicamos el <b>bloqueo</b> previsto en el art. 32 de la LOPDGDD: los datos se conservan
@@ -344,6 +466,8 @@ export default function PrivacidadPage() {
             ['Prueba del consentimiento y del ejercicio de derechos', 'Mientras pueda exigirse responsabilidad', 'Responsabilidad proactiva (art. 5.2 RGPD)'],
             ['Datos de navegación (cookies)', 'Según la duración de cada cookie (máx. 2 años)', 'Ver Política de Cookies'],
             ['Conversaciones del chatbot', 'No se almacenan salvo que solicites que te llamemos', 'Minimización de datos (art. 5.1.c RGPD)'],
+            ['Solicitudes hechas desde los tests de salud (contacto y test realizado)', 'Hasta 1 año desde el último contacto', 'Principio de limitación del plazo de conservación (art. 5.1.e RGPD)'],
+            ['Resultados de los tests de salud', 'No se conservan en nuestros sistemas: se usan solo para enviarte el correo, si lo pides', 'Minimización de datos (art. 5.1.c RGPD)'],
           ]}
         />
         <P>
@@ -352,8 +476,8 @@ export default function PrivacidadPage() {
         </P>
       </Seccion>
 
-      <Seccion titulo="8. Destinatarios de tus datos">
-        <H3>8.1. Cesiones y comunicaciones</H3>
+      <Seccion titulo="9. Destinatarios de tus datos">
+        <H3>9.1. Cesiones y comunicaciones</H3>
         <P>Comunicamos tus datos únicamente cuando es imprescindible para prestarte el servicio o por imperativo legal:</P>
         <Table
           head={['Destinatario', 'Motivo', 'Base legal']}
@@ -372,7 +496,7 @@ export default function PrivacidadPage() {
           los facilitaste. Nunca. No trabajamos con «brokers de datos» ni con listas de marketing.
         </Nota>
 
-        <H3>8.2. Encargados del tratamiento</H3>
+        <H3>9.2. Encargados del tratamiento</H3>
         <P>
           Contamos con proveedores tecnológicos que acceden a los datos por cuenta nuestra, actuando como{' '}
           <b>encargados del tratamiento</b>. Con todos ellos tenemos suscrito el contrato exigido por el <b>art. 28 del
@@ -387,6 +511,7 @@ export default function PrivacidadPage() {
             ['Google Ireland Ltd.', 'Analytics, Google Ads y asistente virtual (Gemini)', 'UE / EE. UU.', <A key="g" href="https://business.safety.google/gdprprocessorterms/">business.safety.google</A>],
             ['Meta Platforms Ireland Ltd.', 'Medición publicitaria (Meta Pixel)', 'UE / EE. UU.', <A key="m" href="https://www.facebook.com/legal/terms/dataprocessing">facebook.com/legal/terms</A>],
             ['Microsoft Ireland Operations Ltd.', 'Analítica de experiencia (Clarity)', 'UE / EE. UU.', <A key="ms" href="https://privacy.microsoft.com/es-es/privacystatement">privacy.microsoft.com</A>],
+            ['Resend, Inc.', 'Envío de correos electrónicos (confirmaciones y resultados de los tests de salud)', 'EE. UU.', <A key="r" href="https://resend.com/legal/dpa">resend.com/legal/dpa</A>],
           ]}
         />
         <P>
@@ -396,7 +521,7 @@ export default function PrivacidadPage() {
         </P>
       </Seccion>
 
-      <Seccion titulo="9. Transferencias internacionales de datos">
+      <Seccion titulo="10. Transferencias internacionales de datos">
         <P>
           Algunos de los proveedores anteriores pueden tratar datos <b>fuera del Espacio Económico Europeo (EEE)</b>,
           principalmente en Estados Unidos. Toda transferencia internacional se realiza con alguna de las garantías
@@ -420,7 +545,7 @@ export default function PrivacidadPage() {
         </P>
       </Seccion>
 
-      <Seccion titulo="10. Tus derechos" abierto>
+      <Seccion titulo="11. Tus derechos">
         <P>
           El RGPD te reconoce los siguientes derechos, que puedes ejercer de forma <b>gratuita</b> y en cualquier momento:
         </P>
@@ -438,7 +563,7 @@ export default function PrivacidadPage() {
           ]}
         />
 
-        <H3>10.1. Cómo ejercerlos</H3>
+        <H3>11.1. Cómo ejercerlos</H3>
         <P>
           Puedes ejercerlos por <b>correo electrónico</b> a{' '}
           <a href={`mailto:${TITULAR.emailPrivacidad}`} style={link}>{TITULAR.emailPrivacidad}</a> o por{' '}
@@ -452,8 +577,9 @@ export default function PrivacidadPage() {
           <li>Si actúas mediante representante, <b>documento que acredite la representación</b>.</li>
         </UL>
 
-        <H3>10.2. Modelo de solicitud (puedes copiarlo)</H3>
-        <P>Para facilitártelo, aquí tienes un modelo listo para copiar, rellenar y enviarnos:</P>
+        <H3>11.2. Modelo de solicitud (puedes copiarlo)</H3>
+        <P>Para facilitártelo, tienes un modelo listo para copiar, rellenar y enviarnos:</P>
+        <Plegable titulo="Ver modelo de solicitud">
         <Pre>{`Para: ${TITULAR.emailPrivacidad}
 Asunto: Ejercicio de derechos en materia de protección de datos
 
@@ -463,8 +589,12 @@ y dirección a efectos de notificaciones en ____________________________,
 EXPONE que, conforme al Reglamento (UE) 2016/679, desea ejercer el
 siguiente derecho ante ${TITULAR.nombre}:
 
-  [ ] Acceso          [ ] Rectificación    [ ] Supresión
-  [ ] Limitación      [ ] Portabilidad     [ ] Oposición
+  [ ] Acceso
+  [ ] Rectificación
+  [ ] Supresión
+  [ ] Limitación
+  [ ] Portabilidad
+  [ ] Oposición
   [ ] Retirada del consentimiento
 
 Detalle de la solicitud:
@@ -479,8 +609,9 @@ Adjunta: copia del documento de identidad.
 En ______________, a ____ de ______________ de 20____.
 
 Firma:`}</Pre>
+        </Plegable>
 
-        <H3>10.3. Plazos de respuesta</H3>
+        <H3>11.3. Plazos de respuesta</H3>
         <P>
           Responderemos en el plazo máximo de <b>un mes</b> desde la recepción de tu solicitud (art. 12.3 RGPD). Ese
           plazo puede prorrogarse <b>dos meses adicionales</b> si la solicitud es especialmente compleja o si recibimos un
@@ -492,7 +623,7 @@ Firma:`}</Pre>
           fuera manifiestamente infundada o excesiva, especialmente por repetitiva, y en tal caso deberíamos justificarlo.
         </P>
 
-        <H3>10.4. Reclamación ante la autoridad de control</H3>
+        <H3>11.4. Reclamación ante la autoridad de control</H3>
         <P>
           Si consideras que no hemos atendido correctamente tu solicitud o que el tratamiento vulnera la normativa, puedes
           presentar una reclamación ante la <b>Agencia Española de Protección de Datos</b>, autoridad de control
@@ -515,13 +646,13 @@ Firma:`}</Pre>
         </P>
       </Seccion>
 
-      <Seccion titulo="11. Medidas de seguridad">
+      <Seccion titulo="12. Medidas de seguridad">
         <P>
           Conforme al <b>art. 32 del RGPD</b>, aplicamos medidas técnicas y organizativas apropiadas al riesgo, teniendo
           en cuenta el estado de la técnica, los costes de aplicación y la naturaleza, alcance, contexto y fines del
           tratamiento:
         </P>
-        <H3>11.1. Medidas técnicas</H3>
+        <H3>12.1. Medidas técnicas</H3>
         <Table
           head={['Medida', 'En qué consiste']}
           rows={[
@@ -534,10 +665,11 @@ Firma:`}</Pre>
             ['Anonimización de IP', 'Google Analytics está configurado con anonimización de la dirección IP.'],
             ['Enmascarado de formularios', 'La herramienta de analítica de experiencia enmascara automáticamente lo que escribes, de modo que no registra tus datos personales.'],
             ['Consentimiento previo', 'Ningún script de analítica o publicidad se carga antes de que aceptes las cookies.'],
+            ['Tests de salud', 'Los resultados se calculan en tu dispositivo. Si pides recibirlos por email, el servidor solo los envía a correos verificados en el registro y no los almacena.'],
             ['Copias de seguridad', 'Copias periódicas automatizadas con capacidad de restauración.'],
           ]}
         />
-        <H3>11.2. Medidas organizativas</H3>
+        <H3>12.2. Medidas organizativas</H3>
         <UL>
           <li>Acceso a los datos limitado al personal que lo necesita para desempeñar su función.</li>
           <li><b>Deber de confidencialidad</b> del personal, que subsiste incluso tras finalizar la relación (art. 5.1.f RGPD y art. 5 LOPDGDD).</li>
@@ -548,7 +680,7 @@ Firma:`}</Pre>
           <li>Registro de actividad del sistema de gestión para detectar accesos indebidos.</li>
         </UL>
 
-        <H3>11.3. Violaciones de seguridad</H3>
+        <H3>12.3. Violaciones de seguridad</H3>
         <P>
           Si se produjera una violación de la seguridad que afecte a tus datos, la notificaremos a la Agencia Española de
           Protección de Datos <b>en un plazo máximo de 72 horas</b> desde que tengamos constancia de ella (art. 33 RGPD),
@@ -565,7 +697,7 @@ Firma:`}</Pre>
         </P>
       </Seccion>
 
-      <Seccion titulo="12. Comunicaciones comerciales">
+      <Seccion titulo="13. Comunicaciones comerciales">
         <P>
           Conforme al <b>art. 21 de la LSSI-CE</b>, solo te enviaremos comunicaciones comerciales por medios electrónicos
           si nos has autorizado expresamente o si existe una relación previa en la que facilitaste tus datos para
@@ -585,7 +717,7 @@ Firma:`}</Pre>
         </P>
       </Seccion>
 
-      <Seccion titulo="13. Preguntas frecuentes sobre privacidad">
+      <Seccion titulo="14. Preguntas frecuentes sobre privacidad">
         <H3>¿Vais a vender mis datos?</H3>
         <P>No. Nunca vendemos, alquilamos ni cedemos datos a terceros con fines comerciales ajenos. Los datos se usan exclusivamente para asesorarte sobre tu seguro.</P>
 
@@ -608,7 +740,10 @@ Firma:`}</Pre>
         <P>Puedes retirarlo cuando quieras desde el botón habilitado en la <a href="/dkv/cookies" style={link}>Política de Cookies</a>. Es tan fácil como aceptarlas.</P>
 
         <H3>¿Tratáis datos de mi salud?</H3>
-        <P>No a través de esta web. Si contratas una póliza y la aseguradora requiere un cuestionario médico, esos datos los tratará ella directamente, con sus propias garantías.</P>
+        <P>Solo si haces uno de nuestros tests de salud y pides recibir el resultado por email: lo usamos únicamente para enviártelo y no lo guardamos (sección 6). Si contratas una póliza y la aseguradora requiere un cuestionario médico, esos datos los tratará ella directamente, con sus propias garantías.</P>
+
+        <H3>¿El asesor ve los resultados de mis tests? ¿Afectan al precio de mi seguro?</H3>
+        <P>No. Tu resultado se calcula en tu móvil: en tu solicitud solo consta qué test has hecho. Los resultados nunca se usan para calcular precios ni se comunican a la aseguradora.</P>
 
         <H3>¿Dónde están guardados físicamente mis datos?</H3>
         <P>La base de datos con las solicitudes está alojada en la Unión Europea, concretamente en Fráncfort (Alemania).</P>
@@ -617,7 +752,7 @@ Firma:`}</Pre>
         <P>Sí, es tu derecho de acceso. Escríbenos con copia de tu DNI y te enviaremos toda la información en el plazo máximo de un mes.</P>
       </Seccion>
 
-      <Seccion titulo="14. Redes sociales y enlaces a terceros">
+      <Seccion titulo="15. Redes sociales y enlaces a terceros">
         <P>
           Si interactúas con nosotros a través de redes sociales o servicios de mensajería (por ejemplo, WhatsApp), la
           plataforma correspondiente trata tus datos conforme a <b>sus propias políticas de privacidad</b>, sobre las que
@@ -630,7 +765,7 @@ Firma:`}</Pre>
         </P>
       </Seccion>
 
-      <Seccion titulo="15. Veracidad de los datos y obligaciones del usuario">
+      <Seccion titulo="16. Veracidad de los datos y obligaciones del usuario">
         <P>
           Los datos que nos facilitas deben ser <b>veraces, exactos y estar actualizados</b>. Te comprometes a
           comunicarnos cualquier modificación para que podamos mantenerlos al día, conforme al principio de exactitud del
@@ -643,7 +778,7 @@ Firma:`}</Pre>
         </P>
       </Seccion>
 
-      <Seccion titulo="16. Cookies">
+      <Seccion titulo="17. Cookies">
         <P>
           El uso de cookies y tecnologías similares se detalla en nuestra{' '}
           <a href="/dkv/cookies" style={link}>Política de Cookies</a>, donde encontrarás la relación completa de cookies
@@ -652,7 +787,7 @@ Firma:`}</Pre>
         </P>
       </Seccion>
 
-      <Seccion titulo="17. Modificaciones de esta política">
+      <Seccion titulo="18. Modificaciones de esta política">
         <P>
           Podemos actualizar esta política para adaptarla a novedades legislativas, a criterios de las autoridades de
           control o a cambios en nuestros servicios y proveedores. La versión vigente es siempre la publicada en esta

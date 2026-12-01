@@ -71,6 +71,7 @@ export function scoreLead(lead: Lead): Score {
   const origen = fuenteOrigen(lead.fuente)
   if (origen === 'web-dkv' || origen === 'formulario') { score += 12; motivos.push('Rellenó el formulario web') }
   else if (origen === 'chatbot') { score += 9; motivos.push('Conversó con el chatbot') }
+  else if (origen === 'tests') { score += 7; motivos.push('Hizo un test de salud') }
   else if (origen === 'instagram' || origen === 'meta') { score += 5 }
   else score += 2
 

@@ -29,7 +29,7 @@ export const TITULAR = {
   registroMercantil: '[COMPLETAR: Registro Mercantil, tomo, folio y hoja]',
 }
 
-export const ACTUALIZADO = 'julio de 2026'
+export const ACTUALIZADO = 'diciembre de 2026'
 
 /* Muestra el valor solo si está completado; si sigue como placeholder,
    devuelve un texto neutro para que la web no muestre «[COMPLETAR...]». */

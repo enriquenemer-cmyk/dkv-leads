@@ -1,7 +1,7 @@
 import React from 'react'
 import { fuenteOrigen } from '@/lib/supabase'
 import { IgIcon } from '@/components/IgIcon'
-import { Megaphone, Search, Music, Globe, ThumbsUp, MessageCircle, PenLine, Circle, type LucideIcon } from 'lucide-react'
+import { Megaphone, Search, Music, Globe, ThumbsUp, MessageCircle, PenLine, Circle, HeartPulse, type LucideIcon } from 'lucide-react'
 
 // Degradado de Instagram (igual que en el apartado de Instagram).
 const IG_GRADIENT = 'linear-gradient(135deg, #833AB4 0%, #C13584 35%, #E1306C 60%, #F77737 100%)'
@@ -19,6 +19,7 @@ const MAP: Record<string, Estilo> = {
   web:         { label: 'Formulario web', color: '#0F7A63', bg: '#e3f1ec', Icon: Globe },
   meta:        { label: 'Facebook',      color: '#2b6fb0', bg: '#eaf3ff', Icon: ThumbsUp },
   chatbot:     { label: 'Chatbot',       color: '#6b4ab0', bg: '#f0eafa', Icon: MessageCircle },
+  tests:       { label: 'Tests de salud', color: '#728600', bg: '#f3f8dc', Icon: HeartPulse },
   manual:      { label: 'Alta manual',   color: '#6b7a76', bg: '#f0f4f1', Icon: PenLine },
 }
 

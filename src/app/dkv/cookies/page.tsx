@@ -129,13 +129,15 @@ export default function CookiesPage() {
         </UL>
       </Seccion>
 
-      <Seccion titulo="6. Relación detallada de cookies" abierto>
+      <Seccion titulo="6. Relación detallada de cookies">
         <H3>6.1. Cookies técnicas o necesarias (no requieren consentimiento)</H3>
         <Table
           head={['Nombre', 'Titular', 'Finalidad', 'Duración']}
           rows={[
             ['dkv-cookie-consent', 'Propia (localStorage)', 'Recordar si has aceptado o rechazado las cookies, para no volver a mostrarte el aviso en cada visita.', 'Hasta que la borres'],
             ['dkv-attrib', 'Propia (sessionStorage)', 'Recordar durante la sesión desde qué campaña o enlace llegaste, para poder atender mejor tu solicitud.', 'Sesión'],
+            ['dkvTestsLead', 'Propia (localStorage)', 'En los tests de salud: recordar que ya te has registrado (tu nombre y, si pediste recibir tus resultados por email, tu correo y su código de verificación) para no pedirte los datos en cada test.', 'Hasta que la borres'],
+            ['dkvTestsHechos', 'Propia (localStorage)', 'En los tests de salud: recordar qué tests has hecho para marcarlos como «Hecho».', 'Hasta que la borres'],
             ['Cookies de infraestructura', 'Vercel Inc.', 'Balanceo de carga, seguridad frente a ataques y correcto enrutado de las peticiones.', 'Sesión'],
           ]}
         />
@@ -182,7 +184,7 @@ export default function CookiesPage() {
         </P>
       </Seccion>
 
-      <Seccion titulo="7. Qué ocurre exactamente si rechazas" abierto>
+      <Seccion titulo="7. Qué ocurre exactamente si rechazas">
         <P>
           Para que decidas con información completa, esto es lo que cambia según tu elección:
         </P>
@@ -206,7 +208,7 @@ export default function CookiesPage() {
         </Nota>
       </Seccion>
 
-      <Seccion titulo="8. Consentimiento: cómo lo pedimos y cómo lo retiras" abierto>
+      <Seccion titulo="8. Consentimiento: cómo lo pedimos y cómo lo retiras">
         <H3>8.1. Cómo obtenemos tu consentimiento</H3>
         <P>
           La primera vez que entras te mostramos un aviso con información clara sobre el uso de cookies y dos opciones

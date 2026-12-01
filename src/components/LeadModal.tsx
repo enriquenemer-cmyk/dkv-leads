@@ -32,6 +32,7 @@ const ORIGENES = [
   { v: 'instagram', l: 'Instagram' },
   { v: 'meta', l: 'Facebook' },
   { v: 'chatbot', l: 'Chatbot' },
+  { v: 'tests', l: 'Tests de salud' },
   { v: 'manual', l: 'Alta manual' },
 ]
 

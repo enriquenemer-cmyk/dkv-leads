@@ -45,8 +45,19 @@ export default function DashboardPage() {
   }, [])
 
   async function fetchLeads() {
-    const { data } = await supabase.from('leads').select('*').order('created_at', { ascending: false })
-    if (data) setAllLeads(data as Lead[])
+    // Supabase limita a 1000 filas por petición: paginamos para traerlos TODOS
+    // y que los conteos sean exactos aunque haya más de 1000 leads.
+    const CHUNK = 1000
+    const todos: Lead[] = []
+    for (let desde = 0; ; desde += CHUNK) {
+      const { data, error } = await supabase.from('leads').select('*')
+        .order('created_at', { ascending: false })
+        .range(desde, desde + CHUNK - 1)
+      if (error || !data || data.length === 0) break
+      todos.push(...(data as Lead[]))
+      if (data.length < CHUNK) break
+    }
+    setAllLeads(todos)
   }
 
   const leads = useMemo(() => {

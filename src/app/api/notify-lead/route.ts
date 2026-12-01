@@ -86,7 +86,12 @@ export async function POST(req: NextRequest) {
 
   // ---------- (B7) Confirmación automática al LEAD ----------
   const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailLead)
-  if (emailValido) {
+  // Leads de los tests de salud (/test/...): ya han visto su resultado en pantalla y el asesor les llama;
+  // la confirmación genérica ("gracias por tu interés en Test de oído…") no encaja, así que no se envía.
+  const esTest = /^test de /i.test(String(lead.interes ?? '').trim())
+  if (esTest) {
+    resultados.lead = 'omitido (lead de los tests de salud)'
+  } else if (emailValido) {
     const htmlLead = `
       <div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto">
         <div style="background:linear-gradient(135deg,#0a2f27,#0F7A63);padding:28px 24px;border-radius:14px 14px 0 0;color:#fff">

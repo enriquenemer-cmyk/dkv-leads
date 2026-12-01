@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tests de salud express | DKV</title>
+<meta name="description" content="¿Cuántos años tiene tu oído? ¿Tienes memoria de elefante? Tests rápidos de vista, oído, memoria, razonamiento, reflejos y atención.">
+<meta property="og:title" content="Tests de salud express: ¿te atreves?">
+<meta property="og:description" content="Vista, oído, memoria, razonamiento, reflejos y atención. 1-3 minutos cada uno.">
+<meta property="og:image" content="https://ergopymes.com/og-image.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--g:#00564f;--gd:#003b36;--gl:#e3f1ef;--lime:#92ab08;--limed:#728600;--limel:#f3f8dc;--b:#1cb0f6;--bd:#1899d6;--r:#ff4b4b;--rd:#ea2b2b;--rl:#ffdfe0;--y:#ffc800;--yd:#e5a500;--o:#ff9600;--ink:#3c3c3c;--mut:#777;--line:#e5e5e5;--cc:#00564f;--cl:#e3f1ef}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Nunito,system-ui,sans-serif;background:#fff;color:var(--ink);font-weight:700}
+button,input{font-family:inherit}
+a{color:inherit}
+.ic{display:block;flex:none}
+.app{max-width:460px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:20px 18px 26px;display:flex;flex-direction:column}
+.screen{flex:1;display:none;flex-direction:column}
+.screen.on{display:flex;animation:pop .45s cubic-bezier(.3,1.4,.5,1)}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(10px)}to{opacity:1;transform:none}}
+@keyframes bump{50%{transform:scale(1.25)}}
+@keyframes bounce{0%{transform:scale(0) rotate(-30deg)}100%{transform:none}}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-4deg)}}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font:900 1rem Nunito,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--g);box-shadow:0 5px 0 var(--gd);cursor:pointer;transition:transform .08s,box-shadow .08s;text-align:center;text-decoration:none}
+.btn:active{transform:translateY(5px);box-shadow:0 0 0 var(--gd)}
+.btn:disabled{background:#e5e5e5;color:#afafaf;box-shadow:0 5px 0 #cfcfcf;cursor:default;transform:none}
+.btn.lime{background:var(--lime);box-shadow:0 5px 0 var(--limed)}
+.btn.ghost{background:#fff;color:var(--g);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.link{display:block;text-align:center;margin-top:14px;color:var(--g);font-weight:900;font-size:.95rem;text-decoration:none}
+
+/* marca */
+.lockup{display:inline-flex;align-items:stretch;font-size:14px;background:#fff;border-radius:1em;overflow:hidden;box-shadow:0 0 0 1px rgba(38,86,81,.14),0 .6em 1.4em -.8em rgba(38,86,81,.55);text-decoration:none}
+.lockup.sm{font-size:10px;box-shadow:0 0 0 1px rgba(38,86,81,.14)}
+.lockup .lw{display:flex;align-items:center;padding:.9em 1.15em}
+.lockup .lw img{height:1.85em;width:auto;display:block}
+.lockup .ag{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25em;background:#265651;color:#fff;padding:.55em 1.1em;text-align:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:500;font-size:.78em;line-height:1.15}
+.lockup .ag svg{width:1.9em;height:1.9em}
+.brand{display:flex;justify-content:center;margin-top:6px}
+
+/* portada de todos los tests */
+.hubh{text-align:center;margin:22px 0 18px}
+.hubh h1{font-size:2rem;font-weight:900;line-height:1.12}
+.hubh h1 span{color:var(--lime)}
+.hubh p{color:var(--mut);margin-top:8px;line-height:1.45}
+.cards{display:grid;gap:12px}
+.card{display:flex;align-items:center;gap:14px;padding:14px;border-radius:20px;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);background:#fff;cursor:pointer;text-align:left;text-decoration:none;color:var(--ink);transition:transform .08s,box-shadow .08s}
+.card:active{transform:translateY(4px);box-shadow:0 0 0 var(--line)}
+.card .ci{width:56px;height:56px;flex:none;border-radius:16px;display:grid;place-items:center;color:var(--c);background:var(--l);box-shadow:inset 0 -4px 0 rgba(0,0,0,.06)}
+.card b{display:block;font-size:1.05rem;font-weight:900}
+.card small{display:block;color:var(--mut);font-size:.85rem;line-height:1.3;margin-top:2px}
+.card em{margin-left:auto;flex:none;font-style:normal;font-size:.72rem;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--c);background:var(--l);padding:5px 9px;border-radius:9px}
+.card.done em{background:var(--lime);color:#fff}
+
+/* intro de un test */
+.hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:18px 0}
+.mascot{width:150px;height:150px;border-radius:50%;background:var(--cl);display:grid;place-items:center;color:var(--cc);animation:bob 2.6s ease-in-out infinite;box-shadow:inset 0 -10px 0 rgba(0,0,0,.06)}
+.hero h1{font-size:2.1rem;font-weight:900;line-height:1.12}
+.lead{color:var(--mut);font-size:1.05rem;line-height:1.45;max-width:31ch}
+.meta{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.meta span{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;background:var(--cl);color:var(--cc);font-size:.85rem;font-weight:900}
+.foot{text-align:center;color:#afafaf;font-size:.82rem;margin-top:12px;line-height:1.4}
+
+/* ejecución */
+.hd{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.x{width:32px;height:32px;border:0;background:none;color:#afafaf;cursor:pointer;display:grid;place-items:center}
+.bar{flex:1;height:16px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar s{display:block;height:100%;width:0;border-radius:99px;background:var(--lime);transition:width .5s cubic-bezier(.3,1.3,.5,1)}
+.qhead{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.qi{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;color:var(--cc);background:var(--cl);box-shadow:inset 0 -4px 0 rgba(0,0,0,.06)}
+.qc{font-weight:900;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:var(--cc)}
+.qc small{display:block;color:#afafaf;font-size:.75rem;letter-spacing:.04em}
+.q{font-size:1.22rem;font-weight:900;line-height:1.3}
+.hint{color:var(--mut);font-size:.9rem;line-height:1.4;margin-top:6px}
+#stage{margin-top:16px;display:flex;justify-content:center}
+.opts{display:grid;gap:12px;margin-top:18px}
+.opts.g2{grid-template-columns:1fr 1fr}
+.opts.g4{grid-template-columns:repeat(4,1fr)}
+.opt{padding:16px;border-radius:16px;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);background:#fff;font:800 1.05rem Nunito,sans-serif;color:var(--ink);cursor:pointer;text-align:center;transition:transform .08s,box-shadow .08s,background .15s,border-color .15s;animation:pop .35s both}
+.opt:active{transform:translateY(4px);box-shadow:0 0 0 var(--line)}
+.opt.arrow{font-size:1.9rem;padding:12px 0;line-height:1}
+.opt.big{font-size:1.6rem;padding:14px 0}
+.opt.ok{border-color:#b9cc5c;background:var(--limel);color:var(--limed);box-shadow:0 4px 0 #b9cc5c}
+.opt.ko{border-color:#ffb2b2;background:var(--rl);color:var(--rd);box-shadow:0 4px 0 #ffb2b2;animation:shake .35s}
+.opt.pick{border-color:#7fb8b2;background:var(--gl);color:var(--g);box-shadow:0 4px 0 #7fb8b2}
+.spacer{flex:1;min-height:22px}
+.ebox{width:100%;height:210px;display:grid;place-items:center;border-radius:20px;background:#fff;border:2px solid var(--line)}
+.plate{display:block;border-radius:50%;max-width:100%;height:auto}
+.amsler{width:270px;height:270px;max-width:100%;display:block}
+.rx{width:100%;height:250px;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:#fff;font-weight:900;font-size:1.5rem;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;background:var(--g);box-shadow:0 6px 0 var(--gd);padding:16px}
+.rx small{font-size:.95rem;opacity:.85}
+.rx.wait{background:#ea2b2b;box-shadow:0 6px 0 #b31f1f}
+.rx.go{background:#2bb24c;box-shadow:0 6px 0 #1d8a37}
+.rx.early{background:#ff9600;box-shadow:0 6px 0 #d27b00}
+.rxs{display:flex;justify-content:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+.rxs span{padding:6px 10px;border-radius:10px;background:var(--cl);color:var(--cc);font-size:.85rem;font-weight:900}
+.sg{display:grid;gap:6px;width:100%}
+.sg button{aspect-ratio:1;border:0;border-radius:10px;background:#f4f6f5;font:900 1.25rem Nunito,sans-serif;color:#3c3c3c;cursor:pointer;padding:0}
+.sg button.ko{background:var(--rl);animation:shake .3s}
+.sg button.ok{background:var(--limel);color:var(--limed)}
+.timer{margin-top:12px;text-align:center;color:var(--bd);font-weight:900}
+.stw{width:100%;height:150px;display:grid;place-items:center;border-radius:20px;border:2px solid var(--line);font-size:2.6rem;font-weight:900;letter-spacing:.04em}
+.mg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(300px,100%)}
+.mg button{aspect-ratio:1;border:0;border-radius:18px;background:#e7eeec;box-shadow:0 5px 0 #cfdbd8;cursor:pointer;transition:background .12s}
+.mg button.on{background:var(--lime);box-shadow:0 5px 0 var(--limed)}
+.mg button.bad{background:var(--r);box-shadow:0 5px 0 var(--rd)}
+.mg.lockd button{cursor:default}
+.mst{text-align:center;margin-top:14px;font-weight:900;color:var(--g);min-height:1.4em}
+.snd{width:100%;padding:26px 18px;border-radius:24px;background:var(--limel);text-align:center;color:var(--limed)}
+.snd .big{font-size:2.6rem;font-weight:900;line-height:1;margin:8px 0 4px;color:var(--g)}
+.snd .ico{width:76px;height:76px;border-radius:50%;margin:0 auto;background:#fff;display:grid;place-items:center;color:var(--limed)}
+.snd.play .ico{animation:bump .6s infinite}
+.seq{width:100%;padding:22px 14px;border-radius:18px;border:2px solid var(--line);font-size:1.6rem;font-weight:900;text-align:center;letter-spacing:.08em;color:var(--cc)}
+.part{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:20px 18px 28px;transform:translateY(110%);transition:transform .35s cubic-bezier(.3,1.2,.5,1);background:var(--limel)}
+.part.on{transform:none}
+.part .in{max-width:460px;margin:0 auto}
+.part h3{font-size:1.35rem;font-weight:900;margin-bottom:4px;color:var(--limed)}
+.part p{font-weight:800;margin-bottom:16px;color:var(--limed)}
+
+/* cargando */
+.ld{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center}
+.ld .bar{width:80%;flex:none}
+.ld .bar s{background:var(--cc);transition:width 2s ease}
+.ld p{color:var(--mut);font-weight:900;font-size:1.1rem}
+
+/* registro */
+.gate h2{font-size:1.8rem;font-weight:900;line-height:1.15;text-align:center}
+.gate .sub{text-align:center;color:var(--mut);margin-top:8px;line-height:1.45}
+.teaser{position:relative;margin-top:18px;padding:24px 16px;border-radius:22px;background:var(--cl);text-align:center;overflow:hidden}
+.teaser .blur{filter:blur(9px);font-size:3.4rem;font-weight:900;color:var(--cc);line-height:1}
+.teaser .blur small{display:block;font-size:1rem;margin-top:6px}
+.teaser em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal}
+.teaser em span{display:flex;align-items:center;gap:8px;background:#fff;padding:10px 16px;border-radius:14px;font-weight:900;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);color:var(--g)}
+.fld{margin-top:12px}
+.fld input{width:100%;padding:16px;border-radius:16px;border:2px solid var(--line);background:#f7f7f7;font:800 1.02rem Nunito,sans-serif;color:var(--ink);outline:none;transition:border-color .15s,background .15s}
+.fld input::placeholder{color:#afafaf}
+.fld input:focus{border-color:var(--g);background:#fff}
+.fld .e{display:none;color:var(--rd);font-size:.82rem;margin:6px 4px 0}
+.fld.err input{border-color:var(--r);background:var(--rl)}
+.fld.err .e{display:block}
+.segq{margin-top:16px;font-size:.92rem;color:var(--ink);font-weight:900}
+.segq small{color:#afafaf;font-weight:700}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chips button{padding:9px 13px;border-radius:12px;border:2px solid var(--line);background:#fff;font:800 .88rem Nunito,sans-serif;color:var(--ink);cursor:pointer}
+.chips button.on{border-color:var(--g);background:var(--gl);color:var(--g)}
+.ck{position:relative;display:flex;gap:12px;align-items:flex-start;margin-top:16px;font-size:.85rem;color:var(--mut);line-height:1.45;cursor:pointer}
+.ck input{position:absolute;opacity:0;width:0;height:0}
+.ck i{flex:none;width:28px;height:28px;border-radius:9px;border:2px solid var(--line);box-shadow:0 3px 0 var(--line);display:grid;place-items:center;color:transparent;transition:all .15s}
+.ck input:checked+i{background:var(--g);border-color:var(--gd);box-shadow:0 3px 0 var(--gd);color:#fff}
+.ck.err i{border-color:var(--r)}
+.ck.err{color:var(--rd)}
+.ck a{color:var(--g)}
+.shakeit{animation:shake .35s}
+.legal{font-size:.72rem;color:#afafaf;text-align:center;margin-top:14px;line-height:1.4;font-weight:600}
+.err-msg{display:none;color:var(--rd);font-size:.85rem;text-align:center;margin-bottom:10px}
+
+/* resultado */
+.res{text-align:center}
+.medal{width:96px;height:96px;margin:6px auto 0;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--cc);box-shadow:0 7px 0 color-mix(in srgb,var(--cc) 68%,#000),0 0 0 9px var(--cl);animation:bounce .9s cubic-bezier(.3,1.6,.5,1)}
+.res .k{margin-top:22px;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;font-weight:900;color:var(--cc)}
+.res .big{font-size:3.6rem;font-weight:900;line-height:1;margin-top:6px;color:var(--ink)}
+.res .unit{font-size:1.05rem;color:var(--mut);margin-top:4px}
+.pillr{display:inline-block;margin-top:12px;padding:7px 14px;border-radius:99px;font-weight:900;background:var(--cl);color:var(--cc)}
+.pillr.mid{background:#fff1d6;color:#a65f00}.pillr.warn{background:#ffe3e3;color:#c0392b}
+.res>p{color:var(--ink);margin:14px auto 0;max-width:34ch;line-height:1.5;font-weight:700}
+.rows{margin-top:18px;display:grid;gap:10px;text-align:left}
+.row{padding:14px;border-radius:16px;border:2px solid var(--line)}
+.row .t{display:flex;align-items:center;gap:8px;justify-content:space-between;font-weight:900}
+.row .t span{font-size:.75rem;padding:4px 9px;border-radius:99px;background:var(--gl);color:var(--g);white-space:nowrap}
+.row .t span.mid{background:#fff1d6;color:#a65f00}.row .t span.warn{background:#ffe3e3;color:#c0392b}
+.row .v{color:var(--cc);font-weight:900;font-size:.92rem;margin-top:2px}
+.row p{color:var(--mut);font-size:.88rem;line-height:1.45;margin-top:4px}
+.tips{margin-top:16px;padding:16px;border-radius:18px;background:var(--limel);text-align:left}
+.tips h3{font-size:1rem;font-weight:900;color:var(--limed);margin-bottom:8px}
+.tips li{list-style:none;display:flex;gap:8px;font-size:.9rem;line-height:1.45;margin-top:6px;color:var(--ink)}
+.tips li i{flex:none;color:var(--limed);margin-top:2px}
+.scard{margin-top:18px;border-radius:24px;padding:20px 18px;text-align:center;color:#fff;background:linear-gradient(155deg,#16a07a,#00564f 55%,#003b36);box-shadow:0 6px 0 var(--gd)}
+.sc1{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;font-weight:900;color:#c4dc3c}
+.sc2{font-size:2.6rem;font-weight:900;line-height:1.05;margin-top:8px}
+.sc3{font-size:1rem;margin-top:4px;opacity:.9}
+.sc5{margin-top:12px;display:inline-block;background:#c4dc3c;color:#00564f;font-weight:900;padding:6px 14px;border-radius:99px}
+.more{margin-top:22px;text-align:left}
+.more h3{font-size:1.2rem;font-weight:900;margin-bottom:10px;text-align:center}
+.note{font-size:.75rem;color:#afafaf;line-height:1.45;margin-top:14px;text-align:center}
+.mailok{display:none;align-items:center;justify-content:center;gap:8px;margin:14px auto 0;padding:10px 14px;border-radius:14px;background:var(--gl);color:var(--g);font-size:.88rem;font-weight:800;max-width:36ch}
+.mailok.on{display:flex}
+#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cf"></canvas>
+<main class="app">
+
+<!-- Portada con todos los tests -->
+<section id="hub" class="screen">
+  <div class="brand"><a class="lockup" href="/dkv"><span class="lw"><img alt="DKV" src="/dkv-logo-wordmark.png"></span><span class="ag"><svg viewBox="0 0 24 24" fill="none" stroke="#a8bf3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M7.8 12.3l2.9 2.9 5.5-6"/></svg><span>Agente<br>exclusivo DKV</span></span></a></div>
+  <div class="hubh"><h1>Tests de salud <span>express</span></h1><p>Descubre cómo están tu vista, tu oído, tu memoria… Elige uno: cada test dura entre 30 segundos y 3 minutos.</p></div>
+  <div class="cards" id="hubCards"></div>
+  <p class="foot">Tests orientativos y de entretenimiento. No sustituyen una consulta médica.</p>
+</section>
+
+<!-- Intro de un test -->
+<section id="intro" class="screen">
+  <div class="brand"><a class="lockup sm" href="/test"><span class="lw"><img alt="DKV" src="/dkv-logo-wordmark.png"></span></a></div>
+  <div class="hero">
+    <div class="mascot" id="inIc"></div>
+    <h1 id="inH"></h1>
+    <p class="lead" id="inD"></p>
+    <div class="meta" id="inM"></div>
+  </div>
+  <button class="btn" id="start">Empezar</button>
+  <a class="link" href="/test">Ver todos los tests</a>
+  <p class="foot" id="inF"></p>
+</section>
+
+<!-- Ejecución -->
+<section id="test" class="screen">
+  <div class="hd"><button class="x" id="quit" aria-label="Salir" data-i="x"></button><div class="bar"><s id="pb"></s></div></div>
+  <div class="qhead"><div class="qi" id="qi"></div><div class="qc" id="qc"></div></div>
+  <div class="q" id="q"></div>
+  <p class="hint" id="hint"></p>
+  <div id="stage"></div>
+  <div class="opts" id="opts"></div>
+  <div class="spacer"></div>
+</section>
+
+<section id="loading" class="screen">
+  <div class="ld"><div class="mascot" id="ldIc"></div><div class="bar"><s id="lb"></s></div><p>Calculando tu resultado…</p></div>
+</section>
+
+<!-- Registro: para ver el resultado -->
+<section id="gate" class="screen">
+  <div class="gate">
+    <h2>¡Tu resultado está listo!</h2>
+    <p class="sub">Déjanos tus datos para verlo ahora mismo. Solo tendrás que hacerlo una vez: después podrás hacer todos los tests que quieras.</p>
+    <div class="teaser"><div class="blur" id="gBlur"></div><em><span><b data-i="lock" data-s="18"></b>Desbloquea tu resultado</span></em></div>
+    <div class="fld" id="fName"><input id="name" autocomplete="given-name" placeholder="Nombre"><div class="e">Escribe tu nombre</div></div>
+    <div class="fld" id="fPhone"><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Teléfono móvil"><div class="e">Revisa el número de teléfono</div></div>
+    <div class="fld" id="fEmail"><input id="email" type="email" inputmode="email" autocomplete="email" placeholder="Correo electrónico (opcional)"><div class="e">Revisa el correo electrónico</div></div>
+    <p class="segq">¿Tienes seguro de salud privado? <small>(opcional)</small></p>
+    <div class="chips" id="seg"><button type="button" data-v="0">Sí, ya tengo</button><button type="button" data-v="1">No</button><button type="button" data-v="2">No, pero me lo estoy pensando</button></div>
+    <label class="ck" id="fOk"><input type="checkbox" id="ok"><i data-i="check" data-s="16"></i><span>Acepto la <a href="/dkv/privacidad" target="_blank" rel="noopener">política de privacidad</a> y que un asesor de DKV me llame para informarme sobre seguros de salud.</span></label>
+    <label class="ck" id="fMail"><input type="checkbox" id="okMail"><i data-i="check" data-s="16"></i><span><b style="color:#3c3c3c">Envíame mis resultados por email</b> (este test y los que haga después). Consiento que se usen solo para enviármelos: no se guardan.</span></label>
+  </div>
+  <div class="spacer"></div>
+  <p class="err-msg" id="sendErr">No hemos podido enviar tus datos. Revisa tu conexión e inténtalo de nuevo.</p>
+  <button class="btn" id="send" type="button">Ver mi resultado</button>
+  <p class="legal">No guardamos tus resultados: solo tus datos de contacto y qué test has hecho. Si pides recibirlos por email, solo los usamos para enviártelos. Tests dirigidos a mayores de 18 años. <a href="/dkv/privacidad" target="_blank" rel="noopener" style="color:inherit">Más información</a>.</p>
+</section>
+
+<!-- Resultado -->
+<section id="result" class="screen">
+  <div class="res">
+    <div class="medal" id="rIc"></div>
+    <div class="k" id="rK"></div>
+    <div class="big" id="rBig"></div>
+    <div class="unit" id="rUnit"></div>
+    <span class="pillr" id="rLbl"></span>
+    <p id="rTxt"></p>
+    <div class="mailok" id="rMail"></div>
+    <div class="rows" id="rRows"></div>
+    <div class="tips" id="rTips"></div>
+    <div class="scard"><div class="sc1" id="scK"></div><div class="sc2" id="scBig"></div><div class="sc3" id="scSub"></div><div class="sc5">¿Me superas?</div></div>
+    <p class="note">Haz una captura y súbela a tu historia mencionándonos</p>
+    <div style="height:12px"></div>
+    <button class="btn lime" id="share">Retar a un amigo</button>
+    <div class="more"><h3>¿Te atreves con otro test?</h3><div class="cards" id="moreCards"></div></div>
+    <div style="height:18px"></div>
+    <a class="btn ghost" href="/dkv?f=tests">Calcula tu seguro de salud DKV</a>
+    <p class="note">Test orientativo y de entretenimiento: no es una prueba médica ni sustituye la consulta con un profesional sanitario.</p>
+  </div>
+</section>
+</main>
+
+<div class="part" id="part"><div class="in"><h3 id="ptT"></h3><p id="ptP"></p><button class="btn" id="ptNext">Continuar</button></div></div>
+
+<script>
+// ============================================================
+// TESTS DE SALUD EXPRESS
+// Cada test tiene su propio enlace (para una historia de Instagram al día):
+//   ergopymes.com/test/vista · /test/oido · /test/memoria · /test/razonamiento · /test/reflejos · /test/atencion
+//   ergopymes.com/test  -> portada con todos
+// La primera vez, para ver el resultado, la persona deja nombre + teléfono y acepta que la llamen:
+// eso crea el lead en el CRM (/api/lead). Los tests siguientes ya no piden datos.
+// Los RESULTADOS no salen del móvil: al CRM solo llega qué test hizo.
+// ============================================================
+const LEAD_API="/api/lead";
+const BASE_URL="https://ergopymes.com";
+const LS_LEAD="dkvTestsLead",LS_DONE="dkvTestsHechos";
+
+let FUENTE="tests",ATTRIB="";
+try{
+  const sp=new URLSearchParams(location.search);
+  const f=(sp.get("f")||sp.get("fuente")||"").toLowerCase().trim();
+  if(/^[a-z0-9-]{2,24}$/.test(f))FUENTE=f;
+  const parts=["utm_source","utm_medium","utm_campaign","utm_term","utm_content","gclid","fbclid"].map(k=>sp.get(k)?`${k}=${sp.get(k)}`:"").filter(Boolean);
+  let rh="";try{rh=document.referrer?new URL(document.referrer).hostname:"";}catch(e){}
+  if(rh&&!rh.includes("ergopymes"))parts.push("ref="+rh);
+  parts.push("disp="+(innerWidth<768?"movil":"escritorio"));
+  ATTRIB=parts.join(" ");
+}catch(e){}
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+
+// Devuelve la respuesta del servidor ({ok, id, pase?}) o null si no se pudo guardar.
+async function saveLead(lead){
+  for(let i=1;i<=3;i++){
+    try{
+      const r=await fetch(LEAD_API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(lead),keepalive:true});
+      const d=await r.json().catch(()=>({}));
+      if(r.ok&&d.ok)return d;
+      if(r.status>=400&&r.status<500)return null;
+    }catch(e){}
+    await new Promise(res=>setTimeout(res,300*i));
+  }
+  return null;
+}
+// Tests siguientes: envía el resultado por email a quien ya se registró y lo pidió (con su "pase").
+async function emailResultado(){
+  const L=store.get(LS_LEAD,null);
+  if(!L||!L.email||!L.pase)return false;
+  try{
+    const r=await fetch("/api/test-resultado",{method:"POST",headers:{"Content-Type":"application/json"},keepalive:true,
+      body:JSON.stringify({nombre:L.nombre,email:L.email,pase:L.pase,resultado:{test:CUR,datos:R,consentimiento:true}})});
+    return r.ok;
+  }catch(e){return false;}
+}
+
+// ---------- iconos ----------
+const ICO={
+eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ear:'<path d="M6 8.5a6 6 0 0 1 12 0c0 3.5-3 4.5-3 7.5a3 3 0 0 1-6 .5"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.5-1.5 2-1.5 3.5"/>',
+volume:'<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3"/>',
+brain:'<path d="M12 5a3 3 0 0 0-5.5-1.5A3 3 0 0 0 4 8a3 3 0 0 0 0 5 3 3 0 0 0 2.5 4.5A3 3 0 0 0 12 19z"/><path d="M12 5a3 3 0 0 1 5.5-1.5A3 3 0 0 1 20 8a3 3 0 0 1 0 5 3 3 0 0 1-2.5 4.5A3 3 0 0 1 12 19z"/>',
+cube:'<path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/>',
+bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+x:'<path d="M6 6l12 12M18 6 6 18"/>',
+check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+headphones:'<path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>'
+};
+const I=(n,s)=>`<svg class="ic" width="${s||24}" height="${s||24}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${ICO[n]}</svg>`;
+document.querySelectorAll("[data-i]").forEach(e=>e.innerHTML=I(e.dataset.i,+e.dataset.s||24));
+
+// ---------- utilidades ----------
+const $=id=>document.getElementById(id);
+const go=id=>{document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("on",x.id===id));window.scrollTo(0,0);};
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const buzz=t=>{try{navigator.vibrate&&navigator.vibrate(t)}catch(e){}};
+let RUN=0;
+const later=(fn,ms)=>{const my=RUN;return setTimeout(()=>{if(my===RUN)fn();},ms);};
+
+let AC=null;
+function audio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();}catch(e){}return AC;}
+function tone(f,t0,d,vol,type){const a=audio();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(t0||0);o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.08,t+.06);g.gain.setValueAtTime(vol||.08,t+d-.08);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02);}
+const sfx=k=>{try{if(k==="ok"){tone(660,0,.14);tone(990,.09,.22);}else if(k==="ko"){tone(220,0,.22,.08,"triangle");}else if(k==="lvl"){[523,659,784,1046].forEach((f,i)=>tone(f,i*.1,.26));}}catch(e){}};
+
+const cf=$("cf"),cx=cf.getContext("2d");let parts=[],raf=0;
+function burst(X,Y,N){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;const d=devicePixelRatio||1;cf.width=innerWidth*d;cf.height=innerHeight*d;const C=["#92ab08","#00564f","#ffc800","#1cb0f6","#ff4b4b","#ff9600"];for(let i=0;i<N;i++){const a=Math.random()*Math.PI*2,v=4+Math.random()*7;parts.push({x:X*d,y:Y*d,vx:Math.cos(a)*v*d,vy:(Math.sin(a)*v-5)*d,r:(3+Math.random()*4)*d,c:C[i%C.length],l:60+Math.random()*40,rot:Math.random()*6});}if(!raf)loop();}
+function loop(){const d=devicePixelRatio||1;cx.clearRect(0,0,cf.width,cf.height);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.35*d;p.vx*=.98;p.l--;p.rot+=.2;cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.fillStyle=p.c;cx.fillRect(-p.r,-p.r/2,p.r*2,p.r);cx.restore();});parts=parts.filter(p=>p.l>0&&p.y<cf.height+50);if(parts.length)raf=requestAnimationFrame(loop);else{raf=0;cx.clearRect(0,0,cf.width,cf.height);}}
+
+// ---------- piezas comunes de la pantalla de prueba ----------
+let STEP=0,NSTEPS=1;
+const prog=f=>$("pb").style.width=Math.round(clamp((STEP+clamp(f,0,1))/NSTEPS,0,1)*100)+"%";
+const ask=(q,h)=>{$("q").innerHTML=q;$("hint").innerHTML=h||"";$("hint").style.display=h?"block":"none";};
+const stage=h=>{$("stage").innerHTML=h;return $("stage");};
+function options(list,cls,onPick){
+  const o=$("opts");o.className="opts "+(cls||"");
+  o.innerHTML=list.map((t,k)=>`<button class="opt${cls&&cls.includes("arrow")?" arrow":""}${cls&&cls.includes("bigo")?" big":""}" data-k="${k}" style="animation-delay:${k*.04}s">${t}</button>`).join("");
+  o.querySelectorAll(".opt").forEach(b=>b.onclick=()=>onPick(+b.dataset.k,b));
+}
+const lockOpts=()=>$("opts").querySelectorAll(".opt").forEach(x=>x.disabled=true);
+const clearOpts=()=>{$("opts").innerHTML="";$("opts").className="opts";};
+const cleanExtras=()=>["rxs","tmr","mst"].forEach(id=>$(id)&&$(id).remove());
+
+// ============================================================
+// PRUEBAS
+// ============================================================
+/* VISTA 1: agudeza (E girada cada vez más pequeña) */
+function tAgudeza(done){
+  const SIZES=[80,58,42,30,22,16,12];let lvl=0,trial=0,passed=0;
+  ask("¿Hacia dónde apuntan las patas de la E?","Sujeta el móvil a la distancia de tu brazo. Si usas gafas o lentillas, déjatelas puestas.");
+  const show=()=>{
+    if(lvl>=SIZES.length)return done({agudeza:passed});
+    prog((lvl*2+trial)/(SIZES.length*2));
+    const d=rnd(4),s=SIZES[lvl];
+    stage(`<div class="ebox"><svg width="${s}" height="${s}" viewBox="0 0 5 5" style="transform:rotate(${d*90}deg)"><path d="M0 0H5V1H1V2H5V3H1V4H5V5H0Z" fill="#111"/></svg></div>`);
+    options(["↑","→","↓","←"],"g4 arrow",k=>{
+      const ans=[3,0,1,2][k]; // botones ↑ → ↓ ← -> giro de la E (0=→, 1=↓, 2=←, 3=↑)
+      lockOpts();$("opts").children[k].classList.add("pick");
+      later(()=>{if(ans!==d)return done({agudeza:passed});trial++;if(trial===2){trial=0;lvl++;passed=lvl;}show();},220);
+    });
+  };
+  show();
+}
+/* VISTA 2: colores (láminas de puntos generadas al momento) */
+function plate(txt,fig,bg){
+  const S=280,d=Math.min(2,devicePixelRatio||1),cv=document.createElement("canvas");
+  cv.width=cv.height=S*d;cv.style.width=cv.style.height=S+"px";cv.className="plate";
+  const c=cv.getContext("2d");c.scale(d,d);
+  const m=document.createElement("canvas");m.width=m.height=S;const mc=m.getContext("2d");
+  mc.font=`bold ${txt.length>1?150:195}px Arial,Helvetica,sans-serif`;mc.textAlign="center";mc.textBaseline="middle";
+  mc.lineWidth=5;mc.lineJoin="round";mc.strokeText(txt,S/2,S/2+8);mc.fillText(txt,S/2,S/2+8);
+  const md=mc.getImageData(0,0,S,S).data;
+  const inM=(x,y)=>{x|=0;y|=0;return x>=0&&y>=0&&x<S&&y<S&&md[(y*S+x)*4+3]>100;};
+  const R0=S/2-2,ctr=S/2,cell=18,grid=new Map(),list=[];
+  for(let i=0;i<50000&&list.length<3400;i++){
+    const r=(i<3000?3:1.5)+Math.random()*(i<3000?2.6:2.2),a=Math.random()*Math.PI*2,dd=Math.sqrt(Math.random())*(R0-r);
+    const x=ctr+Math.cos(a)*dd,y=ctr+Math.sin(a)*dd,gx=Math.floor(x/cell),gy=Math.floor(y/cell);
+    let ok=true;
+    for(let ix=gx-1;ix<=gx+1&&ok;ix++)for(let iy=gy-1;iy<=gy+1&&ok;iy++){const arr=grid.get(ix+","+iy);if(arr)for(const q of arr){const dx=q.x-x,dy=q.y-y;if(dx*dx+dy*dy<(q.r+r+1)*(q.r+r+1)){ok=false;break;}}}
+    if(!ok)continue;const q={x,y,r};list.push(q);const k=gx+","+gy;if(!grid.has(k))grid.set(k,[]);grid.get(k).push(q);
+  }
+  c.fillStyle="#f4f1ea";c.beginPath();c.arc(ctr,ctr,S/2,0,Math.PI*2);c.fill();
+  list.forEach(q=>{const pal=inM(q.x,q.y)?fig:bg;c.fillStyle=pal[rnd(pal.length)];c.beginPath();c.arc(q.x,q.y,q.r,0,Math.PI*2);c.fill();});
+  return cv;
+}
+function tColores(done){
+  const FIG=["#d9824a","#e0935a","#cf7a45","#e8a066","#d98c5a","#c97444"],BG=["#8fa35a","#9cae62","#a8b56b","#87994f","#b0b873","#9aa35c"];
+  const CF=["#2f5d9e","#3b6aaa","#28508a"],CB=["#cfcfcf","#dadada","#c2c2c2","#e2e2e2"];
+  const POOL=shuffle(["2","3","5","6","7","8","9","15","16","26","29","42","45","57","73","74"]);
+  const PL=[{n:"12",ctrl:true},{n:POOL[0]},{n:POOL[1]},{n:POOL[2]}];
+  let i=0,ctrlOk=false,hits=0;
+  ask("¿Qué número ves dentro del círculo?","Sube el brillo de la pantalla. Si no distingues ningún número, dilo.");
+  const show=()=>{
+    if(i>=PL.length)return done({colores:{control:ctrlOk,aciertos:hits}});
+    prog(i/PL.length);
+    const p=PL[i];stage("").appendChild(plate(p.n,p.ctrl?CF:FIG,p.ctrl?CB:BG));
+    const wrong=shuffle(POOL.slice(3).filter(x=>x!==p.n&&x.length===p.n.length)).slice(0,2);
+    const op=shuffle([p.n,...wrong]);op.push("No veo ningún número");
+    options(op,"g2",(k,b)=>{lockOpts();b.classList.add("pick");const ok=op[k]===p.n;if(p.ctrl)ctrlOk=ok;else if(ok)hits++;later(()=>{i++;show();},250);});
+  };
+  show();
+}
+/* VISTA 3: rejilla de Amsler */
+function tAmsler(done){
+  prog(0);let lines="";for(let k=0;k<=20;k++){const p=k*13.5;lines+=`<path d="M${p} 0V270M0 ${p}H270"/>`;}
+  ask("Tápate un ojo y mira fijamente el punto central. Luego, con el otro ojo.","Sin apartar la mirada del punto: ¿ves alguna línea ondulada, borrosa o alguna zona que falte o se vea más oscura?");
+  stage(`<svg class="amsler" viewBox="0 0 270 270"><rect width="270" height="270" fill="#fff" stroke="#111" stroke-width="2"/><g stroke="#111" stroke-width="1">${lines}</g><circle cx="135" cy="135" r="5" fill="#ea2b2b"/></svg>`);
+  options(["No, todo se ve recto y nítido","Sí, noto algo raro con algún ojo"],"",(k,b)=>{lockOpts();b.classList.add("pick");later(()=>done({amsler:k===1}),250);});
+}
+/* OÍDO: frecuencia más aguda que oyes */
+function tOido(done){
+  const F=[8000,10000,12000,14000,15000,16000,17000,18000];let i=-1,heard=0;
+  clearOpts();
+  const box=(big,txt)=>stage(`<div class="snd"><div class="ico">${I("volume",38)}</div><div class="big">${big}</div><div>${txt}</div></div>`);
+  const play=f=>{tone(f,0,1.3,f>=12000?.14:.1);const s=$("stage").querySelector(".snd");if(s){s.classList.add("play");later(()=>s.classList.remove("play"),1400);}};
+  ask("Pon el volumen a la mitad. Mejor con auriculares.","Primero comprobamos que el sonido funciona. Después pondremos tonos cada vez más agudos.");
+  box("1 kHz","Tono de prueba");
+  options(["Reproducir tono de prueba"],"",()=>{
+    play(1000);
+    options(["Lo oigo","No oigo nada","Repetir"],"",k=>{if(k===2)return play(1000);if(k===1)return done({oido:null});next();});
+  });
+  const next=()=>{
+    i++;if(i>=F.length)return done({oido:heard});
+    prog(i/F.length);const f=F[i];
+    ask("¿Oyes este sonido?","Si dudas, repítelo. Con la edad es normal dejar de oír los tonos más agudos.");
+    box((f/1000)+" kHz",`Tono ${i+1} de ${F.length}`);later(()=>play(f),250);
+    options(["Sí, lo oigo","No lo oigo","Repetir"],"",k=>{if(k===2)return play(f);if(k===1)return done({oido:heard});heard=f;next();});
+  };
+}
+/* MEMORIA: repite la secuencia */
+function tMemoria(done){
+  let len=3,best=0,lives=2,seq=[],pos=0,busy=true;
+  ask("Memoriza las casillas que se iluminan y repítelas en el mismo orden.","Cada acierto añade una casilla más. Tienes 2 vidas.");
+  clearOpts();
+  stage(`<div class="mg lockd" id="mg">${Array.from({length:9},(_,k)=>`<button data-k="${k}" aria-label="Casilla ${k+1}"></button>`).join("")}</div>`);
+  const st=document.createElement("p");st.className="mst";st.id="mst";$("stage").after(st);
+  const B=[...$("mg").children];
+  const flash=(k,cls,ms)=>{B[k].classList.add(cls);later(()=>B[k].classList.remove(cls),ms);};
+  const round=()=>{
+    prog(clamp((len-3)/6,0,1));
+    seq=Array.from({length:len},()=>rnd(9));pos=0;busy=true;$("mg").classList.add("lockd");
+    $("mst").textContent=`Mira bien… (${len} casillas)`;
+    seq.forEach((k,j)=>later(()=>{flash(k,"on",450);tone(330+k*50,0,.18,.05);},700+j*650));
+    later(()=>{busy=false;$("mg").classList.remove("lockd");$("mst").textContent="¡Tu turno!";},700+len*650);
+  };
+  const finish=()=>done({memoria:best});
+  B.forEach(b=>b.onclick=()=>{
+    if(busy)return;const k=+b.dataset.k;
+    if(k===seq[pos]){flash(k,"on",220);tone(330+k*50,0,.12,.05);pos++;
+      if(pos===seq.length){busy=true;best=len;sfx("ok");$("mst").textContent="¡Correcto!";len++;if(len>9)later(finish,700);else later(round,900);}
+    }else{busy=true;flash(k,"bad",500);sfx("ko");buzz(60);lives--;
+      if(lives<=0){$("mst").textContent="¡Fin de la prueba!";later(finish,900);}else{$("mst").textContent="¡Uy! Te queda 1 vida";later(round,1200);}}
+  });
+  round();
+}
+/* RAZONAMIENTO: 10 preguntas tipo test de CI */
+const IQ=[
+ {q:"¿Qué número sigue?",s:"2 · 4 · 8 · 16 · ?",o:["24","30","32","64"],a:2},
+ {q:"¿Qué número sigue?",s:"3 · 6 · 11 · 18 · 27 · ?",o:["36","38","40","35"],a:1},
+ {q:"«Libro» es a «leer» como «tenedor» es a…",o:["Cocina","Comer","Cuchillo","Plato"],a:1},
+ {q:"¿Qué letra sigue?",s:"A · C · F · J · O · ?",o:["T","U","V","S"],a:1},
+ {q:"Todos los zorks son plinks. Algunos plinks son trons. ¿Algunos zorks son seguro trons?",o:["Sí, siempre","No necesariamente","Nunca"],a:1},
+ {q:"¿Cuál no pertenece al grupo?",o:["Cuadrado","Triángulo","Círculo","Cubo"],a:3},
+ {q:"¿Qué número sigue?",s:"1 · 1 · 2 · 3 · 5 · 8 · ?",o:["11","12","13","15"],a:2},
+ {q:"¿Qué figura sigue?",s:"◐ ◓ ◑ ◒ ?",o:["◐","◓","◑","◒"],a:0,big:true},
+ {q:"5 máquinas hacen 5 piezas en 5 minutos. ¿Cuánto tardan 100 máquinas en hacer 100 piezas?",o:["5 minutos","20 minutos","100 minutos","1 minuto"],a:0},
+ {q:"Un bate y una pelota cuestan 1,10 € en total. El bate cuesta 1 € más que la pelota. ¿Cuánto cuesta la pelota?",o:["0,10 €","0,05 €","0,15 €","1 €"],a:1}
+];
+function tIQ(done){
+  let i=0,hits=0;const t0=performance.now();
+  const show=()=>{
+    if(i>=IQ.length)return done({iq:{aciertos:hits,seg:Math.round((performance.now()-t0)/1000)}});
+    prog(i/IQ.length);const x=IQ[i];
+    ask(`${x.q}`,`Pregunta ${i+1} de ${IQ.length}`);
+    stage(x.s?`<div class="seq">${x.s}</div>`:"");
+    options(x.o,(x.o.length===4&&x.o.every(o=>o.length<=12)?"g2":"")+(x.big?" bigo":""),(k,b)=>{
+      lockOpts();const ok=k===x.a;if(ok){hits++;b.classList.add("ok");sfx("ok");}else{b.classList.add("ko");$("opts").children[x.a].classList.add("ok");sfx("ko");buzz(40);}
+      i++;later(show,ok?450:1100);
+    });
+  };
+  show();
+}
+/* REFLEJOS: tiempo de reacción */
+function tReflejos(done){
+  const N=5;let times=[],state="ready",t0=0,tm=null;
+  ask("Toca el recuadro en cuanto se ponga verde.","Haremos 5 intentos. ¡No te adelantes!");
+  clearOpts();stage(`<div class="rx" id="rx"></div>`);
+  const rx=$("rx"),ex=document.createElement("div");ex.className="rxs";ex.id="rxs";$("stage").after(ex);
+  const set=(s,h)=>{state=s;rx.className="rx "+s;rx.innerHTML=h;};
+  set("ready",`Toca para empezar<small>Intento 1 de ${N}</small>`);
+  rx.addEventListener("pointerdown",e=>{
+    e.preventDefault();
+    if(state==="ready"||state==="early"||state==="shown"){set("wait","Espera al verde…");tm=later(()=>{set("go","¡TOCA!");t0=performance.now();},1200+Math.random()*2300);}
+    else if(state==="wait"){clearTimeout(tm);buzz(60);set("early","¡Demasiado pronto!<small>Toca para repetir</small>");}
+    else if(state==="go"){
+      const t=Math.round(performance.now()-t0);times.push(t);$("rxs").innerHTML=times.map(x=>`<span>${x} ms</span>`).join("");prog(times.length/N);
+      if(times.length>=N){set("shown",`${t} ms`);rx.style.pointerEvents="none";const avg=Math.round(times.reduce((a,b)=>a+b,0)/times.length);later(()=>done({reflejos:avg}),700);}
+      else set("shown",`${t} ms<small>Toca para el intento ${times.length+1} de ${N}</small>`);
+    }
+  });
+}
+/* ATENCIÓN 1: encuentra el diferente */
+function tBusqueda(done){
+  const ROUNDS=[{n:5,a:"O",b:"Q"},{n:6,a:"E",b:"F"},{n:7,a:"9",b:"6"}];let r=0,total=0,t0=0,tick=null;
+  ask("Encuentra y toca el símbolo diferente.","3 rondas, cada una más difícil. Cuenta el tiempo: cada fallo suma 1 segundo.");
+  clearOpts();
+  const show=()=>{
+    if(r>=ROUNDS.length){clearInterval(tick);$("tmr")&&$("tmr").remove();return done({busqueda:Math.round(total*10)/10});}
+    prog(r/ROUNDS.length);
+    const R0=ROUNDS[r],cells=R0.n*R0.n,odd=rnd(cells);
+    stage(`<div class="sg" style="grid-template-columns:repeat(${R0.n},1fr)">${Array.from({length:cells},(_,k)=>`<button data-k="${k}" style="font-size:${R0.n>6?1.05:1.25}rem">${k===odd?R0.b:R0.a}</button>`).join("")}</div>`);
+    if(!$("tmr")){const t=document.createElement("p");t.className="timer";t.id="tmr";$("stage").after(t);}
+    let pen=0;t0=performance.now();clearInterval(tick);
+    tick=setInterval(()=>{const el=$("tmr");if(el)el.textContent=(total+(performance.now()-t0)/1000+pen).toFixed(1)+" s";else clearInterval(tick);},100);
+    $("stage").querySelectorAll(".sg button").forEach(b=>b.onclick=()=>{
+      if(+b.dataset.k===odd){b.classList.add("ok");sfx("ok");total+=(performance.now()-t0)/1000+pen;r++;later(show,350);}
+      else{b.classList.remove("ko");void b.offsetWidth;b.classList.add("ko");pen+=1;buzz(30);}
+    });
+  };
+  show();
+}
+/* ATENCIÓN 2: efecto Stroop */
+function tStroop(done){
+  const C=[{n:"ROJO",c:"#e53935"},{n:"AZUL",c:"#1e6fd9"},{n:"VERDE",c:"#2e9d4a"},{n:"AMARILLO",c:"#e0a800"}];
+  const N=8;let i=0,hits=0,times=[],t0=0;
+  ask("Toca el COLOR en el que está escrita la palabra, no lo que pone.","Rápido pero sin fallar: cuentan aciertos y velocidad.");
+  const show=()=>{
+    if(i>=N){const ms=Math.round(times.reduce((a,b)=>a+b,0)/times.length);return done({stroop:{aciertos:hits,ms}});}
+    prog(i/N);const w=rnd(4);let ink=rnd(4);while(ink===w)ink=rnd(4);
+    stage(`<div class="stw" style="color:${C[ink].c}">${C[w].n}</div>`);t0=performance.now();
+    options(C.map(x=>x.n.charAt(0)+x.n.slice(1).toLowerCase()),"g2",(k,b)=>{
+      times.push(performance.now()-t0);lockOpts();
+      if(k===ink){hits++;b.classList.add("ok");sfx("ok");}else{b.classList.add("ko");sfx("ko");buzz(40);}
+      i++;later(show,330);
+    });
+  };
+  show();
+}
+
+// ============================================================
+// RESULTADOS (se calculan en el móvil y no se envían a ningún sitio)
+// ============================================================
+const edadOido=hz=>hz>=17000?"menos de 25":hz>=16000?"25-30":hz>=15000?"30-40":hz>=14000?"40-50":hz>=12000?"50-60":"más de 60";
+function result(id,R){
+  switch(id){
+  case "vista":{
+    const ag=R.agudeza,co=R.colores;
+    const rows=[
+      ag>=6?["Agudeza visual",`Nivel ${ag} de 7`,"ok","Muy buena","Distinguiste figuras muy pequeñas sin problema."]
+       :ag>=4?["Agudeza visual",`Nivel ${ag} de 7`,"mid","Buena","Te costaron las figuras más pequeñas. Si fuerzas la vista o te cansas al leer, coméntalo en tu próxima revisión."]
+       :["Agudeza visual",`Nivel ${ag} de 7`,"warn","Conviene revisarla","Te costó distinguir figuras de tamaño medio. Te recomendamos una revisión con un óptico u oftalmólogo."],
+      !co.control?["Visión de los colores","No concluyente","mid","Repetir","La lámina de control no salió bien: puede ser la pantalla o el brillo. Repite con el brillo al máximo."]
+       :co.aciertos===3?["Visión de los colores","3 de 3 láminas","ok","Sin dificultades","Distinguiste todos los números ocultos."]
+       :co.aciertos===2?["Visión de los colores","2 de 3 láminas","mid","Revisable","Fallaste una lámina. Puede ser la pantalla o la luz; si dudas, un especialista puede hacerte un test completo."]
+       :["Visión de los colores",`${co.aciertos} de 3 láminas`,"warn","Conviene revisarla","Te costó ver los números en rojos y verdes. Un oftalmólogo puede confirmarlo con una prueba completa."],
+      R.amsler?["Rejilla de Amsler","Notaste alteraciones","warn","Consúltalo","Ver líneas onduladas o zonas borrosas es motivo para consultar con un oftalmólogo, sobre todo si es algo nuevo."]
+       :["Rejilla de Amsler","Sin alteraciones","ok","Normal","No viste líneas onduladas ni zonas borrosas."]
+    ];
+    const sc=Math.round((ag/7*100+(co.control?co.aciertos/3*100:70)+(R.amsler?40:100))/3);
+    const warn=rows.some(r=>r[2]==="warn");
+    return {k:"Tu vista",big:sc,unit:"de 100 puntos",lvl:warn?"warn":sc>=80?"ok":"mid",label:warn?"Te recomendamos una revisión":sc>=80?"¡Muy buena vista!":"Buena, con algún detalle",
+      txt:"Así ha salido cada prueba:",rows,
+      tips:["Revisa tu vista cada 1 o 2 años, aunque veas bien.","Regla 20-20-20: cada 20 minutos de pantalla, mira 20 segundos algo a unos 6 metros.","Usa gafas de sol homologadas al aire libre."],
+      share:{k:"Test de vista",big:`${sc}/100`,sub:"en mi test de vista express"}};}
+  case "oido":{
+    if(R.oido===null)return null;
+    if(R.oido===0)return {k:"La edad de tu oído",big:"?",unit:"no oíste los tonos desde 8 kHz",lvl:"mid",label:"No concluyente",txt:"Puede deberse al altavoz del móvil o al volumen. Prueba con auriculares. Si notas que te cuesta oír, consulta con un otorrino.",rows:[],tips:["Con auriculares, sigue la regla 60/60: como mucho 60 % del volumen durante 60 minutos seguidos."],share:{k:"Test de oído",big:"¿Y tú?",sub:"¿Cuántos años tiene tu oído?"}};
+    const e=edadOido(R.oido),ok=R.oido>=15000;
+    return {k:"La edad de tu oído",big:e,unit:"años",lvl:ok?"ok":R.oido>=12000?"mid":"warn",label:`Oyes hasta ${R.oido/1000} kHz`,
+      txt:"Con la edad es normal dejar de oír los tonos más agudos. El resultado depende mucho de los auriculares o del altavoz: tómalo como orientativo."+(R.oido<=12000?" Si te cuesta seguir conversaciones, un otorrino puede hacerte una audiometría.":""),
+      rows:[],tips:["Con auriculares, sigue la regla 60/60: como mucho 60 % del volumen durante 60 minutos seguidos.","En conciertos o sitios ruidosos, usa tapones y aléjate de los altavoces.","Si notas pitidos o te cuesta oír, no lo dejes pasar: consulta con un otorrino."],
+      share:{k:"Test de oído",big:`${e} años`,sub:"tiene mi oído. ¿Y el tuyo?"}};}
+  case "memoria":{
+    const m=R.memoria,l=m>=7?["ok","¡Memoria de elefante!"]:m>=5?["ok","Muy buena memoria"]:m>=4?["mid","Memoria normal"]:["mid","Con margen de mejora"];
+    return {k:"Tu memoria",big:m,unit:"casillas seguidas",lvl:l[0],label:l[1],txt:"La mayoría de adultos recuerda secuencias de entre 5 y 7 elementos.",rows:[],
+      tips:["Asocia cada dato nuevo a una imagen y repásalo antes de dormir.","Dormir 7-9 horas consolida lo que aprendes durante el día.","Aprender algo nuevo (un idioma, un instrumento) mantiene la memoria en forma."],
+      share:{k:"Test de memoria",big:`${m} casillas`,sub:"he recordado seguidas"}};}
+  case "razonamiento":{
+    const a=R.iq.aciertos,ci=a>=10?"más de 130":a>=9?"125-130":a>=8?"115-125":a>=6?"105-115":a>=4?"95-105":"menos de 95";
+    const l=a>=8?["ok","¡Mente brillante!"]:a>=6?["ok","Mente muy ágil"]:a>=4?["mid","Mente en forma"]:["mid","Mente con potencial"];
+    return {k:"Tu razonamiento",big:ci,unit:"CI estimado (orientativo)",lvl:l[0],label:l[1],
+      txt:`Has acertado ${a} de 10 preguntas en ${R.iq.seg} segundos. Es una estimación de entretenimiento: un test de CI real lo hace un psicólogo y dura más de una hora.`,rows:[],
+      tips:["Los sudokus, el ajedrez y los acertijos entrenan el razonamiento.","Antes de responder a un problema, escribe los datos en orden.","El ejercicio físico y el buen descanso también mejoran tu agilidad mental."],
+      share:{k:"Test de razonamiento",big:`${a}/10`,sub:`aciertos · CI estimado ${ci}`}};}
+  case "reflejos":{
+    const r=R.reflejos,l=r<300?["ok","¡Reflejos de felino!"]:r<380?["ok","Muy buenos reflejos"]:r<480?["mid","Reflejos normales"]:["mid","Reflejos mejorables"];
+    return {k:"Tus reflejos",big:r,unit:"milisegundos de media",lvl:l[0],label:l[1],txt:"En una pantalla táctil, el tiempo de reacción de un adulto suele rondar los 300-400 ms.",rows:[],
+      tips:["Dormir poco empeora mucho los reflejos: cuida tu descanso.","Los deportes de raqueta y los videojuegos de acción entrenan la velocidad de reacción.","Al volante, el cansancio y el móvil son los peores enemigos de tus reflejos."],
+      share:{k:"Test de reflejos",big:`${r} ms`,sub:"son mis reflejos. ¿Eres más rápido?"}};}
+  case "atencion":{
+    const b=R.busqueda,s=R.stroop;
+    const sb=clamp(Math.round(100-(b-5)/20*80),20,100),ss=Math.round(s.aciertos/8*70+clamp((2500-s.ms)/1600,0,1)*30),sc=Math.round((sb+ss)/2);
+    return {k:"Tu atención",big:sc,unit:"de 100 puntos",lvl:sc>=70?"ok":"mid",label:sc>=85?"¡Ojo de halcón!":sc>=70?"Muy buena atención":sc>=55?"Buena atención":"Atención mejorable",txt:"Así ha salido cada prueba:",
+      rows:[["Encuentra el diferente",`${b.toFixed(1)} s en 3 rondas`,sb>=70?"ok":"mid",sb>=70?"Rápida":"Mejorable","Mide lo rápido que localizas un detalle entre muchos parecidos."],
+            ["Concentración (Stroop)",`${s.aciertos}/8 aciertos · ${s.ms} ms por respuesta`,ss>=70?"ok":"mid",ss>=70?"Muy buena":"Mejorable","Tu cerebro tiene que ignorar lo que lee para fijarse en el color: mide cómo filtras las distracciones."]],
+      tips:["Trabaja en bloques de 25 minutos sin el móvil y descansa 5.","Las sopas de letras y los juegos de «encuentra las diferencias» entrenan la atención.","El estrés y la falta de sueño son los grandes ladrones de la concentración."],
+      share:{k:"Test de atención",big:`${sc}/100`,sub:"en mi test de atención"}};}
+  }
+}
+
+// ============================================================
+// CATÁLOGO DE TESTS
+// ============================================================
+const TESTS={
+ vista:{name:"Test de vista",hook:"¿Qué tal ves de verdad?",desc:"Agudeza visual, visión de los colores y rejilla de Amsler: 3 pruebas en 2 minutos.",time:"2 min",ic:"eye",c:"#00564f",l:"#e3f1ef",tip:["sun","Sube el brillo"],steps:[["Agudeza visual",tAgudeza],["Visión de colores",tColores],["Rejilla de Amsler",tAmsler]]},
+ oido:{name:"Test de oído",hook:"¿Cuántos años tiene tu oído?",desc:"Escucha tonos cada vez más agudos y descubre la edad de tu oído.",time:"1 min",ic:"ear",c:"#728600",l:"#f3f8dc",tip:["headphones","Mejor con auriculares"],steps:[["Edad de tu oído",tOido]]},
+ memoria:{name:"Test de memoria",hook:"¿Tienes memoria de elefante?",desc:"Repite secuencias de casillas cada vez más largas. ¿Hasta dónde llegas?",time:"1 min",ic:"cube",c:"#d97a00",l:"#fff1d6",steps:[["Memoria",tMemoria]]},
+ razonamiento:{name:"Test de razonamiento",hook:"¿Cuál es tu CI?",desc:"10 preguntas de lógica, series y razonamiento. Descubre tu CI estimado.",time:"3 min",ic:"bulb",c:"#9b4fd1",l:"#f3e6ff",steps:[["Razonamiento",tIQ]]},
+ reflejos:{name:"Test de reflejos",hook:"¿Eres más rápido que tus amigos?",desc:"Toca la pantalla en cuanto se ponga verde. 5 intentos.",time:"30 s",ic:"bolt",c:"#ff9600",l:"#fff1d6",steps:[["Reflejos",tReflejos]]},
+ atencion:{name:"Test de atención",hook:"¿Se te escapa algún detalle?",desc:"Encuentra el símbolo diferente y supera el efecto Stroop.",time:"1 min",ic:"target",c:"#1899d6",l:"#ddf4ff",steps:[["Encuentra el diferente",tBusqueda],["Concentración",tStroop]]}
+};
+const ORDER=["oido","memoria","razonamiento","vista","reflejos","atencion"];
+
+function theme(t){document.documentElement.style.setProperty("--cc",t.c);document.documentElement.style.setProperty("--cl",t.l);}
+function cardsHtml(exclude){
+  const done=store.get(LS_DONE,[]);
+  return ORDER.filter(id=>id!==exclude).map(id=>{const t=TESTS[id],d=done.includes(id);
+    return `<a class="card${d?" done":""}" href="/test/${id}" style="--c:${t.c};--l:${t.l}"><div class="ci">${I(t.ic,28)}</div><div><b>${t.hook}</b><small>${t.name} · ${t.time}</small></div><em>${d?"Hecho":t.time}</em></a>`;}).join("");
+}
+function showHub(){document.title="Tests de salud express | DKV";$("hubCards").innerHTML=cardsHtml();go("hub");}
+
+let CUR=null,R={};
+function showIntro(id){
+  CUR=id;const t=TESTS[id];theme(t);document.title=`${t.hook} · ${t.name} | DKV`;
+  $("inIc").innerHTML=I(t.ic,84);$("ldIc").innerHTML=I(t.ic,84);$("inH").textContent=t.hook;$("inD").textContent=t.desc;
+  $("inM").innerHTML=`<span>${I("clock",16)}${t.time}</span>`+(t.tip?`<span>${I(t.tip[0],16)}${t.tip[1]}</span>`:"")+`<span>${I("check",16)}Gratis</span>`;
+  $("inF").textContent="Test orientativo y de entretenimiento. No sustituye una consulta médica.";
+  go("intro");
+}
+function runTest(){
+  const t=TESTS[CUR];R={};STEP=0;NSTEPS=t.steps.length;audio();
+  const step=()=>{
+    RUN++;cleanExtras();clearOpts();stage("");prog(0);
+    const [nm,fn]=t.steps[STEP];
+    $("qi").innerHTML=I(t.ic,30);$("qc").innerHTML=`${nm}<small>${t.name}${NSTEPS>1?` · parte ${STEP+1} de ${NSTEPS}`:""}</small>`;
+    go("test");
+    fn(res=>{
+      Object.assign(R,res);RUN++;cleanExtras();prog(1);sfx("lvl");
+      if(STEP+1<NSTEPS){
+        $("ptT").textContent=`¡Parte ${STEP+1} de ${NSTEPS} completada!`;$("ptP").textContent=`Siguiente: ${t.steps[STEP+1][0]}`;
+        $("part").classList.add("on");$("ptNext").onclick=()=>{$("part").classList.remove("on");STEP++;step();};
+      }else finishTest();
+    });
+  };
+  step();
+}
+function finishTest(){
+  const res=result(CUR,R);
+  if(!res){ // oído sin sonido: no hay nada que mostrar, se puede repetir
+    alert("No hemos podido medir tu oído porque no se oía el tono de prueba. Sube el volumen o ponte auriculares y vuelve a intentarlo.");
+    return showIntro(CUR);
+  }
+  go("loading");const lb=$("lb");lb.style.width="0";void lb.offsetWidth;lb.style.width="100%";
+  setTimeout(()=>{
+    const done=store.get(LS_DONE,[]);if(!done.includes(CUR)){done.push(CUR);store.set(LS_DONE,done);}
+    const L=store.get(LS_LEAD,null);
+    if(!L)return showGate(res);
+    // Ya registrado: si pidió los resultados por email, este también se le envía.
+    if(L.email&&L.pase){emailResultado();showResult(res,L.email);}else showResult(res,null);
+  },2100);
+}
+
+// ---------- registro ----------
+let PENDING=null,SEG=null;
+function showGate(res){
+  PENDING=res;$("gBlur").innerHTML=`${res.big}<small>${res.unit}</small>`;
+  go("gate");sfx("lvl");
+}
+document.querySelectorAll("#seg button").forEach(b=>b.onclick=()=>{SEG=+b.dataset.v;document.querySelectorAll("#seg button").forEach(x=>x.classList.toggle("on",x===b));});
+function valid(){
+  const nm=$("name").value.trim(),ph=$("phone").value.replace(/[\s\-().]/g,""),em=$("email").value.trim();
+  // El email es opcional, salvo que pida recibir los resultados por email.
+  const emOk=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em);
+  $("fEmail").querySelector(".e").textContent=!em&&$("okMail").checked?"Escribe tu correo para recibir tus resultados":"Revisa el correo electrónico";
+  const v={fName:nm.length>=2,fPhone:/^\+?\d{9,15}$/.test(ph),fEmail:em?emOk:!$("okMail").checked,fOk:$("ok").checked};
+  Object.entries(v).forEach(([id,g])=>$(id).classList.toggle("err",!g));
+  return Object.values(v).every(Boolean);
+}
+["name","phone","email"].forEach(id=>$(id).addEventListener("input",()=>{if($(id).closest(".fld").classList.contains("err"))valid();}));
+$("ok").addEventListener("change",()=>$("fOk").classList.remove("err"));
+$("okMail").addEventListener("change",()=>{if($("fEmail").classList.contains("err"))valid();});
+$("send").addEventListener("click",async e=>{
+  e.preventDefault();if($("send").disabled)return;
+  if(!valid()){buzz([20,40,20]);const f=document.querySelector(".gate");f.classList.remove("shakeit");void f.offsetWidth;f.classList.add("shakeit");return;}
+  const btn=$("send"),txt=btn.textContent;btn.disabled=true;btn.textContent="Enviando…";$("sendErr").style.display="none";
+  const SEGT=["Sí","No","Se lo está pensando"];
+  const interes=[TESTS[CUR].name,SEG!==null&&"Seguro privado: "+SEGT[SEG],ATTRIB&&"origen: "+ATTRIB].filter(Boolean).join(" · ");
+  const email=$("email").value.trim(),quiereMail=!!email&&$("okMail").checked;
+  const resp=await saveLead({
+    nombre:$("name").value.trim(),
+    telefono:$("phone").value.replace(/[\s\-().]/g,""),
+    email:email||null,
+    interes,fuente:FUENTE,
+    tag:SEG===2?"caliente":SEG===1?"tibio":"frio",
+    // Solo si lo ha pedido: el servidor redacta y envía el email con este resultado y no lo guarda.
+    ...(quiereMail?{resultado:{test:CUR,datos:R,consentimiento:true}}:{})
+  });
+  btn.disabled=false;btn.textContent=txt;
+  if(!resp){$("sendErr").style.display="block";buzz([20,40,20]);return;}
+  store.set(LS_LEAD,{nombre:$("name").value.trim().split(" ")[0],at:Date.now(),...(quiereMail?{email,pase:resp.pase||null}:{})});
+  try{window.gtag&&gtag("event","generate_lead",{source:FUENTE,test:CUR});}catch(err){}
+  showResult(PENDING,quiereMail?email:null);
+});
+
+// ---------- resultado ----------
+let LAST=null;
+function showResult(res,mailTo){
+  LAST=res;const t=TESTS[CUR];
+  $("rMail").classList.toggle("on",!!mailTo);
+  $("rMail").innerHTML=mailTo?`${I("check",18)}<span>Te hemos enviado este resultado a ${mailTo.replace(/[<>&"]/g,"")}</span>`:"";
+  $("rIc").innerHTML=I(t.ic,50);$("rK").textContent=res.k;$("rBig").textContent=res.big;$("rUnit").textContent=res.unit;
+  $("rLbl").textContent=res.label;$("rLbl").className="pillr "+res.lvl;$("rTxt").textContent=res.txt;
+  $("rRows").innerHTML=res.rows.map(r=>`<div class="row"><div class="t">${r[0]}<span class="${r[2]}">${r[3]}</span></div><div class="v">${r[1]}</div><p>${r[4]}</p></div>`).join("");
+  $("rTips").innerHTML=`<h3>Consejos para ti</h3><ul>${res.tips.map(x=>`<li><i>${I("check",16)}</i>${x}</li>`).join("")}</ul>`;
+  $("scK").textContent=res.share.k+" · DKV";$("scBig").textContent=res.share.big;$("scSub").textContent=res.share.sub;
+  $("moreCards").innerHTML=cardsHtml(CUR);
+  go("result");setTimeout(()=>burst(innerWidth/2,innerHeight*.25,110),250);
+}
+$("share").onclick=async()=>{
+  const url=`${BASE_URL}/test/${CUR}`,text=`${LAST.share.big} ${LAST.share.sub} 👀 ¿Me superas?`;
+  try{if(navigator.share){await navigator.share({title:TESTS[CUR].hook,text,url});return;}}catch(e){if(e&&e.name==="AbortError")return;}
+  window.open("https://wa.me/?text="+encodeURIComponent(text+" "+url),"_blank","noopener");
+};
+
+$("start").onclick=runTest;
+$("quit").onclick=()=>{RUN++;cleanExtras();$("part").classList.remove("on");showIntro(CUR);};
+
+// ---------- ruta: /test -> portada · /test/<id> -> ese test ----------
+const m=location.pathname.match(/\/test\/([a-z]+)/)||[null,new URLSearchParams(location.search).get("t")];
+if(m[1]&&TESTS[m[1]])showIntro(m[1]);else showHub();
+</script>
+</body>
+</html>

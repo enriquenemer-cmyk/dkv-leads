@@ -7,6 +7,7 @@ export function PageHero({ title, subtitle, right }: { title: string; subtitle?:
       position: 'relative', overflow: 'hidden', borderRadius: 24, padding: '28px 32px', marginBottom: 26,
       background: 'linear-gradient(135deg, #0a2f27 0%, #0d5344 55%, #0F7A63 120%)',
       boxShadow: '0 20px 50px -22px rgba(10,47,39,0.6), inset 0 1px 0 rgba(255,255,255,0.08)',
+      animation: 'dkHeroIn .5s cubic-bezier(.22,.61,.36,1) both',
     }}>
       {/* Halos de luz */}
       <div style={{ position: 'absolute', top: -110, right: -60, width: 320, height: 320, borderRadius: '50%', background: 'radial-gradient(circle, rgba(140,198,63,0.18), transparent 70%)', pointerEvents: 'none' }} />
@@ -16,7 +17,7 @@ export function PageHero({ title, subtitle, right }: { title: string; subtitle?:
       <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
         <div style={{ minWidth: 0 }}>
           {/* Acento dorado */}
-          <div style={{ width: 42, height: 3, borderRadius: 999, background: 'linear-gradient(90deg,#f5c451,#c7902a)', marginBottom: 12 }} />
+          <div style={{ width: 46, height: 3, borderRadius: 999, background: 'linear-gradient(90deg,#c7902a,#f5c451,#ffe9a8,#f5c451,#c7902a)', backgroundSize: '220% 100%', animation: 'dkShimmer 3.6s linear infinite', marginBottom: 12 }} />
           {subtitle && <p style={{ fontSize: 13.5, color: 'rgba(255,255,255,0.72)', fontWeight: 500, margin: '0 0 4px' }}>{subtitle}</p>}
           <h1 style={{ fontSize: 29, fontWeight: 800, color: '#fff', margin: 0, letterSpacing: '-0.025em', lineHeight: 1.1 }}>{title}</h1>
         </div>

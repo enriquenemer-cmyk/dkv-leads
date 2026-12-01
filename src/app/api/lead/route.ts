@@ -1,5 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest, NextResponse, after } from 'next/server'
+import { parseResultado } from '@/lib/test-resultado'
+import { enviarResultado, firmarEmail, emailOk } from '@/lib/enviar-resultado'
 
 // ============================================================
 // Endpoint de captación de leads (formularios públicos de pacientes)
@@ -67,6 +69,14 @@ export async function POST(req: NextRequest) {
       .select('id')
       .single()
     if (!error) {
+      // Tests de salud (/test/...): si la persona dio su email y aceptó recibir sus resultados,
+      // se le envía este primero (después de responder, sin hacerla esperar) y se le da un
+      // "pase" para que los tests siguientes también le lleguen. El resultado no se guarda.
+      const resultado = parseResultado(body.resultado)
+      if (resultado && email && emailOk(email)) {
+        after(() => enviarResultado(nombre, email, resultado))
+        return NextResponse.json({ ok: true, id: data?.id ?? null, pase: firmarEmail(email) })
+      }
       return NextResponse.json({ ok: true, id: data?.id ?? null })
     }
     lastError = error.message
